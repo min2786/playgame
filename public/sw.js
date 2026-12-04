@@ -1,6 +1,6 @@
 /* 최씨네 게임장 오프라인 캐시: 페이지는 새 버전 먼저, 나머지 파일은 저장본 먼저 */
-const CACHE = 'choi-arcade-v5';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'games/tetris.js', 'games/spot.js', 'games/bomb.js', 'games/rhythm.js', 'games/fly.js'];
+const CACHE = 'choi-arcade-v6';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'games/tetris.js', 'games/spot.js', 'games/bomb.js', 'games/rhythm.js', 'games/fly.js', 'assets/fly-atlas.webp', 'assets/fly-card.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
