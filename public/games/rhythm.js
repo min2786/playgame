@@ -72,10 +72,10 @@ function chart(song) {
   return notes;
 }
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('rb-css')) { const s = document.createElement('style'); s.id = 'rb-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="rb"><canvas></canvas>
-    <div class="hud" hidden><span class="pill" data-k="song"></span><span class="sp"></span><span class="pill" data-k="score">0</span><button class="pbtn" data-a="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+    <div class="hud" hidden><span class="pill" data-k="song"></span><span class="sp"></span><span class="pill" data-k="opp" hidden></span><span class="pill" data-k="score">0</span><button class="pbtn" data-a="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
     <div class="menu" data-k="menu"><div class="box" data-k="box"></div></div></div>`;
   const root = el.firstElementChild, q = s => root.querySelector(s), K = k => q(`[data-k="${k}"]`);
   const cv = q('canvas'), ctx = cv.getContext('2d'), hudEl = q('.hud');
@@ -177,6 +177,7 @@ function mount(el, api) {
     const g = geom();
     for (let i = 0; i < 10; i++) { const a = -Math.PI * Math.random(); cur.fx.push({ x: g.left + g.laneW * (lane + .5), y: g.hitY, vx: Math.cos(a) * 160, vy: Math.sin(a) * 220, at: performance.now(), c: LANES[lane] }); }
     K('score').textContent = cur.score.toLocaleString('ko-KR');
+    if (vs && !vs.bot && performance.now() - (cur.sent || 0) > 300) { cur.sent = performance.now(); vs.send({ e: 's', v: cur.score }); }
     if (ji === 0) sfx.tone([mtof(best.pitch + 12)], .05, 'sine', .05);
   }
   cv.addEventListener('pointerdown', e => {
@@ -190,7 +191,7 @@ function mount(el, api) {
   window.addEventListener('keydown', key);
 
   function pause() {
-    if (state !== 'play') return; state = 'pause';
+    if (state !== 'play' || vs) return; state = 'pause';
     try { ac.suspend(); } catch (e) {}
     K('box').innerHTML = `<div class="card"><h3>잠깐 멈춤</h3><p>${cur.song.name}</p><div class="acts"><button class="go" data-a="resume">계속하기</button><button class="ghost" data-a="stop">곡 고르기</button><button class="ghost" data-a="quit">그만하기</button></div></div>`;
     K('menu').hidden = false;
@@ -199,6 +200,7 @@ function mount(el, api) {
   q('[data-a=pause]').addEventListener('click', pause);
 
   function finish() {
+    if (vs) { state = 'result'; vsFinish(); return; }
     state = 'result'; hudEl.hidden = true;
     const c = cur, n = c.notes.length;
     const acc = c.counts.reduce((a, v, i) => a + v * [300, 200, 100, 50, 0][i], 0) / (n * 300);
@@ -288,17 +290,38 @@ function mount(el, api) {
       cur.fx = cur.fx.filter(p => performance.now() - p.at < 500);
       cur.fx.forEach(p => { const k = (performance.now() - p.at) / 1000; c.globalAlpha = 1 - k * 2; c.fillStyle = p.c; c.fillRect(p.x + p.vx * k, p.y + p.vy * k + 400 * k * k, 6, 6); });
       c.globalAlpha = 1;
+      if (vs && vs.bot && state === 'play') { for (const n of cur.notes) { if (n.t > t) break; if (n.bot) continue; n.bot = true; const r = Math.random(); const ji = r < .45 ? 0 : r < .7 ? 1 : r < .82 ? 2 : r < .9 ? 3 : 4; if (ji < 4) { V.botCombo++; V.opp += Math.round([300, 200, 100, 50][ji] * (1 + Math.min(V.botCombo, 40) * .025)); } else V.botCombo = 0; } oppUi(); }
       if (state === 'play' && t > cur.end) finish();
     }
   }
   function rr(c, x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
-  menu();
+  /* ---------- 1:1 대전 ---------- */
+  const V = { opp: 0, oppEnd: null, botCombo: 0, over: false, waitT: 0 };
+  function oppUi() { const o = K('opp'); o.hidden = false; o.textContent = `상대 ${V.opp.toLocaleString('ko-KR')}`; }
+  function vsFinish() {
+    const mine = cur.score;
+    vs.send({ e: 'end', v: mine });
+    K('box').innerHTML = `<div class="card"><h3>연주 끝!</h3><p>내 점수 ${mine.toLocaleString('ko-KR')}<br>상대 점수를 기다리고 있어요…</p></div>`; K('menu').hidden = false; hudEl.hidden = true;
+    const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp; const r = mine > o ? 'win' : mine < o ? 'lose' : 'draw'; stopAudio(); vs.end(r, `나 ${mine.toLocaleString('ko-KR')}점 : 상대 ${o.toLocaleString('ko-KR')}점`); };
+    if (vs.bot || V.oppEnd != null) setTimeout(decide, 600); else { V.decide = decide; V.waitT = setTimeout(decide, 8000); }
+  }
+  if (vs) {
+    q('[data-a=pause]').hidden = true;
+    vs.on(m => {
+      if (V.over) return;
+      if (m.e === 'left') { V.over = true; stopAudio(); vs.end('win', '상대가 나갔어요.'); return; }
+      if (m.e === 's') { V.opp = Math.max(0, m.v | 0); oppUi(); }
+      if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
+    });
+    oppUi();
+    start(SONGS[vs.seed % 2]);
+  } else menu();
   raf = requestAnimationFrame(frame);
   return {
     pause,
     onMute(on) { if (master) master.gain.value = on ? .9 : 0; },
-    destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); stopAudio(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} }
+    destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); stopAudio(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} }
   };
 }
 window.ChoiGames = window.ChoiGames || {};

@@ -1,4 +1,4 @@
-import { defineConfig, bindings } from "cf/config";
+import { defineConfig, bindings, exports } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -10,7 +10,11 @@ export default defineConfig({
       notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*"],
     },
+    exports: {
+      Arena: exports.durableObject({ storage: "sqlite" }),
+    },
     env: {
+      ARENA: bindings.durableObject({ worker: "choi-arcade", exportName: "Arena" }),
       DB: bindings.d1({ id: "289fc443-7fc8-4a99-9a85-a820d3601dca", name: "choi-arcade-db" }),
     },
   },

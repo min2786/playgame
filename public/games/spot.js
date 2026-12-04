@@ -46,6 +46,10 @@ const CSS = `
 .sp .win .big{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.sp .win .big svg{width:56px;height:56px}
 .sp .win .acts{display:grid;gap:10px}
 .sp .win .go{background:#ff3d7f;color:#fff;font-size:21px;min-height:52px}
+.sp .found.opp{stroke:#2f8fdc}
+.sp .vsscore{display:flex;gap:8px;align-items:center;font-size:20px}
+.sp .vsscore b{font-weight:400;background:#ff3d7f;color:#fff;border-radius:999px;padding:2px 12px}
+.sp .vsscore b.o{background:#2f8fdc}
 .sp .found{fill:none;stroke:#ff3d7f;stroke-width:5;stroke-dasharray:420;stroke-dashoffset:420;animation:spdraw .5s ease-out forwards}
 .sp .hintc{fill:rgba(255,210,63,.3);stroke:#ffb300;stroke-width:5;stroke-dasharray:10 7;animation:sppulse .45s ease-in-out 4 alternate}
 .sp .miss{stroke:#e53935;stroke-width:6;stroke-linecap:round;animation:spfade .7s forwards}
@@ -201,7 +205,7 @@ function scene(list,P,T,lite){
 /* ---------- 게임장 연결 ---------- */
 AGE.splice(0, 10, '6세', '7세', '초등 1학년', '초등 2학년', '초등 3학년', '초등 4학년', '초등 5학년', '초등 6학년', '도전! 고수', '도전! 달인');
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('sp-css')) { const s = document.createElement('style'); s.id = 'sp-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="sp">
   <div class="screen" data-v="map">
@@ -268,6 +272,7 @@ function mount(el, api) {
   function tap(e) {
     if (!G || G.done) return;
     const svg = e.currentTarget, p = pt(svg, e);
+    if (G.vs) return vsTap(svg, p);
     const d = G.diffs.find(x => !x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r);
     if (d) {
       d.found = true;
@@ -326,6 +331,73 @@ function mount(el, api) {
     const a = e.target.closest('button')?.dataset.a2; if (!a || !G) return; K('over').classList.remove('on'); const { s, g } = G;
     if (a === 'next') start(s, g + 1); else if (a === 'retry') start(s, g); else if (a === 'stage') start(s + 1, 0); else toMap();
   });
+  /* ---------- 1:1 대전 ---------- */
+  let V = null;
+  function vsStart() {
+    const s = 1 + (vs.seed % 4);
+    V = { s, round: 0, me: 0, opp: 0, lock: 0, oppLast: 0, over: false, botT: 0, rt: 0 };
+    q('[data-a=map]').hidden = true; q('[data-a=hint]').hidden = true;
+    vs.on(m => {
+      if (!V || V.over) return;
+      if (m.e === 'left') { vsOver(true, '상대가 나갔어요.'); return; }
+      if (m.e === 'f' && m.r === V.round && G) oppFind(m.i);
+    });
+    vsRound();
+  }
+  function vsRound() {
+    const p = build(V.s, V.round), T = TH[V.s];
+    G = { s: V.s, g: V.round, diffs: p.diffs, hints: 0, used: 0, wrong: 0, time: 60, max: 60, done: false, vs: true };
+    SA.innerHTML = scene(p.A, 'L', T); SB.innerHTML = scene(p.B, 'R', T);
+    K('gt').textContent = `대전 ${V.round + 1}/3판 · ${T.n}`; K('gage').textContent = `다른 곳 ${G.diffs.length}개`;
+    show('game'); clearInterval(tick); K('timer').hidden = false; showTime(); vsScore();
+    say('먼저 찾는 사람이 점수를 가져가요!');
+    tick = setInterval(() => { if (!G || G.done || V.over) return; G.time--; showTime(); if (G.time <= 0) vsRoundEnd(); }, 1000);
+    if (vs.bot) botLoop();
+  }
+  function botLoop() {
+    clearTimeout(V.botT);
+    V.botT = setTimeout(() => {
+      if (!V || V.over || !G || G.done) return;
+      const free = G.diffs.map((d, i) => [d, i]).filter(([d]) => !d.found);
+      if (free.length) oppFind(free[Math.floor(Math.random() * free.length)][1]);
+      botLoop();
+    }, 5500 + Math.random() * 5000);
+  }
+  function vsScore() { K('stars').innerHTML = `<span class="vsscore"><b>나 ${V.me}</b>:<b class="o">상대 ${V.opp}</b></span>`; }
+  function vsTap(svg, p) {
+    if (performance.now() < V.lock) { say('잠깐! 1초 쉬었다가 찾아요.'); return; }
+    const i = G.diffs.findIndex(x => !x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r);
+    if (i >= 0) {
+      const d = G.diffs[i]; d.found = true; d.who = 'me'; V.me++;
+      [SA, SB].forEach(v => mark(v, `<circle class="found" cx="${d.x}" cy="${d.y}" r="${d.r * .85}"/>`));
+      vs.send({ e: 'f', r: V.round, i }); tone([660, 880]); vsScore(); say('내가 찾았어요!');
+      vsCheck();
+    } else if (!G.diffs.some(x => x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r)) {
+      V.lock = performance.now() + 1000; tone([220], .12, 'triangle');
+      mark(svg, `<g class="miss"><line x1="${p.x - 11}" y1="${p.y - 11}" x2="${p.x + 11}" y2="${p.y + 11}"/><line x1="${p.x + 11}" y1="${p.y - 11}" x2="${p.x - 11}" y2="${p.y + 11}"/></g>`);
+      setTimeout(() => svg.querySelector('.miss')?.remove(), 750); say('거기는 똑같아요. 1초 쉬어요.');
+    }
+  }
+  function oppFind(i) {
+    const d = G.diffs[i]; if (!d || d.found) return;
+    d.found = true; d.who = 'opp'; V.opp++;
+    [SA, SB].forEach(v => mark(v, `<circle class="found opp" cx="${d.x}" cy="${d.y}" r="${d.r * .85}"/>`));
+    tone([392], .08, 'sine'); vsScore(); say(`${vs.opp.name}이(가) 하나 찾았어요!`);
+    vsCheck();
+  }
+  function vsCheck() { if (G.diffs.every(d => d.found)) vsRoundEnd(); }
+  function vsRoundEnd() {
+    if (G.done) return; G.done = true; clearInterval(tick); clearTimeout(V.botT);
+    if (V.round < 2) { say(`${V.round + 1}판 끝! 나 ${V.me} : 상대 ${V.opp}`); V.round++; setTimeout(() => { if (V && !V.over) vsRound(); }, 1800); }
+    else vsOver(false);
+  }
+  function vsOver(left, why) {
+    if (V.over) return; V.over = true; clearInterval(tick); clearTimeout(V.botT);
+    const r = left ? 'win' : V.me > V.opp ? 'win' : V.me < V.opp ? 'lose' : 'draw';
+    setTimeout(() => vs.end(r, `${why ? why + ' ' : ''}나 ${V.me}개 : 상대 ${V.opp}개`), left ? 200 : 900);
+  }
+
+  if (vs) { vsStart(); return { destroy() { clearInterval(tick); if (V) { V.over = true; clearTimeout(V.botT); } } }; }
   renderMap(); show('map');
   return {
     destroy() { clearInterval(tick); document.querySelectorAll('.sp-conf').forEach(c => c.remove()); }

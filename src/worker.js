@@ -1,4 +1,5 @@
-/* 최씨네 게임장 API — 가족 계정(가족 코드 + 숫자 비밀번호)과 회원 기록 저장 (Cloudflare D1) */
+/* 최씨네 게임장 API — 가족 계정(가족 코드 + 숫자 비밀번호)과 회원 기록 저장 (Cloudflare D1), 1:1 대전 자동 매칭 (Durable Object) */
+import { DurableObject } from "cloudflare:workers";
 const DAY = 86400000;
 const SESSION_DAYS = 180;
 const MAX_PROFILE_BYTES = 60000;
@@ -132,10 +133,72 @@ async function api(req, env, url) {
   return err("not_found", 404, "없는 주소예요.");
 }
 
+/* ---------- 1:1 대전 ---------- */
+const VS_GAMES = ["spot", "tetris", "rhythm", "fly"];
+const AVATARS = ["bear", "rabbit", "cat", "dog", "penguin", "fox", "frog", "chick"];
+const cleanName = s => (String(s || "").replace(/[\u0000-\u001f\u007f<>&"'`]/g, "").trim().slice(0, 8)) || "친구";
+
+export class Arena extends DurableObject {
+  async fetch(req) {
+    if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+    const url = new URL(req.url);
+    const av = url.searchParams.get("av");
+    const me = { id: crypto.randomUUID(), name: cleanName(url.searchParams.get("name")), av: AVATARS.includes(av) ? av : "bear", partner: null, done: false };
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.ctx.acceptWebSocket(server, [me.id]);
+    server.serializeAttachment(me);
+    const wait = this.ctx.getWebSockets().find(ws => {
+      if (ws === server) return false;
+      const a = ws.deserializeAttachment();
+      return a && !a.partner && !a.done;
+    });
+    if (wait) {
+      const o = wait.deserializeAttachment();
+      o.partner = me.id; me.partner = o.id;
+      wait.serializeAttachment(o); server.serializeAttachment(me);
+      const seed = Math.floor(Math.random() * 2147483646) + 1, now = Date.now(), start = now + 4500;
+      try { wait.send(JSON.stringify({ type: "match", seed, side: 0, start, now, opp: { name: me.name, av: me.av } })); } catch (e) {}
+      try { server.send(JSON.stringify({ type: "match", seed, side: 1, start, now, opp: { name: o.name, av: o.av } })); } catch (e) {}
+    } else {
+      try { server.send(JSON.stringify({ type: "waiting" })); } catch (e) {}
+    }
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  partnerOf(ws) {
+    const a = ws.deserializeAttachment();
+    if (!a || !a.partner) return null;
+    return this.ctx.getWebSockets(a.partner)[0] || null;
+  }
+  webSocketMessage(ws, msg) {
+    if (typeof msg !== "string" || msg.length > 4096) return;
+    const p = this.partnerOf(ws);
+    if (p) { try { p.send(msg); } catch (e) {} }
+  }
+  leave(ws) {
+    const a = ws.deserializeAttachment();
+    const p = this.partnerOf(ws);
+    if (p) {
+      try { p.send(JSON.stringify({ type: "left" })); } catch (e) {}
+      const pa = p.deserializeAttachment(); pa.partner = null; pa.done = true; p.serializeAttachment(pa);
+    }
+    if (a) { a.partner = null; a.done = true; try { ws.serializeAttachment(a); } catch (e) {} }
+  }
+  webSocketClose(ws, code) { this.leave(ws); try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
+  webSocketError(ws) { this.leave(ws); }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (url.pathname === "/api/vs") {
+      const game = url.searchParams.get("game");
+      if (!VS_GAMES.includes(game)) return err("bad_game", 400, "대전할 수 없는 게임이에요.");
+      if (req.headers.get("Upgrade") !== "websocket") return err("websocket", 426, "웹소켓 연결이 필요해요.");
+      return env.ARENA.get(env.ARENA.idFromName("arena-" + game)).fetch(req);
+    }
     try {
       return await api(req, env, url);
     } catch (e) {

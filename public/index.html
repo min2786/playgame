@@ -122,6 +122,33 @@ input[type=text]:focus{border-color:#2E4BD6;outline:none}
 .avs svg{width:100%;height:100%}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .err{color:#c62a1c;min-height:1.2em;font-size:15px;margin:0}
+/* 1:1 대전 */
+.versus{cursor:pointer;border:3px dashed rgba(255,212,71,.65);font:inherit;color:inherit;text-align:left;width:100%}
+.versus:hover{border-style:solid}
+.versus .vgo{margin-left:auto;background:var(--bulb);color:#3b2414;border-radius:999px;padding:8px 18px;font-size:18px;box-shadow:0 4px 0 #c99b12;white-space:nowrap}
+.vsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:8px 0 6px}
+.vsgame{border:0;border-radius:18px;padding:14px;background:var(--c);color:#fff;font:inherit;font-size:21px;cursor:pointer;box-shadow:0 5px 0 var(--d);text-align:left;min-height:96px;display:grid;gap:4px}
+.vsgame small{font-size:14px;opacity:.92;line-height:1.35}
+.vsgame:active{transform:translateY(3px);box-shadow:0 2px 0 var(--d)}
+.matching{text-align:center;padding:18px 0 6px}
+.matching .dots{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.matching .dots i{width:16px;height:16px;border-radius:50%;background:#2E4BD6;animation:vsdot 1s infinite}
+.matching .dots i:nth-child(2){animation-delay:.15s}.matching .dots i:nth-child(3){animation-delay:.3s}
+@keyframes vsdot{50%{transform:translateY(-10px);opacity:.4}}
+.matching .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.vsrec{color:#5b6aa8;font-size:15px;margin:0 0 6px}
+.vsintro{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#3b52e0,#141a6b 70%);color:#fff;padding:20px}
+.vsintro[hidden]{display:none}
+.vsintro .row2{display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,40px)}
+.vsintro .pl{display:grid;justify-items:center;gap:6px;font-size:clamp(20px,5vw,28px)}
+.vsintro .pl .av{width:clamp(90px,24vw,140px);height:clamp(90px,24vw,140px);background:#fff;border-radius:28px;display:grid;place-items:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.vsintro .pl .av svg{width:85%;height:85%}
+.vsintro .pl small{font-size:15px;color:#c9d3ff}
+.vsintro .vs{font:400 clamp(54px,14vw,96px)/1 "Black Han Sans",Jua,sans-serif;color:var(--bulb);text-shadow:0 6px 0 #b42419}
+.vsintro .game{text-align:center;font-size:clamp(22px,5.5vw,30px);margin-bottom:22px}
+.vsintro .cnt{text-align:center;font:400 clamp(60px,16vw,110px)/1 "Black Han Sans",Jua,sans-serif;margin-top:22px}
+.vsbar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;background:rgba(10,14,60,.78);color:#fff;border-radius:999px;padding:4px 14px 4px 4px;font-size:16px;pointer-events:none;white-space:nowrap}
+.vsbar svg{width:30px;height:30px;background:#fff;border-radius:50%}
 /* 가족 계정 */
 .fam{background:#EEF1FF;border-radius:18px;padding:14px 16px;margin:0 0 18px;color:#1d2a7a}
 .fam b{font-weight:400;font-size:19px}
@@ -173,10 +200,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="wrap">
     <div class="member" id="member"></div>
     <div class="row-cab" id="games"></div>
-    <div class="versus">
+    <button class="versus" id="vsBtn" type="button">
       <svg viewBox="0 0 96 60" aria-hidden="true"><rect x="4" y="8" width="40" height="44" rx="10" fill="#2f8fdc"/><rect x="52" y="8" width="40" height="44" rx="10" fill="#EF4135"/><text x="24" y="38" font-family="Black Han Sans,Jua" font-size="20" fill="#fff" text-anchor="middle">1P</text><text x="72" y="38" font-family="Black Han Sans,Jua" font-size="20" fill="#fff" text-anchor="middle">2P</text></svg>
-      <div><b>1:1 대전기 설치 중</b><span>같은 게임장에 들어온 친구와 실시간으로 겨루는 대전을 준비하고 있어요.</span></div>
-    </div>
+      <span><b>1:1 대전</b><span id="vsSub">다른 친구와 실시간으로 겨뤄요. 상대는 자동으로 찾아 줘요.</span></span>
+      <span class="vgo">대전하기</span>
+    </button>
     <p class="foot" id="saveNote"></p>
   </div>
 </div>
@@ -203,6 +231,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </div>
 </div>
 
+<div id="vsv" class="view" hidden>
+  <div class="wrap">
+    <div class="panel2">
+      <div class="row"><h2>1:1 대전</h2><button class="btn" id="vsBack" type="button">게임장으로</button></div>
+      <p class="vsrec" id="vsRec"></p>
+      <div id="vsPick"><p class="sub">어떤 게임으로 겨룰까요? 상대는 자동으로 찾아 줘요.</p><div class="vsgrid" id="vsGames"></div></div>
+      <div class="matching" id="vsWait" hidden>
+        <h2 id="vsWaitT">상대를 찾고 있어요</h2>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="sub" id="vsWaitS">조금만 기다려 주세요.</p>
+        <div class="acts"><button class="btn" id="vsCancel" type="button">그만 찾기</button><button class="btn pri" id="vsBot" type="button" hidden>컴퓨터 친구와 하기</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="rec" class="view" hidden>
   <div class="wrap">
     <div class="panel2">
@@ -224,6 +268,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div id="stage"></div>
 </div>
 
+<div class="vsintro" id="vsIntro" hidden><div><div class="game" id="vsIGame"></div><div class="row2"><div class="pl" id="vsIMe"></div><div class="vs">VS</div><div class="pl" id="vsIOpp"></div></div><div class="cnt" id="vsICnt"></div></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
 <script src="games/tetris.js"></script>
@@ -338,7 +383,7 @@ const progressText=(id,g)=>{
 };
 
 /* ================= 화면 ================= */
-function show(v){['hub','who','rec','play'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+function show(v){['hub','who','rec','play','vsv'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 function render(){
   const p=Store.me();
   const tot=p?Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0):0;
@@ -347,6 +392,7 @@ function render(){
   $('whoBtn').onclick=openWho;const rb=$('recBtn');if(rb)rb.onclick=openRec;
   $('games').innerHTML=GAMES.map(G=>{const g=Object.assign({},G,(G.soon||window.ChoiGames?.[G.id])?{}:{soon:true});const d=p?.games?.[g.id]||{};const pr=progressText(g.id,d);
     return `<button class="cab" data-g="${g.id}" ${g.soon?'disabled aria-disabled="true"':''} style="--c:${g.c};--d:${g.d}" aria-label="${g.name}${g.soon?' 준비 중':' 하기'}">${g.soon?'<span class="tape"><span>준비 중</span></span>':''}<span class="marq">${g.name}</span><span class="body"><span class="scr">${g.art}</span><span class="panel"><span class="stick"></span><span class="go">${g.soon?'곧 열려요':'시작'}</span></span></span><span class="plate">${g.soon?`<b>&nbsp;</b><small>${g.desc}</small>`:`<b>최고점 ${fmtNum(d.best)}</b><small>${d.time?fmtTime(d.time)+' 놀았어요':'아직 안 해 봤어요'}${pr?'<br>'+esc(pr):''}</small>`}</span></button>`}).join('');
+  {const v=p?.games?.vs;$('vsSub').textContent=v&&(v.w||v.l||v.d)?`지금까지 ${v.w||0}승 ${v.l||0}패${v.d?' '+v.d+'무':''}. 상대는 자동으로 찾아 줘요.`:'다른 친구와 실시간으로 겨뤄요. 상대는 자동으로 찾아 줘요.'}
   $('saveNote').textContent=Cloud.token?`기록은 「${Cloud.code}」 가족 계정에 저장돼요. 다른 기기에서도 가족 코드로 들어오면 이어서 할 수 있어요.`:'기록은 지금 이 기기에만 저장돼요. 회원 바꾸기 화면에서 가족 계정을 만들면 다른 기기에서도 이어서 할 수 있어요.';
 }
 function renderWho(){
@@ -422,23 +468,102 @@ const API={
   exit:()=>closeGame(),
   setTitle:t=>{$('playTitle').textContent=t}
 };
-function openGame(id){
+function openGame(id,vs){
   const g=GAMES.find(x=>x.id===id);const mod=window.ChoiGames[id];
   if(!mod){modal('잠깐만요','게임을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.',[{label:'알겠어요',primary:true}]);return}
   Sfx.ctx();
-  $('playTitle').textContent=g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
+  $('playTitle').textContent=vs?g.name+' 대전':g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
   show('play');
   const stage=$('stage');stage.innerHTML='';
   running={id,inst:null};playT0=performance.now();playAcc=0;
   document.documentElement.classList.add('playing');keepAwake();
-  running.inst=mod.mount(stage,API);
+  running.vs=vs||null;
+  running.inst=mod.mount(stage,API,vs||null);
+  if(vs){const b=document.createElement('div');b.className='vsbar';b.innerHTML=`${avSvg(vs.opp.av)}<span></span>`;b.querySelector('span').textContent='상대 '+vs.opp.name+(vs.bot?' (컴퓨터)':'');stage.appendChild(b)}
 }
 function closeGame(){
   if(!running)return;flushTime();
   try{running.inst?.destroy?.()}catch(e){}
+  try{running.vs?.close()}catch(e){}
   running=null;playT0=0;$('stage').innerHTML='';closeModal();document.documentElement.classList.remove('playing');letSleep();render();show('hub');
 }
 $('playBack').onclick=()=>closeGame();
+
+/* ================= 1:1 대전 ================= */
+const VS_GAMES=[
+ {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'같은 그림, 먼저 찾는 사람이 점수!'},
+ {id:'tetris',name:'테트리스',c:'#12B5A6',d:'#0B7F75',desc:'줄을 지우면 상대에게 방해 줄!'},
+ {id:'rhythm',name:'리듬앤브루스',c:'#FF4F9A',d:'#C21F69',desc:'같은 곡, 점수가 높은 사람이 승리!'},
+ {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'90초 동안 점수 많이 내기!'}
+];
+const VS={ws:null,game:null,timer:0,botT:0,ping:0,
+  open(){
+    if(!Store.me()){openWho();return}
+    const v=Store.me().games?.vs||{};
+    $('vsRec').textContent=`${Store.me().name}의 대전 기록: ${v.w||0}승 ${v.l||0}패${v.d?' '+v.d+'무':''}`;
+    $('vsGames').innerHTML=VS_GAMES.map(g=>`<button class="vsgame" data-g="${g.id}" style="--c:${g.c};--d:${g.d}">${g.name}<small>${g.desc}</small></button>`).join('');
+    $('vsPick').hidden=false;$('vsWait').hidden=true;show('vsv');
+  },
+  find(game){
+    this.cancel(true);this.game=game;
+    $('vsPick').hidden=true;$('vsWait').hidden=false;$('vsBot').hidden=true;
+    $('vsWaitT').textContent=`${VS_GAMES.find(g=>g.id===game).name} 상대를 찾고 있어요`;
+    $('vsWaitS').textContent='조금만 기다려 주세요.';
+    this.botT=setTimeout(()=>{$('vsBot').hidden=false;$('vsWaitS').textContent='지금은 같이 할 친구가 적어요. 더 기다리거나 컴퓨터 친구와 할 수 있어요.'},15000);
+    const p=Store.me();
+    let ws;
+    try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/vs?game='+game+'&name='+encodeURIComponent(p.name)+'&av='+encodeURIComponent(p.av))}catch(e){this.fail();return}
+    this.ws=ws;
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(ws!==this.ws)return;
+      if(m.type==='match'){clearTimeout(this.botT);this.begin({seed:m.seed,side:m.side,opp:{name:String(m.opp?.name||'친구').slice(0,8),av:AV[m.opp?.av]?m.opp.av:'bear'},startAt:Date.now()+(m.start-m.now),ws})}
+    };
+    ws.onerror=()=>{if(ws===this.ws&&!this.session)this.fail()};
+    ws.onclose=()=>{if(ws===this.ws&&!this.session&&!$('vsWait').hidden)this.fail()};
+  },
+  fail(){clearTimeout(this.botT);$('vsBot').hidden=false;$('vsWaitS').textContent='대전 서버에 연결하지 못했어요. 인터넷을 확인하거나 컴퓨터 친구와 해 보세요.'},
+  cancel(keepView){clearTimeout(this.botT);clearInterval(this.ping);if(this.ws){const w=this.ws;this.ws=null;try{w.close()}catch(e){}}this.session=null;if(!keepView){$('vsPick').hidden=false;$('vsWait').hidden=true}},
+  bot(){const names=['로봇 똑똑이','삐빅이','깡통 대장','번개 로봇'],avs=Object.keys(AV);this.cancel(true);this.begin({seed:Math.floor(Math.random()*2147483646)+1,side:0,opp:{name:names[Math.floor(Math.random()*names.length)],av:avs[Math.floor(Math.random()*avs.length)]},startAt:Date.now()+4000,bot:true})},
+  begin(o){
+    const ws=o.ws||null;const handlers=[];let closed=false;
+    const sess={seed:o.seed,side:o.side,opp:o.opp,bot:!!o.bot,startAt:o.startAt,
+      send(m){if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(m))}catch(e){}},
+      on(fn){handlers.push(fn)},
+      close(){if(closed)return;closed=true;clearInterval(VS.ping);if(ws)try{ws.close()}catch(e){}if(VS.ws===ws)VS.ws=null;VS.session=null},
+      end(result,text){VS.finish(sess,result,text)}};
+    this.session=sess;
+    if(ws){ws.onmessage=e=>{if(e.data==='pong')return;let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.type==='left'){handlers.forEach(h=>h({e:'left'}));return}if(m.type)return;handlers.forEach(h=>h(m))};
+      ws.onclose=()=>{if(!closed)handlers.forEach(h=>h({e:'left'}))};
+      this.ping=setInterval(()=>{try{ws.send('ping')}catch(e){}},20000)}
+    // 소개 화면
+    const g=VS_GAMES.find(x=>x.id===this.game);const me=Store.me();
+    $('vsIGame').textContent=g.name+' 대전';
+    $('vsIMe').innerHTML=`<span class="av">${avSvg(me.av)}</span><span></span><small>나</small>`;$('vsIMe').children[1].textContent=me.name;
+    $('vsIOpp').innerHTML=`<span class="av">${avSvg(o.opp.av)}</span><span></span><small>${o.bot?'컴퓨터 친구':'상대'}</small>`;$('vsIOpp').children[1].textContent=o.opp.name;
+    $('vsIntro').hidden=false;Sfx.tone([392,523,659],.1,'triangle',.1);
+    const tick=()=>{const left=Math.ceil((sess.startAt-Date.now())/1000);
+      if(closed){$('vsIntro').hidden=true;return}
+      if(left<=0){$('vsIntro').hidden=true;openGame(this.game,sess);return}
+      $('vsICnt').textContent=left>3?'':left;if(left<=3)Sfx.tone([660],.06,'square',.05);
+      setTimeout(tick,Math.max(50,sess.startAt-Date.now()-(left-1)*1000))};
+    tick();
+  },
+  finish(sess,result,text){
+    if(sess.done)return;sess.done=true;
+    const v=Store.game('vs');v[result==='win'?'w':result==='lose'?'l':'d']=(v[result==='win'?'w':result==='lose'?'l':'d']||0)+1;
+    Store.touch(Store.cur);
+    sess.close();
+    Sfx.tone(result==='win'?[523,659,784,1046]:result==='lose'?[392,330,262]:[523,523],.14,'triangle',.12);
+    modal(result==='win'?'이겼어요!':result==='lose'?'아쉽게 졌어요':'비겼어요!',`${text||''}\n지금까지 ${v.w||0}승 ${v.l||0}패${v.d?' '+v.d+'무':''}`,[
+      {label:'한 판 더',primary:true,onClick:()=>{const gm=this.game;closeGame();this.open();this.find(gm)}},
+      {label:'그만하기',onClick:()=>{closeGame()}}]);
+  }
+};
+API.vs=VS;
+$('vsBtn').onclick=()=>VS.open();
+$('vsBack').onclick=()=>{VS.cancel();render();show('hub')};
+$('vsGames').onclick=e=>{const b=e.target.closest('.vsgame');if(b)VS.find(b.dataset.g)};
+$('vsCancel').onclick=()=>VS.cancel();
+$('vsBot').onclick=()=>VS.bot();
 
 /* ================= 모바일 게임 필수 설정 ================= */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));

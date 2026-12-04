@@ -41,10 +41,10 @@ const STAGES = [
 ];
 const STAR = '<svg viewBox="0 0 24 24" fill="#ffd447" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.8 5.5 21l2-7.5L2 9h7z"/></svg>';
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('fl-css')) { const s = document.createElement('style'); s.id = 'fl-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="fl"><canvas></canvas>
-    <div class="hud" data-k="hud"><span class="pill" data-k="score">0</span><span class="pill" data-k="stage">1-1</span><span class="sp"></span><span class="pill" data-k="life"></span><button class="ic" data-a="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+    <div class="hud" data-k="hud"><span class="pill" data-k="score">0</span><span class="pill" data-k="stage">1-1</span><span class="pill" data-k="opp" hidden></span><span class="sp"></span><span class="pill" data-k="life"></span><button class="ic" data-a="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
     <button class="bombBtn" data-a="bomb" aria-label="폭탄 쓰기">폭탄<small data-k="bombs">×2</small></button>
     <div class="big" data-k="big"></div>
     <div class="menu" data-k="menu"><div class="card" data-k="card"></div></div></div>`;
@@ -188,7 +188,7 @@ function mount(el, api) {
 
   function hud() {
     K('score').innerHTML = `<b>점수</b> ${(runScore + score).toLocaleString('ko-KR')}`;
-    K('stage').textContent = `${stage + 1}스테이지`;
+    K('stage').textContent = vs ? `남은 ${Math.max(0, Math.ceil(90 - (stageTime || 0)))}초` : `${stage + 1}스테이지`;
     K('life').innerHTML = `${'<svg viewBox="0 0 24 24" width="16" height="16" fill="#ff5d73" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>'.repeat(Math.max(0, lives))} P${power}`;
     K('life').setAttribute('aria-label', `목숨 ${lives}개, 파워 ${power}`);
     K('bombs').textContent = `×${bombs}`; q('[data-a=bomb]').disabled = bombs <= 0;
@@ -223,6 +223,7 @@ function mount(el, api) {
     sfx.tone([392, 523, 659], .09, 'triangle', .1);
   }
   function endRun() {
+    if (vs) return;
     const total = runScore + score;
     if (total > 0) api.result('fly', total, { lvl: Math.max(data().lvl || 1, unlocked) });
     runScore = 0; score = 0;
@@ -320,7 +321,7 @@ function mount(el, api) {
   window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
   function pause() {
-    if (state !== 'play') return; state = 'pause';
+    if (state !== 'play' || vs) return; state = 'pause';
     K('card').innerHTML = `<h3>잠깐 멈춤</h3><p>${stage + 1}스테이지 · ${(runScore + score).toLocaleString('ko-KR')}점</p><div class="acts"><button class="go" data-a="resume">계속하기</button><button class="ghost" data-a="menu">스테이지 고르기</button><button class="ghost" data-a="quit">그만하기</button></div>`;
     K('menu').hidden = false;
   }
@@ -330,6 +331,7 @@ function mount(el, api) {
   function playerHit() {
     if (t < invUntil) return;
     explode(P.x, P.y, true);
+    if (vs) { score = Math.max(0, score - 500); power = Math.max(1, power - 1); invUntil = t + 2.4; ebullets = []; hud(); banner('으앗!', '점수 -500', 900); P.x = GW / 2; P.y = GH - 90; return; }
     lives--; power = Math.max(1, power - 1); invUntil = t + 2.4; ebullets = [];
     hud();
     if (lives <= 0) { gameOver(); return; }
@@ -382,9 +384,10 @@ function mount(el, api) {
     islands.forEach(i => { i.y += 26 * dt; if (i.y > GH + 80) { i.y = -80; i.x = Math.random() * GW; i.k = Math.floor(Math.random() * 3); } });
     clouds.forEach((c, i) => { c.y += c.v * (c.hi ? 1.8 : 1) * dt; if (c.y > GH + 80) clouds[i] = newCloud(-80); });
     // 적 등장
-    const waveCount = 9 + stage * 2;
+    const waveCount = vs ? (stageTime < 55 || V.bossDone ? 1e9 : 0) : 9 + stage * 2;
+    if (vs && !boss && !V.bossDone && stageTime >= 55 && !V.bossSpawned) { V.bossSpawned = true; spawnBoss(); }
     if (!boss && waveIdx < waveCount && stageTime >= nextWave) { spawnWave(WAVES[(waveIdx + stage * 3) % WAVES.length]); waveIdx++; nextWave = stageTime + Math.max(1.8, 3.6 - stage * .35); }
-    if (!boss && waveIdx >= waveCount && !enemies.length) spawnBoss();
+    if (!vs && !boss && waveIdx >= waveCount && !enemies.length) spawnBoss();
     // 총알 이동
     bullets.forEach(b => {
       if (b.kind === 'm') { let near = null, nd = 1e9; enemies.forEach(e => { const p = enemyPos(e); if (p && p.y < b.y) { const d = Math.hypot(p.x - b.x, p.y - b.y); if (d < nd) { nd = d; near = p; } } }); if (boss) { const d = Math.hypot(boss.x - b.x, boss.y - b.y); if (d < nd) near = boss; } if (near) b.vx += Math.sign(near.x - b.x) * 600 * dt; b.vx *= .96; }
@@ -415,7 +418,7 @@ function mount(el, api) {
         const bx = boss.x, by = boss.y;
         setTimeout(() => { boss = null; dropItem(bx, by, 'P'); }, 1200);
         boss.hp = 1e9; boss.dying = true;
-        setTimeout(stageClear, 1300);
+        if (vs) setTimeout(() => { V.bossDone = true; }, 1300); else setTimeout(stageClear, 1300);
       }
     }
     // 적 총알 맞기 (판정은 작게)
@@ -499,16 +502,44 @@ function mount(el, api) {
   function frame(ts) {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
-    if (state === 'play' && !document.hidden) { t += dt; update(dt); }
+    if (state === 'play' && (!document.hidden || vs)) { t += dt; update(dt); if (vs) vsTick(dt); }
     else if (state === 'menu' || state === 'clear') { t += dt * .5; scroll += dt * .5; if (clouds) clouds.forEach((cl, i) => { cl.y += cl.v * .4 * dt; if (cl.y > GH + 80) clouds[i] = newCloud(-80); }); }
     else if (state === 'over') { t += dt; fx = fx.filter(f => t - f.t0 < f.life); }
     if (W && P) draw();
   }
 
+  /* ---------- 1:1 대전 ---------- */
+  const V = { opp: 0, oppEnd: null, over: false, sent: 0, sec: -1, bossSpawned: false, bossDone: false, waitT: 0 };
+  function oppUi() { const o = K('opp'); o.hidden = false; o.innerHTML = `<b>상대</b> ${V.opp.toLocaleString('ko-KR')}`; }
+  function vsTick(dt) {
+    if (V.over) return;
+    if (vs.bot) { V.opp += Math.round((70 + Math.random() * 90) * dt * (1 + stage * .2)); oppUi(); }
+    else if (t - V.sent > .5) { V.sent = t; vs.send({ e: 's', v: score }); }
+    const sec = Math.ceil(90 - stageTime); if (sec !== V.sec) { V.sec = sec; hud(); if (sec <= 5 && sec > 0) sfx.tone([880], .05, 'square', .05); }
+    if (stageTime >= 90) vsFinish();
+  }
+  function vsFinish() {
+    if (state !== 'play') return; state = 'clear';
+    const mine = score; vs.send({ e: 'end', v: mine });
+    K('card').innerHTML = `<h3>시간 끝!</h3><p>내 점수 ${mine.toLocaleString('ko-KR')}<br>상대 점수를 기다리고 있어요…</p>`; K('menu').hidden = false;
+    const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp; vs.end(mine > o ? 'win' : mine < o ? 'lose' : 'draw', `나 ${mine.toLocaleString('ko-KR')}점 : 상대 ${o.toLocaleString('ko-KR')}점`); };
+    if (vs.bot || V.oppEnd != null) setTimeout(decide, 600); else { V.decide = decide; V.waitT = setTimeout(decide, 8000); }
+  }
+
   const ro = new ResizeObserver(() => size()); ro.observe(root);
-  size(); resetStage(); score = 0; runScore = 0; lives = 3; bombs = 2; power = 1; hud(); menu();
+  size(); resetStage(); score = 0; runScore = 0; lives = 3; bombs = 2; power = 1; hud();
+  if (vs) {
+    q('[data-a=pause]').hidden = true; oppUi();
+    vs.on(m => {
+      if (V.over) return;
+      if (m.e === 'left') { V.over = true; state = 'clear'; vs.end('win', '상대가 나갔어요.'); return; }
+      if (m.e === 's') { V.opp = Math.max(0, m.v | 0); oppUi(); }
+      if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
+    });
+    startRun(vs.seed % 3);
+  } else menu();
   raf = requestAnimationFrame(frame);
-  return { pause, destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); clearTimeout(bannerT); if (state === 'play' || state === 'pause') endRun(); } };
+  return { pause, destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); clearTimeout(bannerT); if (state === 'play' || state === 'pause') endRun(); } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.fly = { mount };

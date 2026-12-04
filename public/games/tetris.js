@@ -24,6 +24,9 @@ const CSS = `
 .tt-card h3{margin:0 0 6px;font-weight:400;font-size:32px}
 .tt-card p{margin:0 0 14px;font-size:16px;line-height:1.45}
 .tt-go{border:0;border-radius:999px;background:#e23d2e;color:#fff;font:inherit;font-size:22px;min-height:56px;padding:0 34px;box-shadow:0 5px 0 #9c2014;cursor:pointer}
+.tt-opp{width:50px;height:88px;background:rgba(255,255,255,.08);border-radius:8px}
+.tt-gb{width:8px;height:88px;background:rgba(255,255,255,.08);border-radius:4px;position:relative;overflow:hidden}
+.tt-gb i{position:absolute;left:0;right:0;bottom:0;background:#ff5a5a;transition:height .2s}
 .tt-help{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;font-size:15px;margin:0 0 16px}
 `;
 const ICON = {
@@ -35,7 +38,7 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
 };
 const COLS = 10, ROWS = 18;
-const COLORS = ['', '#4fd1ff', '#ffd23f', '#b07cff', '#4cd4a0', '#ff5d73', '#4f7dff', '#ff9a3c'];
+const COLORS = ['', '#4fd1ff', '#ffd23f', '#b07cff', '#4cd4a0', '#ff5d73', '#4f7dff', '#ff9a3c', '#8a8fb0'];
 const SHAPES = {
   1: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
   2: [[1,1],[1,1]],
@@ -47,7 +50,7 @@ const SHAPES = {
 };
 const rotate = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('tt-css')) { const s = document.createElement('style'); s.id = 'tt-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="tt">
     <div class="tt-info">
@@ -55,6 +58,7 @@ function mount(el, api) {
       <div class="tt-box"><small>줄</small><b data-k="lines">0</b></div>
       <div class="tt-box"><small>단계</small><b data-k="level">1</b></div>
       <span class="tt-sp"></span>
+      ${vs ? '<span class="tt-gb" aria-label="받을 방해 줄"><i data-k="gb" style="height:0"></i></span><canvas class="tt-opp" width="100" height="176" aria-label="상대 판"></canvas>' : ''}
       <canvas class="tt-next" width="120" height="88" aria-label="다음 블록"></canvas>
       <button class="tt-ic" data-a="pause" aria-label="잠깐 멈춤">${ICON.pause}</button>
     </div>
@@ -89,7 +93,9 @@ function mount(el, api) {
   }
   const ro = new ResizeObserver(size); ro.observe(q('.tt-mid'));
 
-  function newBag() { const b = [1,2,3,4,5,6,7]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+  let rand = Math.random;
+  if (vs) { let sd = vs.seed; rand = () => (sd = (sd * 16807) % 2147483647) / 2147483647; }
+  function newBag() { const b = [1,2,3,4,5,6,7]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
   function take() { if (!bag.length) bag = newBag(); return bag.pop(); }
   function spawn() {
     const t = nextT; nextT = take();
@@ -125,6 +131,8 @@ function mount(el, api) {
   function lock() {
     cur.m.forEach((row, r) => row.forEach((v, c) => { if (v && cur.y + r >= 0) grid[cur.y + r][cur.x + c] = cur.t; }));
     const full = []; grid.forEach((row, r) => { if (row.every(v => v)) full.push(r); });
+    if (vs && !full.length && pending > 0) { addGarbage(pending); pending = 0; gbUi(); }
+    if (vs && full.length >= 2) { let send = [0, 0, 1, 2, 4][full.length]; const cancel = Math.min(pending, send); pending -= cancel; send -= cancel; gbUi(); if (send > 0) { vs.send({ e: 'g', n: send }); if (vs.bot) bot.h = Math.min(18, bot.h + send); } }
     if (full.length) {
       flash = { rows: full, t: performance.now() };
       const pts = [0, 100, 300, 500, 800][full.length] * level;
@@ -187,6 +195,50 @@ function mount(el, api) {
     cells.forEach(([c, r]) => block(nctx, ox + c * s, oy + r * s, s, COLORS[nextT]));
   }
 
+  /* ---------- 1:1 대전 ---------- */
+  let pending = 0, oppBoard = '', vsTimer = 0, vsOverFlag = false;
+  const bot = { h: 0, next: 0, deadAt: 0 };
+  function gbUi() { const g = q('[data-k=gb]'); if (g) g.style.height = Math.min(100, pending / 10 * 100) + '%'; }
+  function addGarbage(n) {
+    const hole = Math.floor(rand() * COLS);
+    for (let i = 0; i < n; i++) {
+      if (grid[0].some(v => v)) { gameOver(); return; }
+      grid.shift(); const row = Array(COLS).fill(8); row[hole] = 0; grid.push(row);
+    }
+    if (cur && collide(cur.m, cur.x, cur.y)) cur.y = Math.max(-2, cur.y - n);
+    sfx.noise(.2, .2, 300);
+  }
+  function drawOpp() {
+    const c = q('.tt-opp'); if (!c) return; const x = c.getContext('2d'); x.clearRect(0, 0, 100, 176);
+    const cs = 10, s2 = oppBoard;
+    for (let i = 0; i < Math.min(s2.length, COLS * ROWS); i++) { const v = +s2[i]; if (!v) continue; x.fillStyle = COLORS[v] || '#8a8fb0'; x.fillRect((i % COLS) * cs, Math.floor(i / COLS) * 9.7 + 1, cs - 1, 8.7); }
+  }
+  function boardStr() { const g = grid.map(r => r.slice()); if (cur) cur.m.forEach((row, r) => row.forEach((v, c) => { if (v && cur.y + r >= 0 && cur.y + r < ROWS) g[cur.y + r][cur.x + c] = cur.t; })); return g.map(r => r.map(v => Math.min(8, v)).join('')).join(''); }
+  function vsDone(r, txt) { if (vsOverFlag) return; vsOverFlag = true; clearInterval(vsTimer); state = 'over'; setTimeout(() => vs.end(r, txt), 700); }
+  function vsInit() {
+    q('[data-a=pause]').hidden = true; over.hidden = true;
+    vs.on(m => {
+      if (vsOverFlag) return;
+      if (m.e === 'left') return vsDone('win', '상대가 나갔어요.');
+      if (m.e === 'dead') { sfx.tone([523, 659, 784], .1, 'triangle', .1); return vsDone('win', `상대 판이 꽉 찼어요! 나는 ${lines}줄 지웠어요.`); }
+      if (m.e === 'g') { pending = Math.min(20, pending + (m.n | 0)); gbUi(); sfx.tone([196], .08, 'sawtooth', .06); }
+      if (m.e === 'b' && typeof m.s === 'string') { oppBoard = m.s.slice(0, 200); drawOpp(); }
+    });
+    vsTimer = setInterval(() => {
+      if (state !== 'play') return;
+      if (!vs.bot) { vs.send({ e: 'b', s: boardStr() }); return; }
+      const now = performance.now();
+      if (!bot.next) { bot.next = now + 14000; bot.deadAt = now + 100000 + Math.random() * 100000; }
+      if (Math.random() < .2) bot.h = Math.min(18, bot.h + 1);
+      if (Math.random() < .12 && bot.h > 2) bot.h -= 2;
+      if (now > bot.next) { bot.next = now + 14000 + Math.random() * 9000; pending = Math.min(20, pending + 1 + (Math.random() < .3 ? 1 : 0)); gbUi(); }
+      let str = ''; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) str += (ROWS - r <= bot.h && (c * 7 + r * 3) % 9) ? String(1 + ((c + r) % 7)) : '0';
+      oppBoard = str; drawOpp();
+      if (bot.h >= 18 || now > bot.deadAt) { sfx.tone([523, 659, 784], .1, 'triangle', .1); vsDone('win', `컴퓨터 친구 판이 꽉 찼어요! 나는 ${lines}줄 지웠어요.`); }
+    }, 600);
+    start();
+  }
+
   function loop(t) {
     raf = requestAnimationFrame(loop);
     if (state !== 'play') { last = t; return; }
@@ -211,6 +263,7 @@ function mount(el, api) {
     sfx.tone([392, 523, 659], .08, 'triangle', .1);
   }
   function gameOver() {
+    if (vs) { if (state === 'over') return; state = 'over'; draw(); vs.send({ e: 'dead' }); sfx.tone([392, 330, 262, 196], .14, 'triangle', .12); vsDone('lose', `${lines}줄 지웠어요.`); return; }
     state = 'over'; draw();
     sfx.tone([392, 330, 262, 196], .14, 'triangle', .12);
     const g = api.data('tetris');
@@ -222,7 +275,7 @@ function mount(el, api) {
     ]);
   }
   function pause() {
-    if (state !== 'play') return;
+    if (state !== 'play' || vs) return;
     state = 'pause';
     q('[data-k=otitle]').textContent = '잠깐 멈춤';
     q('[data-k=obody]').innerHTML = `<p>점수 ${score.toLocaleString('ko-KR')}</p>`;
@@ -280,9 +333,10 @@ function mount(el, api) {
 
   size();
   raf = requestAnimationFrame(loop);
+  if (vs) vsInit();
   return {
-    pause,
-    destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); Object.values(timers).forEach(clearTimeout); }
+    pause: vs ? () => {} : pause,
+    destroy() { clearInterval(vsTimer); vsOverFlag = true; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); Object.values(timers).forEach(clearTimeout); }
   };
 }
 window.ChoiGames = window.ChoiGames || {};
