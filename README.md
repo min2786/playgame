@@ -25,6 +25,6 @@
 저장소 **Settings → Secrets and variables → Actions**에 두 값을 넣어 두어야 해요.
 
 - `CLOUDFLARE_API_TOKEN` — Cloudflare 대시보드 → My Profile → API Tokens → "Edit Cloudflare Workers" 템플릿으로 만든 토큰
-- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare 대시보드 Workers & Pages 화면 오른쪽의 Account ID
+- `CLOUDFLARE_ACCOUNT_ID` — (토큰이 계정 하나만 쓸 수 있으면 없어도 돼요) Cloudflare 대시보드 Workers & Pages 화면 오른쪽의 Account ID
 
 로컬에서 직접 배포하려면 `npm ci` 후 `npx cf auth login`, `npm run deploy`.
