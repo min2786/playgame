@@ -122,6 +122,20 @@ input[type=text]:focus{border-color:#2E4BD6;outline:none}
 .avs svg{width:100%;height:100%}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .err{color:#c62a1c;min-height:1.2em;font-size:15px;margin:0}
+/* 가족 계정 */
+.fam{background:#EEF1FF;border-radius:18px;padding:14px 16px;margin:0 0 18px;color:#1d2a7a}
+.fam b{font-weight:400;font-size:19px}
+.fam p{margin:2px 0 10px;font-size:15px;color:#4b5aa0}
+.fam .tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.fam .tabs button{flex:1;min-width:140px}
+.fam .tabs button[aria-pressed=true]{background:#2E4BD6;color:#fff;box-shadow:0 4px 0 #16228a}
+.fam form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+.fam label{font-size:14px;color:#4b5aa0;display:grid;gap:4px}
+.fam input{font:inherit;font-size:19px;border:3px solid #dfe4fb;border-radius:12px;padding:6px 12px;background:#fff;color:#1d2a7a;width:100%}
+.fam input:focus{border-color:#2E4BD6;outline:none}
+.fam .ok{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.fam .err{grid-column:1/-1}
+@media(max-width:640px){.fam form{grid-template-columns:minmax(0,1fr)}}
 /* 기록 */
 table{width:100%;border-collapse:collapse;font-size:17px}
 th,td{text-align:left;padding:10px 8px;border-bottom:2px dashed #e5e9fb}
@@ -172,6 +186,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="panel2">
       <h2 id="whoTitle">누가 놀까요?</h2>
       <p class="sub" id="whoSub">내 회원증을 누르면 하던 곳부터 이어서 할 수 있어요.</p>
+      <div class="fam" id="fam"></div>
       <div class="plist" id="plist"></div>
       <div class="join">
         <div class="idcard" aria-live="polite"><span class="h">최씨네 게임장 회원증</span><span class="pic" id="idPic"></span><span class="nm" id="idName">이름</span><span class="no">새 회원</span></div>
@@ -254,14 +269,47 @@ const closeModal=()=>{$('modal').hidden=true};
 
 /* ================= 저장 ================= */
 const LS='choi-arcade-v1',DEV='choi-arcade-device';
+const FAM='choi-arcade-family';
+const Cloud={token:null,code:null,timers:{},busy:{},dirty:{},
+  load(){try{const t=JSON.parse(localStorage.getItem(FAM)||'null');if(t&&t.token){this.token=t.token;this.code=t.code}}catch(e){}},
+  saveTok(){try{this.token?localStorage.setItem(FAM,JSON.stringify({token:this.token,code:this.code})):localStorage.removeItem(FAM)}catch(e){}},
+  async req(method,path,body){
+    const r=await fetch('/api'+path,{method,headers:Object.assign({'content-type':'application/json'},this.token?{authorization:'Bearer '+this.token}:{}),body:body?JSON.stringify(body):undefined});
+    let d={};try{d=await r.json()}catch(e){}
+    if(r.status===401&&this.token&&!/^\/family\/(login|create)$/.test(path)){this.token=null;this.code=null;this.saveTok();render();renderFam()}
+    if(!r.ok)throw Object.assign(new Error(d.message||'연결에 문제가 생겼어요. 인터넷을 확인해 주세요.'),{code:d.error,status:r.status});
+    return d;
+  },
+  async enter(kind,code,pin){const d=await this.req('POST','/family/'+kind,{code,pin});this.token=d.token;this.code=d.code;this.saveTok();await this.sync()},
+  async sync(){
+    if(!this.token)return;
+    const d=await this.req('GET','/profiles');
+    if(d.code)this.code=d.code;this.saveTok();
+    const cloud=d.profiles||{};
+    for(const [k,v] of Object.entries(cloud)){const l=Store.profiles[k];if(!l||(v.u||0)>(l.u||0))Store.profiles[k]=v}
+    for(const [k,v] of Object.entries(Store.profiles)){if(!cloud[k]||(v.u||0)>(cloud[k].u||0))this.push(k,0)}
+    Store.saveLocal();
+  },
+  push(k,delay=1500){if(!this.token)return;clearTimeout(this.timers[k]);this.timers[k]=setTimeout(()=>this.flush(k),delay)},
+  async flush(k){
+    if(!this.token)return;
+    if(this.busy[k]){this.dirty[k]=true;return}
+    this.busy[k]=true;
+    try{do{this.dirty[k]=false;const p=Store.profiles[k];if(p)await this.req('PUT','/profiles/'+k,p);else await this.req('DELETE','/profiles/'+k)}while(this.dirty[k])}
+    catch(e){if(e.code==='too_many'||e.code==='too_big')modal('저장하지 못했어요',e.message,[{label:'알겠어요',primary:true}])}
+    this.busy[k]=false;
+  },
+  flushAll(){Object.keys(this.timers).forEach(k=>{clearTimeout(this.timers[k]);this.flush(k)});this.timers={}},
+  async logout(){try{this.flushAll();await this.req('POST','/family/logout')}catch(e){}this.token=null;this.code=null;this.saveTok();Store.profiles={};Store.cur=null;Store.saveLocal()}
+};
 const Store={profiles:{},cur:null,
   loadLocal(){try{const t=JSON.parse(localStorage.getItem(LS)||'{}');this.profiles=t.p||{}}catch(e){}try{this.cur=localStorage.getItem(DEV)||null}catch(e){}},
   saveLocal(){try{localStorage.setItem(LS,JSON.stringify({p:this.profiles}))}catch(e){}try{this.cur?localStorage.setItem(DEV,this.cur):localStorage.removeItem(DEV)}catch(e){}},
-  touch(k){const p=this.profiles[k];if(p)p.u=Date.now();this.saveLocal()},
+  touch(k){const p=this.profiles[k];if(p)p.u=Date.now();this.saveLocal();Cloud.push(k)},
   me(){return this.cur&&this.profiles[this.cur]||null},
   game(g){const p=this.me();if(!p)return{};p.games=p.games||{};return p.games[g]=p.games[g]||{}},
   create(name,av){const k='p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);this.profiles[k]={name,av,created:Date.now(),games:{}};this.cur=k;this.touch(k);return k},
-  remove(k){delete this.profiles[k];if(this.cur===k)this.cur=null;this.saveLocal()}
+  remove(k){delete this.profiles[k];if(this.cur===k)this.cur=null;this.saveLocal();Cloud.push(k,0)}
 };
 
 /* ================= 게임 목록 ================= */
@@ -295,7 +343,7 @@ function render(){
   $('whoBtn').onclick=openWho;const rb=$('recBtn');if(rb)rb.onclick=openRec;
   $('games').innerHTML=GAMES.map(G=>{const g=Object.assign({},G,(G.soon||window.ChoiGames?.[G.id])?{}:{soon:true});const d=p?.games?.[g.id]||{};const pr=progressText(g.id,d);
     return `<button class="cab" data-g="${g.id}" ${g.soon?'disabled aria-disabled="true"':''} style="--c:${g.c};--d:${g.d}" aria-label="${g.name}${g.soon?' 준비 중':' 하기'}">${g.soon?'<span class="tape"><span>준비 중</span></span>':''}<span class="marq">${g.name}</span><span class="body"><span class="scr">${g.art}</span><span class="panel"><span class="stick"></span><span class="go">${g.soon?'곧 열려요':'시작'}</span></span></span><span class="plate">${g.soon?`<b>&nbsp;</b><small>${g.desc}</small>`:`<b>최고점 ${fmtNum(d.best)}</b><small>${d.time?fmtTime(d.time)+' 놀았어요':'아직 안 해 봤어요'}${pr?'<br>'+esc(pr):''}</small>`}</span></button>`}).join('');
-  $('saveNote').textContent='기록은 이 기기의 브라우저에 저장돼요. 홈 화면에 추가해 두면 더 오래 안전하게 남아요.';
+  $('saveNote').textContent=Cloud.token?`기록은 「${Cloud.code}」 가족 계정에 저장돼요. 다른 기기에서도 가족 코드로 들어오면 이어서 할 수 있어요.`:'기록은 지금 이 기기에만 저장돼요. 회원 바꾸기 화면에서 가족 계정을 만들면 다른 기기에서도 이어서 할 수 있어요.';
 }
 function renderWho(){
   const ks=Object.keys(Store.profiles);
@@ -304,7 +352,24 @@ function renderWho(){
   $('plist').innerHTML=ks.map(k=>{const p=Store.profiles[k];const t=Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0);return `<button class="pcard${k===Store.cur?' on':''}" data-k="${esc(k)}">${avSvg(p.av)}<span>${esc(p.name)}</span><small>${fmtTime(t)} 놀았어요</small></button>`}).join('');
   $('plist').hidden=!ks.length;
   $('whoBack').hidden=!Store.me();
+  renderFam();
   idPreview();
+}
+let famMode='login';
+function renderFam(){
+  const f=$('fam');if(!f)return;
+  if(Cloud.token){f.innerHTML=`<div class="ok"><span><b></b><br><span style="font-size:15px;color:#4b5aa0">다른 기기에서도 이 가족 코드로 들어오면 기록이 이어져요.</span></span><button class="btn" type="button" id="famOut">가족 계정에서 나가기</button></div>`;f.querySelector('b').textContent=`「${Cloud.code}」 가족으로 저장 중`;$('famOut').onclick=()=>modal('가족 계정에서 나갈까요?','이 기기에서는 회원증이 사라지고, 기록은 가족 계정에 그대로 남아요. 다시 가족 코드로 들어오면 돼요.',[{label:'나가기',primary:true,onClick:async()=>{await Cloud.logout();render();renderWho();renderAvs()}},{label:'그만두기'}]);return}
+  f.innerHTML=`<b>가족 계정</b><p>가족 계정으로 저장하면 휴대폰, 태블릿, 컴퓨터 어디서든 이어서 할 수 있어요.</p>
+  <div class="tabs"><button type="button" class="btn" data-m="login" aria-pressed="${famMode==='login'}">가족 코드로 들어가기</button><button type="button" class="btn" data-m="create" aria-pressed="${famMode==='create'}">새 가족 만들기</button></div>
+  <form id="famForm" autocomplete="off"><label>가족 코드<input type="text" id="famCode" maxlength="20" placeholder="${famMode==='create'?'예: 최씨네':'가족 코드'}" autocapitalize="off" spellcheck="false"></label><label>비밀번호 (숫자 4~6자리)<input type="password" id="famPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label><button class="btn pri" type="submit" id="famGo">${famMode==='create'?'만들기':'들어가기'}</button><p class="err" id="famErr" role="alert"></p></form>`;
+  f.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{famMode=b.dataset.m;renderFam()});
+  $('famForm').onsubmit=async e=>{e.preventDefault();const code=$('famCode').value.trim(),pin=$('famPin').value.trim();
+    if(code.length<2){$('famErr').textContent='가족 코드를 2자 이상 적어 주세요.';return}
+    if(!/^[0-9]{4,6}$/.test(pin)){$('famErr').textContent='비밀번호는 숫자 4~6자리예요.';return}
+    $('famGo').disabled=true;$('famErr').textContent='';
+    try{await Cloud.enter(famMode,code,pin);Sfx.tone([523,659,784]);render();renderWho();renderAvs()}
+    catch(err){$('famErr').textContent=err.message}
+    finally{const g=$('famGo');if(g)g.disabled=false}};
 }
 function idPreview(){$('idPic').innerHTML=avSvg(pickAv);$('idName').textContent=$('pname').value.trim()||'이름'}
 function openWho(){renderWho();renderAvs();show('who');$('perr').textContent=''}
@@ -399,11 +464,13 @@ $('bulbs').innerHTML=Array.from({length:22},(_,i)=>{const t=i/22;let x,y;if(t<.5
     if(Math.random()<.03){all.forEach(b=>b.classList.add('off'));setTimeout(()=>all.forEach(b=>b.classList.remove('off')),110)}
   },140);
 })();
-Store.loadLocal();
+Store.loadLocal();Cloud.load();
 if(!Store.me())Store.cur=null;
 render();
 if(!Object.keys(Store.profiles).length)openWho();else show('hub');
-window.addEventListener('pagehide',()=>flushTime());
+window.addEventListener('pagehide',()=>{flushTime();Cloud.flushAll()});
+window.addEventListener('online',()=>Cloud.sync().then(()=>{if(!running){render();if(!$('who').hidden)renderWho()}}).catch(()=>{}));
+if(Cloud.token)Cloud.sync().then(()=>{if(!Store.me())Store.cur=null;if(running)return;render();if(!$('who').hidden)renderWho();else if(!Store.me()&&Object.keys(Store.profiles).length)openWho()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>

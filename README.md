@@ -5,10 +5,10 @@
 | 게임 | 상태 |
 | --- | --- |
 | 테트리스 (터치용 큰 블록) | 완성 |
-| 틀린그림찾기 (10 스테이지) | 제작 중 |
-| 폭탄을 막아라 (엉클붐, 10단계) | 제작 중 |
+| 틀린그림찾기 (10 스테이지) | 완성 |
+| 폭탄을 막아라 (엉클붐, 10단계) | 완성 |
 | 조각맞추기 | 보류 |
-| 리듬앤브루스 | 제작 중 |
+| 리듬앤브루스 (3곡) | 완성 |
 | 1:1 대전 | 2차 계획 |
 
 ## 구조
@@ -17,14 +17,19 @@
   - `index.html` — 게임장 첫 화면, 회원증(사용자 등록), 내 기록, 게임 실행 틀
   - `games/*.js` — 게임 하나당 파일 하나. `window.ChoiGames[id] = { mount(el, api) }` 형태
   - `manifest.webmanifest`, `sw.js`, `icons/` — 웹앱(PWA) 설치와 오프라인용
-- 기록은 브라우저 `localStorage`에 저장돼요 (회원별 최근 점수·최고점·놀이 시간·진행).
+- `src/worker.js` — `/api/*`만 처리하는 Worker. 가족 계정(가족 코드 + 숫자 비밀번호)과 회원 기록을 Cloudflare D1에 저장
+- `db/schema.sql` — D1 테이블 (`choi-arcade-db`)
+- `cloudflare.config.ts`, `wrangler.config.ts` — Worker, 정적 파일(`public/`), D1 연결 설정
+- 기록은 먼저 브라우저에 저장되고, 가족 계정에 들어가 있으면 서버(D1)와 맞춰져요. 인터넷이 끊겨도 게임은 계속돼요.
 
 ## 배포 (Cloudflare Workers, 정적 사이트)
 
-`main` 브랜치에 올리면 GitHub Actions가 `cf deploy ./public`으로 Cloudflare에 배포해요.
+`main` 브랜치에 올리면 GitHub Actions가 `cf build` → `cf deploy`로 Cloudflare에 배포해요.
 저장소 **Settings → Secrets and variables → Actions**에 두 값을 넣어 두어야 해요.
 
 - `CLOUDFLARE_API_TOKEN` — Cloudflare 대시보드 → My Profile → API Tokens → "Edit Cloudflare Workers" 템플릿으로 만든 토큰
 - `CLOUDFLARE_ACCOUNT_ID` — (토큰이 계정 하나만 쓸 수 있으면 없어도 돼요) Cloudflare 대시보드 Workers & Pages 화면 오른쪽의 Account ID
 
-로컬에서 직접 배포하려면 `npm ci` 후 `npx cf auth login`, `npm run deploy`.
+로컬에서 직접 배포하려면 `npm ci` 후 `npx cf auth login`, `npx cf build --mode production`, `npm run deploy -- --prebuilt`.
+
+토큰에는 Workers 편집 권한과 D1 권한(Edit Cloudflare Workers 템플릿에 D1 포함)이 있어야 해요.
