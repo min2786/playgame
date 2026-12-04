@@ -1,0 +1,12 @@
+{
+  "name": "choi-arcade",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "cf deploy ./public --mode production"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0-rc.7"
+  }
+}
