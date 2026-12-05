@@ -288,6 +288,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/bomb.js"></script>
 <script src="games/rhythm.js"></script>
 <script src="games/fly.js"></script>
+<script src="games/mole.js"></script>
 <script>
 {
 /* ================= 공용 도구 ================= */
@@ -382,7 +383,9 @@ const GAMES=[
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><path d="M90 50 h50 a14 14 0 1 1 28 0 h50 v40 a14 14 0 1 0 0 28 v40 h-128Z" fill="#ffd23f"/><path d="M90 50 h50 a14 14 0 1 1 28 0 h0 v54 a14 14 0 1 0 0 28 v26 h-78Z" fill="#ff8a5b"/></svg>`},
  {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'구름 위를 날며 적 비행기를 물리치는 슈팅 게임이에요.',
   art:`<img src="assets/fly-card.webp" alt="">`},
- {id:'rhythm',name:'리듬앤브루스',c:'#FF4F9A',d:'#C21F69',desc:'하늘에서 내려오는 음표를 박자에 맞춰 톡! 눌러요.',
+{id:'mole',name:'두더지잡기',c:'#3dbb5c',d:'#23843c',desc:'쏙 나온 두더지를 콩! 토끼는 때리면 안 돼요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#8fd4ff"/><path d="M0 92 Q80 52 170 86 Q250 56 320 84 V200 H0Z" fill="#5bb84f"/><rect y="104" width="320" height="96" fill="#4caf45"/>${[[60,150,.8],[160,150,.8],[260,150,.8]].map(([x,y,k])=>`<ellipse cx="${x}" cy="${y}" rx="${40*k}" ry="${15*k}" fill="#2a170b"/><path d="M${x-46*k} ${y+2} A${46*k} ${17*k} 0 0 0 ${x+46*k} ${y+2} L${x+36*k} ${y+2} A${36*k} ${10*k} 0 0 1 ${x-36*k} ${y+2}Z" fill="#8a5530"/>`).join('')}<path d="M136 150 V108 a24 24 0 0 1 48 0 V150Z" fill="#8a5a3c"/><ellipse cx="160" cy="128" rx="14" ry="18" fill="#c99a72"/><circle cx="151" cy="106" r="4.5" fill="#2a1a10"/><circle cx="169" cy="106" r="4.5" fill="#2a1a10"/><ellipse cx="160" cy="116" rx="7" ry="5" fill="#ff8fa3"/><rect x="156" y="120" width="3.5" height="5" fill="#fff"/><rect x="160.5" y="120" width="3.5" height="5" fill="#fff"/><path d="M228 150 V120 a18 18 0 0 1 36 0 V150Z" fill="#fff"/><ellipse cx="238" cy="94" rx="6" ry="18" fill="#fff"/><ellipse cx="254" cy="94" rx="6" ry="18" fill="#fff"/><ellipse cx="238" cy="95" rx="3" ry="12" fill="#ffc2d4"/><ellipse cx="254" cy="95" rx="3" ry="12" fill="#ffc2d4"/><circle cx="240" cy="120" r="3" fill="#2a1a10"/><circle cx="252" cy="120" r="3" fill="#2a1a10"/><g transform="rotate(-28 210 60)"><rect x="206" y="50" width="9" height="62" rx="3" fill="#b07a4a"/><rect x="184" y="30" width="52" height="28" rx="9" fill="#ef4135"/><rect x="206" y="30" width="9" height="28" fill="#fff" opacity=".85"/></g></svg>`},
+ {id:'rhythm',name:'리듬앤브루스',c:'#FF4F9A',d:'#C21F69',desc:'유명한 클래식 곡에 맞춰 내려오는 음표를 톡! 눌러요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="60" y="20" width="200" height="170" rx="14" fill="#2a1f45"/>${[0,1,2,3].map(i=>`<line x1="${85+i*50}" y1="26" x2="${85+i*50}" y2="186" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>`).join('')}<rect x="66" y="150" width="188" height="6" rx="3" fill="#ffd23f"/><rect x="70" y="60" width="30" height="14" rx="7" fill="#ff6fa5"/><rect x="120" y="100" width="30" height="14" rx="7" fill="#ffd23f"/><rect x="170" y="40" width="30" height="14" rx="7" fill="#4cd4a0"/><rect x="220" y="128" width="30" height="14" rx="7" fill="#5bb3ff"/><path d="M272 70 V30 L298 24 V62" stroke="#fff" stroke-width="5" fill="none"/><circle cx="266" cy="72" r="8" fill="#fff"/><circle cx="292" cy="64" r="8" fill="#fff"/></svg>`}
 ];
 const progressText=(id,g)=>{
@@ -390,6 +393,7 @@ const progressText=(id,g)=>{
   if(id==='bomb'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='tetris'&&g.lines)return `총 ${fmtNum(g.lines)}줄`;
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
+  if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='rhythm'&&g.songs)return `${Object.keys(g.songs).length}곡 완주`;
   return '';
 };
@@ -506,7 +510,8 @@ const VS_GAMES=[
  {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'같은 그림, 먼저 찾는 사람이 점수!'},
  {id:'tetris',name:'테트리스',c:'#12B5A6',d:'#0B7F75',desc:'줄을 지우면 상대에게 방해 줄!'},
  {id:'rhythm',name:'리듬앤브루스',c:'#FF4F9A',d:'#C21F69',desc:'같은 곡, 점수가 높은 사람이 승리!'},
- {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'90초 동안 점수 많이 내기!'}
+ {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'90초 동안 점수 많이 내기!'},
+ {id:'mole',name:'두더지잡기',c:'#3dbb5c',d:'#23843c',desc:'같은 두더지, 45초 동안 더 많이 잡기!'}
 ];
 const VS={ws:null,game:null,timer:0,botT:0,ping:0,
   open(){

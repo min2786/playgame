@@ -134,7 +134,7 @@ async function api(req, env, url) {
 }
 
 /* ---------- 1:1 대전 ---------- */
-const VS_GAMES = ["spot", "tetris", "rhythm", "fly"];
+const VS_GAMES = ["spot", "tetris", "rhythm", "fly", "mole"];
 const AVATARS = ["bear", "rabbit", "cat", "dog", "penguin", "fox", "frog", "chick"];
 const cleanName = s => (String(s || "").replace(/[\u0000-\u001f\u007f<>&"'`]/g, "").trim().slice(0, 8)) || "친구";
 

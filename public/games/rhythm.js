@@ -1,4 +1,4 @@
-/* 최씨네 게임장 · 리듬앤브루스 */
+/* 최씨네 게임장 · 리듬앤브루스 (클래식 명곡) */
 (() => {
 const CSS = `
 .rb{position:absolute;inset:0;overflow:hidden;background:#1a1036;color:#fff;font-family:Jua,sans-serif;user-select:none;-webkit-user-select:none}
@@ -41,36 +41,62 @@ const JUDGE = [
   { t: '힘내요!', w: .17, pts: 50, c: '#ff9f43' }
 ];
 const BAD = { t: '나빠요!', pts: 0, c: '#ff5a5a' };
+/* 저작권이 끝난 클래식 명곡의 가장 유명한 부분을 직접 편곡해 소리를 만들어 연주해요.
+   mel: 음이름+옥타브[:박자] (r은 쉼표, |는 읽기 편하라고 넣은 마디 줄)
+   chords: 화음[:박자] (-는 반주 쉼) */
 const SONGS = [
-  { id: 'walk', name: '산책 블루스', lv: '쉬움', col: '#4cd4a0', bpm: 88, bars: 13, seed: 11, fall: 1.9, wf: 1.3, mode: 'easy' },
-  { id: 'heart', name: '두근두근 셔플', lv: '보통', col: '#ffb020', bpm: 104, bars: 17, seed: 23, fall: 1.6, wf: 1.12, mode: 'normal' },
-  { id: 'bolt', name: '번개 부기', lv: '어려움', col: '#ff4f7a', bpm: 124, bars: 17, seed: 37, fall: 1.3, wf: 1, mode: 'hard' }
+  { id: 'joy', name: '환희의 송가', by: '베토벤', lv: '쉬움', col: '#4cd4a0', bpm: 108, bar: 4, fall: 1.9, wf: 1.3, acc: 'block',
+    mel: (() => { const A = 'E5 E5 F5 G5 | G5 F5 E5 D5 | C5 C5 D5 E5 |', A1 = A + ' E5:1.5 D5:.5 D5:2 |', A2 = A + ' D5:1.5 C5:.5 C5:2 |',
+      B = 'D5 D5 E5 C5 | D5 E5:.5 F5:.5 E5 C5 | D5 E5:.5 F5:.5 E5 D5 | C5 D5 G4:2 |'; return [A1, A2, B, A2, B, A2].join(' '); })(),
+    chords: (() => { const A1 = 'C:4 G:4 C:4 G:4', A2 = 'C:4 G:4 C:4 G:2 C:2', B = 'G:4 G:2 C:2 G:2 C:2 C:2 G:2'; return [A1, A2, B, A2, B, A2].join(' '); })() },
+  { id: 'canon', name: '캐논', by: '파헬벨', lv: '보통', col: '#5bb3ff', bpm: 100, bar: 4, fall: 1.7, wf: 1.2, acc: 'arp',
+    mel: 'F#5:2 E5:2 D5:2 C#5:2 | B4:2 A4:2 B4:2 C#5:2 | D5:2 C#5:2 B4:2 A4:2 | G4:2 F#4:2 G4:2 E4:2 | D4 F#4 A4 G4 | F#4 D4 F#4 E4 | D4 B3 D4 A4 | G4 B4 A4 G4 | D5 F#5 A5 G5 | F#5 D5 F#5 E5 | D5 B4 D5 A5 | G5 B5 A5 G5 | F#5:.5 D5:.5 E5:.5 F#5:.5 G5:.5 A5:.5 B5:.5 A5:.5 | G5:.5 B5:.5 A5:.5 G5:.5 F#5:.5 E5:.5 D5:.5 C#5:.5 | B4:.5 D5:.5 C#5:.5 B4:.5 A4:.5 G4:.5 F#4:.5 E4:.5 | G4:.5 F#4:.5 E4:.5 G4:.5 F#4:.5 E4:.5 D4:.5 C#4:.5 | D4:4',
+    chords: 'D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:4' },
+  { id: 'elise', name: '엘리제를 위하여', by: '베토벤', lv: '보통', col: '#ffb020', bpm: 138, bar: 3, fall: 1.6, wf: 1.12, acc: 'elise', pick: 1,
+    mel: (() => { const H = 'E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 | A4 r:.5 C4:.5 E4:.5 A4:.5 | B4 r:.5 E4:.5 G#4:.5 B4:.5 |',
+      A1 = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4 r E5:.5 D#5:.5 |', A2 = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4 r:.5 B4:.5 C5:.5 D5:.5 |',
+      B = 'E5:1.5 G4:.5 F5:.5 E5:.5 | D5:1.5 F4:.5 E5:.5 D5:.5 | C5:1.5 E4:.5 D5:.5 C5:.5 | B4 r:.5 E4:.5 E5:.5 r:.5 | r:.5 E5:.5 E6:.5 r:.5 r:.5 D#5:.5 | E5:.5 r:.5 r:.5 D#5:.5 E5:.5 D#5:.5 |',
+      END = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4:3'; return 'E5:.5 D#5:.5 | ' + A1 + ' ' + A2 + ' ' + B + ' ' + END; })(),
+    chords: (() => { const A = '-:3 Am:3 E:3 Am:3 -:3 Am:3 E:3 Am:3'; return ['-:1', A, A, 'C:3 G:3 Am:3 E:3 -:3 -:3', A].join(' '); })() },
+  { id: 'king', name: '산속 마왕의 궁전에서', by: '그리그', lv: '어려움', col: '#ff4f7a', bpm: 108, bar: 4, fall: 1.35, wf: 1, acc: 'king', speedUp: 12,
+    mel: (() => { const P = o => `B${o}:.5 C#${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1} | F${o + 1}:.5 C#${o + 1}:.5 F${o + 1} E${o + 1}:.5 C${o + 1}:.5 E${o + 1} | B${o}:.5 C#${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1}:.5 B${o + 1}:.5 | A${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1}:.5 A${o + 1}:2 |`;
+      return [P(3), P(3), P(3), P(4), P(4), P(4), 'B4 r B4 r | B3:2 B4:2'].join(' '); })(),
+    chords: 'Bm:96 Bm:4 Bm:4' }
 ];
-const PROG = [0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7, 0, 5, 0, 7];
-const BLUES = [0, 3, 5, 6, 7, 10];
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = n => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+const toks = str => str.split(/\s+/).filter(x => x && x !== '|').map(x => { const [n, d] = x.split(':'); return { n, d: d ? +d : 1 }; });
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-const starSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 25,15 38,15 27.5,23 31.5,36 20,28 8.5,36 12.5,23 2,15 15,15" fill="${on ? '#ffd23f' : 'none'}" stroke="${on ? '#f59e0b' : '#c9c3d8'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-
-function chart(song) {
-  let sd = song.seed; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const notes = []; let idx = 6;
-  for (let bar = 1; bar < song.bars; bar++) {
-    for (let slot = 0; slot < 8; slot++) {
-      let on = false, chord = false;
-      if (song.mode === 'easy') on = slot === 0 || slot === 4 || ((slot === 2 || slot === 6) && rnd() < .35);
-      else if (song.mode === 'normal') on = slot % 2 === 0 ? rnd() < .85 : rnd() < .22;
-      else { on = slot % 2 === 0 ? rnd() < .9 : rnd() < .55; chord = slot % 4 === 0 && rnd() < .18; }
-      if (bar === song.bars - 1 && slot > 0) on = false;
-      if (!on) continue;
-      idx = Math.max(0, Math.min(11, idx + Math.round((rnd() - .5) * 4)));
-      const lane = Math.min(3, Math.floor(idx / 3));
-      const pitch = 60 + Math.floor(idx / 6) * 12 + BLUES[idx % 6] + PROG[bar % 16] * (rnd() < .3 ? 1 : 0) * 0;
-      notes.push({ beat: bar * 4 + slot / 2, lane, pitch, dur: slot % 2 ? .5 : 1 });
-      if (chord) { const l2 = lane < 2 ? lane + 2 : lane - 2; notes.push({ beat: bar * 4 + slot / 2, lane: l2, pitch: pitch + 7, dur: 1, quiet: true }); }
-    }
-  }
-  return notes;
+const COUNT = 4; // 시작 전 하나 둘 셋 시작!
+function chordNotes(name) {
+  const m = /^([A-G])(#|b)?(m)?$/.exec(name); if (!m) return null;
+  const r = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  return { root: r, tones: m[3] ? [0, 3, 7] : [0, 4, 7] };
 }
+/* 곡 한 개를 박자 시간표, 음표(누를 것), 반주로 바꿔요 */
+function compile(song) {
+  const bpmAt = beat => song.bpm + (song.speedUp ? Math.min(5, Math.floor(Math.max(0, beat - COUNT) / 16)) * song.speedUp : 0);
+  const times = [0]; // 각 박이 시작하는 시각(초)
+  const tAt = beat => { while (times.length <= Math.ceil(beat) + 1) { const i = times.length - 1; times.push(times[i] + 60 / bpmAt(i)); } const i = Math.floor(beat); return times[i] + (times[i + 1] - times[i]) * (beat - i); };
+  const notes = []; let b = COUNT - (song.pick || 0);
+  toks(song.mel).forEach(({ n, d }) => { if (n !== 'r') notes.push({ beat: b, pitch: midi(n), d }); b += d; });
+  const endBeat = b;
+  // 줄 정하기: 주변 음들 사이에서 높낮이 순서대로 왼쪽→오른쪽
+  notes.forEach((n, i) => {
+    const w = notes.slice(Math.max(0, i - 6), i + 7).map(x => x.pitch), lo = Math.min(...w), hi = Math.max(...w);
+    n.lane = hi === lo ? 1 : Math.min(3, Math.floor((n.pitch - lo) / (hi - lo + 1) * 4));
+    const p = notes[i - 1];
+    if (p && p.lane === n.lane && p.pitch !== n.pitch && tAt(n.beat) - tAt(p.beat) < .3) n.lane = Math.max(0, Math.min(3, n.lane + (n.pitch > p.pitch ? 1 : -1)));
+    if (p && p.lane === n.lane && p.pitch !== n.pitch) n.lane = n.lane === 3 ? 2 : n.lane === 0 ? 1 : n.lane + (n.pitch > p.pitch ? 1 : -1);
+  });
+  notes.forEach(n => { n.ts = tAt(n.beat); n.dur = tAt(n.beat + n.d) - n.ts; });
+  const chords = []; b = 0;
+  toks(song.chords).forEach(({ n, d }) => { chords.push({ beat: b + COUNT, c: chordNotes(n), d }); b += d; });
+  return { notes, chords, tAt, endBeat, len: tAt(endBeat) };
+}
+const starSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 25,15 38,15 27.5,23 31.5,36 20,28 8.5,36 12.5,23 2,15 15,15" fill="${on ? '#ffd23f' : 'none'}" stroke="${on ? '#f59e0b' : '#c9c3d8'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const SONG_DATA = {};
+const songData = s => SONG_DATA[s.id] || (SONG_DATA[s.id] = compile(s));
 
 function mount(el, api, vs) {
   if (!document.getElementById('rb-css')) { const s = document.createElement('style'); s.id = 'rb-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -98,22 +124,29 @@ function mount(el, api, vs) {
   const kick = t => osc('sine', 150, t, .28, .9, 45);
   const snare = t => { noise(t, .16, .35, 'bandpass', 1900); osc('triangle', 190, t, .08, .2); };
   const hat = (t, v = .1) => noise(t, .05, v, 'highpass', 7000);
-  function scheduleSong(song, t0, notes) {
-    const b = 60 / song.bpm;
-    for (let bar = 0; bar < song.bars; bar++) {
-      const root = 36 + PROG[bar % 16], tb = t0 + bar * 4 * b;
-      for (let beat = 0; beat < 4; beat++) {
-        const t = tb + beat * b;
-        if (bar === 0) { hat(t, .2); if (beat === 0) osc('square', 880, t, .08, .05); continue; }
-        if (beat % 2 === 0) kick(t); else snare(t);
-        hat(t); hat(t + b * .5, .06);
-        const walk = [0, 4, 7, 9][beat];
-        osc('triangle', mtof(root + walk), t, b * .9, .26);
-        if (beat === 1 || beat === 3) { [root + 24 + 4, root + 24 + 10].forEach(m => osc('sawtooth', mtof(m), t + b * .5, b * .35, .03)); }
+  function scheduleSong(song, t0, sd) {
+    const at = beat => t0 + sd.tAt(beat);
+    // 하나 둘 셋 시작!
+    for (let k = 0; k < COUNT; k++) { hat(at(k), .18); osc('square', k === COUNT - 1 ? 1320 : 880, at(k), .07, .045); }
+    // 반주
+    sd.chords.forEach(ch => {
+      if (!ch.c) return;
+      const r = 36 + ch.c.root + (ch.c.root > 6 ? -12 : 0) + 12, tn = ch.c.tones;
+      for (let k = 0; k < ch.d; k++) {
+        const beat = ch.beat + k, t = at(beat), bt = at(beat + 1) - t;
+        if (song.acc === 'block') { if (k % 4 === 0 || k === 0) osc('triangle', mtof(r - 12), t, bt * 1.8, .22); else tn.forEach(x => osc('sine', mtof(r + 12 + x), t, bt * .7, .045)); hat(t, .05); }
+        if (song.acc === 'arp') { [0, 7, 12, 16].forEach((x, j) => osc('triangle', mtof(r - 12 + (j === 3 ? (tn[1] === 3 ? 15 : 16) : x)), t + j * bt / 4, bt * .6, j ? .07 : .16)); if (k % 2 === 0) hat(t, .04); }
+        if (song.acc === 'elise') { if (k === 0) [0, 7, 12].forEach((x, j) => osc('triangle', mtof(r - 12 + x), t + j * bt / 2, bt * .9, .1)); }
+        if (song.acc === 'king') { kick(t); if (k % 2 === 1) noise(t, .08, .08, 'highpass', 6000); }
       }
-    }
-    notes.forEach(n => { if (!n.quiet) osc('square', mtof(n.pitch), t0 + n.beat * b, b * n.dur * .8, .055); });
-    const tend = t0 + song.bars * 4 * b; kick(tend); osc('triangle', mtof(36), tend, 1.2, .3); osc('square', mtof(60), tend, 1, .05);
+    });
+    // 멜로디: 피아노처럼 톡 치고 사라지는 소리
+    sd.notes.forEach(n => {
+      const t = t0 + n.ts, d = Math.min(1.4, Math.max(.18, n.dur * 1.1));
+      osc('triangle', mtof(n.pitch), t, d, .16); osc('sine', mtof(n.pitch + 12), t, d * .5, .035);
+      if (song.acc === 'king') osc('triangle', mtof(n.pitch - 24), t, Math.min(.2, n.dur * .7), .18);
+    });
+    const tend = at(sd.endBeat); osc('triangle', mtof(45), tend, 1.4, .25);
   }
 
   /* ---------- 곡 고르기 ---------- */
@@ -121,8 +154,8 @@ function mount(el, api, vs) {
   function menu() {
     state = 'menu'; hudEl.hidden = true;
     const songs = data().songs || {};
-    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">하늘에서 내려오는 음표가 노란 줄에 닿을 때<br>그 줄을 톡! 눌러요.</p>
-      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col}">${s.lv}</span><span><b>${s.name}</b><small>빠르기 ${s.bpm} · ${Math.round((s.bars * 4 * 60) / s.bpm)}초</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
+    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">유명한 클래식 곡에 맞춰 내려오는 음표가<br>노란 줄에 닿을 때 그 줄을 톡! 눌러요.</p>
+      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col}">${s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${Math.round(songData(s).len)}초${s.speedUp ? ' · 점점 빨라져요' : ''}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
       <p class="help">컴퓨터에서는 D F J K 키로도 칠 수 있어요.</p>`;
     K('menu').hidden = false;
   }
@@ -143,11 +176,12 @@ function mount(el, api, vs) {
     if (!ac) { api.modal('소리를 낼 수 없어요', '이 브라우저에서는 소리를 쓸 수 없어서 리듬 게임을 할 수 없어요.', [{ label: '알겠어요', primary: true }]); return; }
     if (ac.state === 'suspended') ac.resume();
     audioInit();
-    const notes = chart(song).map(n => ({ ...n, t: 0, hit: false, judged: false }));
+    const sd = songData(song);
+    const notes = sd.notes.map(n => ({ ...n, hit: false, judged: false }));
     const t0 = ac.currentTime + .8, b = 60 / song.bpm;
-    notes.forEach(n => n.t = t0 + n.beat * b);
-    scheduleSong(song, t0, notes);
-    cur = { song, notes, t0, b, end: t0 + song.bars * 4 * b + 1.2, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
+    notes.forEach(n => n.t = t0 + n.ts);
+    scheduleSong(song, t0, sd);
+    cur = { song, sd, notes, t0, b, end: t0 + sd.len + 1.4, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
     K('song').textContent = song.name; K('score').textContent = '0';
     K('menu').hidden = true; hudEl.hidden = false; state = 'play';
   }
@@ -155,6 +189,7 @@ function mount(el, api, vs) {
   const now = () => ac.currentTime - lat();
   function stopAudio() { if (master) { try { master.disconnect(); } catch (e) {} master = null; } }
 
+  function beatPhase(x) { const sd = cur.sd; let lo = 0, hi = sd.endBeat + 4; if (x <= 0) return 0; while (hi - lo > .02) { const m = (lo + hi) / 2; if (sd.tAt(m) <= x) lo = m; else hi = m; } return lo % 1; }
   function geom() {
     const lw = Math.min(W - 24, 520), left = (W - lw) / 2, laneW = lw / 4;
     const btnH = Math.min(110, H * .16), hitY = H - btnH - 26, topY = 64;
@@ -224,7 +259,7 @@ function mount(el, api, vs) {
     const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const playing = (state === 'play' || state === 'pause') && cur;
     const t = playing ? now() : performance.now() / 1000;
-    const beatPh = playing ? ((t - cur.t0) / cur.b) % 1 : (t * 1.5) % 1;
+    const beatPh = playing ? beatPhase(t - cur.t0) : (t * 1.5) % 1;
     const pulse = playing && t > cur.t0 ? Math.max(0, 1 - beatPh * 3) : 0;
     const g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#2a1458'); g0.addColorStop(1, '#130a2a');
     c.fillStyle = g0; c.fillRect(0, 0, W, H);
@@ -256,7 +291,7 @@ function mount(el, api, vs) {
     if (playing) {
       const span = g.hitY - g.topY, fall = cur.song.fall;
       // 시작 전 카운트
-      if (t < cur.t0 + 4 * cur.b) {
+      if (t < cur.t0 + cur.sd.tAt(COUNT)) {
         const k = Math.floor((t - cur.t0) / cur.b);
         const label = k < 0 ? '준비!' : ['하나', '둘', '셋', '시작!'][k] || '';
         c.font = `${Math.round(Math.min(W, H) * .1)}px Jua, sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(label, W / 2, H * .4);
@@ -315,7 +350,7 @@ function mount(el, api, vs) {
       if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
     });
     oppUi();
-    start(SONGS[vs.seed % 2]);
+    start(SONGS[vs.seed % SONGS.length]);
   } else menu();
   raf = requestAnimationFrame(frame);
   return {

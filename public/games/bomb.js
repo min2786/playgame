@@ -3,6 +3,7 @@
 const CSS = `
 .bm{position:absolute;inset:0;overflow:hidden;background:#7fc8ff;font-family:Jua,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
 .bm canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.bm canvas+canvas{pointer-events:none}
 .bm .shake{position:absolute;inset:0}
 .bm .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;pointer-events:none;z-index:2}
 .bm .pill{background:rgba(20,22,70,.72);border-radius:999px;padding:4px 14px;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
