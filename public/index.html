@@ -179,6 +179,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pbar .mute{background:#2E4BD6;color:#fff;box-shadow:0 3px 0 #16228a;min-height:42px;width:46px;padding:0;display:grid;place-items:center}
 .pbar .mute svg{width:22px;height:22px}
 #stage{flex:1;position:relative;overflow:hidden}
+/* 씽씽날아라를 할 때는 위 막대와 알림창도 게임 화면과 같은 남색 패널 모양 */
+html[data-game=fly] #play{background:#0b1430}
+html[data-game=fly] .pbar{background:linear-gradient(#101c52,#0a1238);border-bottom:2px solid #2b3c7a}
+html[data-game=fly] .pbar .back,html[data-game=fly] .pbar .mute{background:rgba(20,32,96,.85);border:2px solid #cfdaf0;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+html[data-game=fly] .pbar .back:active,html[data-game=fly] .pbar .mute:active{box-shadow:0 1px 0 rgba(0,0,0,.45)}
+html[data-game=fly] .pbar .t{font-family:"Black Han Sans",Jua,sans-serif;color:#ffe066;text-shadow:2px 2px 0 #142060,-2px 2px 0 #142060,2px -2px 0 #142060,-2px -2px 0 #142060}
+html[data-game=fly] .modal{background:rgba(6,12,40,.6)}
+html[data-game=fly] .dlg{background:rgba(9,15,46,.92);color:#e6ecff;border:2px solid #cfdaf0;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+html[data-game=fly] .dlg h3{color:#ffe066;text-shadow:0 3px 0 #142060}
+html[data-game=fly] .dlg .btn{background:rgba(20,32,96,.85);color:#fff;border:2px solid #cfdaf0;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad1f 52%);color:#142060;border:3px solid #142060;box-shadow:0 4px 0 #142060}
+
 /* 알림창 */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,14,60,.6);padding:18px}
 .modal[hidden]{display:none}
@@ -476,7 +488,7 @@ function openGame(id,vs){
   show('play');
   const stage=$('stage');stage.innerHTML='';
   running={id,inst:null};playT0=performance.now();playAcc=0;
-  document.documentElement.classList.add('playing');keepAwake();
+  document.documentElement.classList.add('playing');document.documentElement.dataset.game=id;keepAwake();
   running.vs=vs||null;
   running.inst=mod.mount(stage,API,vs||null);
   if(vs){const b=document.createElement('div');b.className='vsbar';b.innerHTML=`${avSvg(vs.opp.av)}<span></span>`;b.querySelector('span').textContent='상대 '+vs.opp.name+(vs.bot?' (컴퓨터)':'');stage.appendChild(b)}
@@ -485,7 +497,7 @@ function closeGame(){
   if(!running)return;flushTime();
   try{running.inst?.destroy?.()}catch(e){}
   try{running.vs?.close()}catch(e){}
-  running=null;playT0=0;$('stage').innerHTML='';closeModal();document.documentElement.classList.remove('playing');letSleep();render();show('hub');
+  running=null;playT0=0;$('stage').innerHTML='';closeModal();document.documentElement.classList.remove('playing');delete document.documentElement.dataset.game;letSleep();render();show('hub');
 }
 $('playBack').onclick=()=>closeGame();
 
