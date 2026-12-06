@@ -82,31 +82,33 @@ html[data-game=aping] #play{background:#2a1850}
 @media (prefers-reduced-motion:reduce){.apg .b-sk.full,.apg .gauge.full i{animation:none}}
 `;
 const ATLAS = {"boss":[0,0,211,230],"h_pink":[213,0,180,164],"h_purple":[395,0,142,159],"h_yellow":[539,0,142,153],"ui_joy":[683,0,126,128],"h_blue":[811,0,117,125],"o_lamp":[930,0,31,125],"f_hstar":[963,0,136,115],"f_circle":[1101,0,126,101],"o_banner":[1229,0,68,100],"e_jester":[1299,0,89,96],"o_sign":[1390,0,66,95],"e_ghost":[1458,0,74,94],"e_flower":[1534,0,78,93],"f_burst":[1614,0,106,93],"e_devil":[1722,0,87,91],"o_tree":[1811,0,102,90],"o_bush":[0,232,173,89],"b_atk":[175,232,82,81],"o_ball2":[259,232,51,81],"f_bigheart":[312,232,106,81],"f_rainbow":[420,232,183,79],"e_mush":[605,232,92,77],"e_slime":[699,232,71,75],"e_robot":[772,232,83,75],"e_spiky":[857,232,87,75],"o_ball1":[946,232,52,71],"e_blob":[1000,232,76,70],"e_bat":[1078,232,102,69],"ui_av":[1182,232,67,67],"b_jump":[1251,232,63,63],"p_door":[1316,232,45,62],"b_skill":[1363,232,56,59],"ui_talk":[1421,232,161,55],"av_pink":[1584,232,53,53],"av_blue":[1639,232,53,53],"av_yellow":[1694,232,53,53],"av_purple":[1749,232,53,53],"ui_knob":[1804,232,53,53],"ui_pause":[1859,232,55,51],"i_potion":[1916,232,41,50],"i_bag":[1959,232,45,49],"i_watch":[0,323,42,48],"i_magnet":[44,323,50,48],"f_heart":[96,323,88,48],"i_wing":[186,323,54,47],"p_block":[242,323,61,47],"i_star":[305,323,47,46],"i_chest":[354,323,55,46],"f_star":[411,323,126,46],"i_crown":[539,323,54,45],"i_gem":[595,323,51,45],"o_flowers":[648,323,83,44],"i_heart":[733,323,46,43],"p_isle":[781,323,83,43],"p_isle2":[866,323,59,42],"ui_gear":[927,323,40,39],"i_badge":[969,323,67,38],"ui_star":[1038,323,38,37],"ui_quest":[1078,323,184,37],"i_shield":[1264,323,33,37],"ui_home":[1299,323,35,34],"p_spring":[1336,323,68,34],"ui_heart":[1406,323,25,21]};
+const ANIM = {"pink":{"idle":[[1802,146,60,106,31.4,105],[953,146,64,108,30.7,105],[170,146,64,111,31.8,108],[1019,146,64,108,30.4,105],[604,146,66,110,31.7,106]],"run":[[283,260,62,105,30.9,100],[1239,260,63,104,30.3,98],[1864,146,64,106,31.3,104],[347,260,63,105,30.4,100],[1085,146,66,108,30.6,105],[1153,146,64,108,30.8,105],[1219,146,66,108,32.9,104]],"jump":[[1456,0,68,112,30.9,104],[1070,368,82,92,40.9,90],[1154,368,74,92,40.8,90],[270,368,70,102,36.4,100]],"atk":[[342,368,70,102,35.6,100],[1302,368,62,90,29.5,88],[525,0,56,120,27.4,110],[672,146,69,110,33.8,102],[1930,146,80,106,41.0,98],[661,0,88,118,47.6,116]],"hit":[[412,260,69,105,32.8,102],[236,146,76,111,37.7,106],[1304,260,70,104,38.4,100],[185,0,81,128,38.1,123]],"death":[[1366,368,66,90,31.3,84],[1713,368,70,76,35.0,75],[1785,368,70,75,36.5,72],[219,474,69,64,34.2,63],[507,474,75,60,36.4,58]],"ih":104},"blue":{"idle":[[1376,260,62,104,31.8,102],[1440,260,64,104,31.3,100],[483,260,66,105,32.3,102],[551,260,63,105,30.0,102],[616,260,68,105,31.5,102]],"run":[[686,260,63,105,31.7,100],[1506,260,64,104,31.4,100],[1572,260,64,104,32.0,100],[1638,260,63,104,30.8,100],[1703,260,66,104,31.8,100],[1771,260,64,104,31.9,100],[751,260,66,105,31.5,100]],"jump":[[1112,0,69,114,32.2,110],[765,368,80,96,40.3,94],[847,368,80,96,43.4,94],[0,260,78,106,43.5,105]],"atk":[[1287,146,72,108,34.5,105],[485,368,74,98,37.0,94],[904,0,64,117,33.7,114],[314,146,72,111,35.3,104],[819,260,80,105,38.9,100],[1361,146,88,108,50.0,105]],"hit":[[901,260,70,105,34.9,102],[1183,0,75,114,34.5,111],[743,146,78,110,39.5,106],[268,0,90,128,44.5,124]],"death":[[1643,368,68,80,32.7,76],[0,474,72,74,35.1,72],[148,474,69,70,34.8,69],[738,474,68,57,34.0,56],[584,474,75,60,35.4,58]],"ih":100},"yellow":{"idle":[[1526,0,60,112,30.2,111],[1588,0,64,112,31.0,111],[1260,0,63,114,31.0,112],[1654,0,64,112,30.2,111],[1042,0,68,116,32.2,112]],"run":[[823,146,63,110,31.8,106],[1451,146,63,108,30.6,105],[1720,0,66,112,31.8,110],[1788,0,63,112,30.6,108],[1853,0,66,112,30.2,110],[388,146,68,111,32.7,108],[458,146,66,111,31.1,108]],"jump":[[888,146,63,110,29.9,106],[414,368,69,99,34.6,96],[561,368,66,98,31.9,96],[629,368,69,98,33.2,98]],"atk":[[970,0,70,117,34.0,108],[1837,260,72,104,35.5,102],[751,0,69,118,38.9,116],[1921,0,69,112,33.0,106],[526,146,76,111,39.6,105],[360,0,93,128,48.5,124]],"hit":[[1325,0,70,114,35.8,111],[583,0,76,120,36.4,118],[822,0,80,118,41.2,116],[96,0,87,134,43.9,130]],"death":[[1434,368,68,88,32.0,87],[1569,368,72,81,35.2,78],[1857,368,62,75,31.3,72],[290,474,70,64,35.3,63],[362,474,72,64,34.5,63]],"ih":110},"purple":{"idle":[[80,260,62,106,31.9,104],[144,260,63,106,30.7,105],[973,260,63,105,31.1,102],[1038,260,66,105,31.8,102],[1106,260,66,105,30.6,102]],"run":[[1911,260,62,104,29.9,100],[1975,260,64,104,30.3,100],[1174,260,63,105,31.0,100],[0,368,62,104,30.8,99],[64,368,68,104,32.3,100],[134,368,66,104,33.3,100],[202,368,66,104,32.0,102]],"jump":[[1516,146,70,108,32.8,102],[929,368,75,94,38.5,93],[1006,368,62,94,30.6,93],[700,368,63,98,31.6,96]],"atk":[[1588,146,70,108,33.0,100],[1230,368,70,92,37.0,90],[1397,0,57,114,27.9,111],[1660,146,69,108,33.6,100],[209,260,72,106,38.1,102],[0,146,94,112,54.3,110]],"hit":[[1731,146,69,108,33.2,104],[96,146,72,112,36.0,108],[455,0,68,123,32.6,118],[0,0,94,144,45.8,140]],"death":[[1504,368,63,82,29.6,80],[1921,368,68,75,33.8,74],[74,474,72,72,37.0,69],[436,474,69,63,34.7,60],[661,474,75,58,37.4,57]],"ih":100}};
+const EANIM = {"bat":{"idle":[[1280,270,58,68,30.5,66],[390,270,63,69,33.6,68],[455,270,60,69,32.5,68],[1340,270,62,68,33.4,66]],"run":[[1404,270,64,68,34.3,64],[1470,270,64,68,33.2,64],[1657,342,57,64,29.1,63],[967,412,57,62,29.1,60],[402,342,68,66,33.4,64]],"jump":[[472,342,70,66,37.0,66],[544,342,69,66,32.7,64],[1536,270,76,68,34.5,66],[1716,342,72,64,38.2,63]],"atk":[[65,192,72,75,34.5,72],[1211,0,75,82,36.2,80],[1461,110,72,76,35.2,74],[1026,412,64,62,32.6,60],[615,342,63,66,28.9,64]],"hit":[[684,478,51,58,25.2,58],[1092,412,56,62,27.4,60],[1860,412,60,60,28.9,58]],"death":[[763,540,58,46,29.5,46],[887,540,56,45,28.4,44],[1155,540,51,38,25.7,38],[1363,540,40,27,20.0,26]],"ih":66},"jelly":{"idle":[[1241,478,66,57,33.7,56],[737,478,66,58,33.8,58],[1922,412,66,60,33.6,58],[0,478,68,60,34.7,58]],"run":[[70,478,66,60,34.6,58],[805,478,66,58,34.3,57],[1309,478,63,57,32.6,56],[1374,478,66,57,34.6,56],[1150,412,62,62,30.8,60]],"jump":[[517,270,57,69,26.7,68],[192,412,63,63,31.2,62],[1214,412,62,62,30.7,60],[138,478,62,60,31.1,60]],"atk":[[1442,478,48,57,22.6,56],[500,540,51,50,24.5,48],[680,342,56,66,27.3,64],[738,342,52,66,24.8,64],[613,540,69,48,32.0,46]],"hit":[[202,478,56,60,27.2,58],[260,478,56,60,27.9,58],[1492,478,54,57,26.2,56]],"death":[[1548,478,70,57,33.1,56],[169,540,62,51,29.4,50],[1249,540,58,34,29.3,33],[1542,540,26,14,11.1,12]],"ih":57},"mush":{"idle":[[1876,192,64,70,30.8,68],[576,270,64,69,31.5,68],[1942,192,66,70,32.0,68],[642,270,66,69,32.1,68]],"run":[[792,342,66,66,31.3,63],[860,342,64,66,30.8,63],[257,412,63,63,30.1,62],[322,412,63,63,30.2,62],[926,342,64,66,31.0,63]],"jump":[[1790,342,63,64,30.7,63],[1614,270,63,68,30.8,66],[318,478,63,60,30.7,58],[387,412,64,63,32.1,62]],"atk":[[450,110,374,78,162.3,76]],"hit":[[1278,412,63,62,30.8,60],[1620,478,63,57,30.9,57],[1685,478,63,57,31.0,56]],"death":[[553,540,58,50,28.3,48],[1099,540,54,39,26.2,38],[1309,540,52,34,25.0,33],[1472,540,48,18,21.6,18]],"ih":66},"ghost":{"idle":[[735,0,69,84,35.2,82],[465,0,66,86,34.2,84],[533,0,66,86,34.5,84],[806,0,66,84,34.1,82]],"run":[[0,110,66,80,34.9,78],[1288,0,66,82,33.2,81],[874,0,132,84,66.4,82],[826,110,63,78,32.0,76]],"jump":[[1535,110,72,76,37.6,76],[601,0,68,86,34.0,84],[1609,110,62,76,32.5,75],[891,110,64,78,32.7,78]],"atk":[[68,110,70,80,35.6,78],[1673,110,63,76,32.6,75],[538,192,60,74,31.5,72],[1208,192,58,72,30.0,70],[1898,478,54,54,28.2,52]],"hit":[[671,0,62,86,30.4,84],[600,192,54,74,26.7,74],[957,110,60,78,29.5,76]],"death":[[1679,270,51,68,23.0,68],[1732,270,52,68,26.7,66],[233,540,51,51,23.3,50],[1001,540,44,42,22.4,40]],"ih":82},"slime":{"idle":[[656,192,69,74,34.5,74],[1019,110,68,78,33.6,76],[1089,110,68,78,33.1,78],[1008,0,72,84,35.3,82]],"run":[[710,270,66,69,33.1,69],[1268,192,66,72,33.3,70],[1786,270,66,68,34.2,68],[992,342,66,66,33.4,66],[778,270,64,69,31.5,69]],"jump":[[0,270,66,70,33.1,69],[727,192,66,74,33.4,72],[383,478,62,60,30.2,60],[235,0,105,94,41.5,93]],"atk":[[1854,270,64,68,31.0,66],[1855,342,60,64,29.8,64],[453,412,60,63,29.6,62],[515,412,60,63,30.2,63],[286,540,56,51,26.3,50]],"hit":[[1336,192,64,72,32.3,70],[139,192,68,75,33.4,74],[795,192,68,74,33.4,74]],"death":[[1047,540,50,40,24.6,40],[945,540,54,44,25.2,44],[823,540,62,46,30.5,45],[1437,540,33,21,15.7,21]],"ih":76},"devil":{"idle":[[865,192,70,74,36.7,72],[937,192,66,74,35.2,72],[844,270,57,69,30.2,66],[1920,270,52,68,27.5,64]],"run":[[903,270,66,69,31.7,66],[68,270,60,70,29.3,69],[130,270,60,70,30.4,69],[192,270,60,70,30.7,69],[971,270,58,69,28.7,64]],"jump":[[1614,0,54,81,28.5,78],[1005,192,69,74,31.2,72],[1402,192,68,72,32.0,70],[1917,342,64,64,31.8,63]],"atk":[[140,110,110,80,52.8,78],[1159,110,112,78,57.4,76],[209,192,72,75,33.9,74],[873,478,64,58,34.5,56]],"hit":[[1076,192,56,74,27.4,72],[283,192,54,75,26.6,72],[1472,192,58,72,27.4,70]],"death":[[1954,478,58,54,27.2,51],[110,540,57,52,28.7,51],[0,540,58,54,30.0,52],[1208,540,39,38,17.1,36]],"ih":70},"robot":{"idle":[[1670,0,64,81,32.3,80],[1356,0,60,82,30.7,80],[1736,0,58,81,29.6,78],[1796,0,58,81,29.6,78]],"run":[[1082,0,63,84,31.9,82],[1418,0,62,82,30.4,81],[1856,0,60,81,29.2,80],[1738,110,56,76,28.0,75],[339,192,57,75,29.4,72]],"jump":[[53,0,58,99,27.1,98],[113,0,60,96,29.3,94],[175,0,58,96,29.7,92],[342,0,57,90,28.6,87]],"atk":[[401,0,62,88,28.9,87],[1532,192,52,72,26.1,70],[1974,270,51,68,25.8,68],[1060,342,51,66,25.4,66],[1750,478,87,57,43.3,56]],"hit":[[1031,270,62,69,29.9,69],[0,342,58,68,28.5,66],[1113,342,63,66,32.3,64]],"death":[[60,540,48,54,24.0,54],[1095,270,54,69,26.0,68],[1343,412,86,62,40.0,60]],"ih":78},"flower":{"idle":[[1482,0,62,82,29.2,82],[1273,110,62,78,30.0,78],[398,192,58,75,27.7,74],[1337,110,60,78,28.3,76]],"run":[[1586,192,60,72,28.7,70],[1648,192,63,72,31.2,70],[1151,270,63,69,30.1,68],[1431,412,57,62,27.6,60],[447,478,57,60,27.1,57]],"jump":[[1918,0,64,81,32.1,80],[1546,0,66,82,32.1,80],[252,110,64,80,30.0,78],[60,342,75,68,36.4,66]],"atk":[[254,270,64,70,30.1,70],[137,342,62,68,32.9,68],[1490,412,64,62,34.9,60],[1216,270,62,69,31.4,68]],"hit":[[1178,342,64,66,30.3,64],[201,342,63,68,32.5,66],[577,412,63,63,32.3,62]],"death":[[1522,540,18,16,8.5,16],[1244,342,57,66,27.4,64],[1556,412,58,62,29.6,60],[1839,478,57,56,27.2,56],[684,540,33,48,17.1,48]],"ih":78},"skull":{"idle":[[1796,110,68,76,32.2,74],[318,110,64,80,30.0,76],[1866,110,69,76,34.1,74],[384,110,64,80,33.1,78]],"run":[[1937,110,74,76,38.0,74],[1147,0,62,84,30.9,82],[1399,110,60,78,30.5,74],[0,192,63,76,31.8,74],[1713,192,62,72,30.7,70]],"jump":[[266,342,69,68,36.7,64],[1303,342,52,66,24.9,64],[1357,342,66,66,35.9,64],[1425,342,58,66,32.1,64]],"atk":[[1134,192,72,74,38.3,70],[320,270,68,70,32.3,69],[1616,412,63,62,29.1,58],[506,478,57,60,24.9,58],[1485,342,48,66,22.5,64]],"hit":[[642,412,62,63,30.2,62],[706,412,60,63,31.4,62],[939,478,54,58,26.0,57]],"death":[[344,540,48,51,22.6,51],[394,540,52,51,25.3,51],[719,540,42,48,19.5,46],[1405,540,30,26,14.7,24]],"ih":75},"spiky":{"idle":[[1777,192,69,72,33.3,72],[768,412,68,63,33.3,63],[1535,342,60,66,30.2,64],[0,412,64,64,30.4,63]],"run":[[1597,342,58,66,28.6,64],[66,412,58,64,29.2,63],[1681,412,57,62,28.7,58],[1740,412,56,62,27.5,60],[995,478,58,58,27.1,58]],"jump":[[1798,412,60,62,29.0,60],[565,478,58,60,29.3,58],[838,412,63,63,30.8,62],[448,540,50,51,23.7,50]],"atk":[[458,192,78,75,36.8,74],[126,412,64,64,32.7,63],[1055,478,62,58,29.1,57],[625,478,57,60,29.8,58]],"hit":[[337,342,63,68,31.0,66],[1119,478,60,58,29.1,57],[903,412,62,63,30.0,60]],"death":[[1181,478,58,58,23.3,56],[1848,192,26,72,13.2,70],[0,0,51,108,22.1,108]],"ih":63}};
 const GH = 360, GROUND = 318, BGK = GH / 207;
 const HEROES = [
-  { k: 'h_pink', av: 'ui_av', n: '하트핑', d: '뭐든 골고루 잘해요', spd: 1, jump: 1, pow: 1 },
-  { k: 'h_blue', av: 'av_blue', n: '방울핑', d: '점프가 더 높아요', spd: 1, jump: 1.14, pow: 1 },
-  { k: 'h_yellow', av: 'av_yellow', n: '반짝핑', d: '더 빨리 달려요', spd: 1.22, jump: 1, pow: 1 },
-  { k: 'h_purple', av: 'av_purple', n: '보라핑', d: '공격이 더 세요', spd: 1, jump: 1, pow: 1.6 }
+  { k: 'h_pink', a: 'pink', av: 'ui_av', n: '하트핑', d: '뭐든 골고루 잘해요', spd: 1, jump: 1, pow: 1 },
+  { k: 'h_blue', a: 'blue', av: 'av_blue', n: '방울핑', d: '점프가 더 높아요', spd: 1, jump: 1.14, pow: 1 },
+  { k: 'h_yellow', a: 'yellow', av: 'av_yellow', n: '반짝핑', d: '더 빨리 달려요', spd: 1.22, jump: 1, pow: 1 },
+  { k: 'h_purple', a: 'purple', av: 'av_purple', n: '보라핑', d: '공격이 더 세요', spd: 1, jump: 1, pow: 1.6 }
 ];
 const EN = {
-  slime: { k: 'e_slime', h: 46, hp: 2, ai: 'hop', spd: 70, pts: 100 },
-  mush: { k: 'e_mush', h: 52, hp: 2, ai: 'walk', spd: 42, pts: 100 },
-  ghost: { k: 'e_ghost', h: 54, hp: 2, ai: 'float', spd: 50, pts: 120, fly: 1 },
-  bat: { k: 'e_bat', h: 44, hp: 1, ai: 'swoop', spd: 95, pts: 120, fly: 1 },
-  flower: { k: 'e_flower', h: 60, hp: 3, ai: 'turret', pts: 150 },
-  devil: { k: 'e_devil', h: 58, hp: 3, ai: 'walk', spd: 88, pts: 150 },
-  robot: { k: 'e_robot', h: 54, hp: 5, ai: 'walk', spd: 34, pts: 200 },
-  jester: { k: 'e_jester', h: 58, hp: 3, ai: 'jump', spd: 75, pts: 170 },
-  spiky: { k: 'e_spiky', h: 46, hp: 4, ai: 'roll', spd: 125, pts: 200, spike: 1 },
-  blob: { k: 'e_blob', h: 48, hp: 3, ai: 'shooter', spd: 40, pts: 180, fly: 1 }
+  slime: { a: 'slime', k: 'e_slime', h: 46, hp: 2, ai: 'hop', spd: 70, pts: 100 },
+  mush: { a: 'mush', k: 'e_mush', h: 52, hp: 2, ai: 'walk', spd: 42, pts: 100 },
+  ghost: { a: 'ghost', k: 'e_ghost', h: 54, hp: 2, ai: 'float', spd: 50, pts: 120, fly: 1 },
+  bat: { a: 'bat', k: 'e_bat', h: 44, hp: 1, ai: 'swoop', spd: 95, pts: 120, fly: 1 },
+  flower: { a: 'flower', k: 'e_flower', h: 60, hp: 3, ai: 'turret', pts: 150 },
+  devil: { a: 'devil', k: 'e_devil', h: 58, hp: 3, ai: 'walk', spd: 88, pts: 150 },
+  robot: { a: 'robot', k: 'e_robot', h: 54, hp: 5, ai: 'walk', spd: 34, pts: 200 },
+  jester: { a: 'skull', k: 'e_jester', h: 58, hp: 3, ai: 'jump', spd: 75, pts: 170 },
+  spiky: { a: 'spiky', k: 'e_spiky', h: 46, hp: 4, ai: 'roll', spd: 125, pts: 200, spike: 1 },
+  blob: { a: 'jelly', k: 'e_blob', h: 50, hp: 3, ai: 'shooter', spd: 40, pts: 180 }
 };
 const POOLS = [['slime', 'mush', 'ghost'], ['slime', 'mush', 'bat', 'flower', 'ghost'], ['devil', 'robot', 'bat', 'flower', 'slime', 'ghost'], ['jester', 'spiky', 'blob', 'devil', 'robot', 'bat'], ['bat', 'blob', 'ghost']];
 const ITEMS = { i_star: '별', i_heart: '하트', i_crown: '왕관', i_wing: '날개', i_potion: '물약', i_bag: '주머니', i_chest: '보물상자', i_gem: '보석', i_shield: '방패', i_watch: '시계', i_magnet: '자석', i_badge: '날개 배지' };
 const DECO = ['o_tree', 'o_lamp', 'o_banner', 'o_sign', 'o_bush', 'o_ball1', 'o_ball2', 'o_flowers'];
 const DECO_H = { o_tree: 118, o_lamp: 120, o_banner: 104, o_sign: 92, o_bush: 74, o_ball1: 92, o_ball2: 92, o_flowers: 40 };
-let atlasImg = null, bgImg = null;
-const loadP = Promise.all([['assets/ap-atlas.webp', i => atlasImg = i], ['assets/ap-bg.webp', i => bgImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
+let atlasImg = null, bgImg = null, animImg = null, enemyImg = null;
+const loadP = Promise.all([['assets/ap-atlas.webp', i => atlasImg = i], ['assets/ap-bg.webp', i => bgImg = i], ['assets/ap-anim.webp', i => animImg = i], ['assets/ap-enemy.webp', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
 
 function mount(el, api) {
   if (!document.getElementById('ap-css')) { const s = document.createElement('style'); s.id = 'ap-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -184,7 +186,7 @@ function mount(el, api) {
       for (let i = 0; i < n; i++) { const type = pool[Math.floor(rnd() * pool.length)]; spawns.push({ type, x: x + i * 70 }); }
     }
     door = bossSt ? null : { x: lenX, y: GROUND };
-    P = { x: 90, y: GROUND, vx: 0, vy: 0, on: true, face: 1, inv: 0, hp: Math.max(P ? P.hp : 4, 4), jumps: 0, hurtT: -9, shootT: -9, max: 5 };
+    P = { x: 200, y: GROUND, vx: 0, vy: 0, on: true, face: 1, inv: 0, hp: 5, jumps: 0, hurtT: -9, shootT: -9, max: 5, runPh: 0, airT: 0, landT: -9, deathT: -9, anim: 'idle' };
     camX = 0;
   }
   function addEnemy(type, x, y) {
@@ -303,7 +305,7 @@ function mount(el, api) {
   function hurtEnemy(e, dmg, fromSkill) {
     e.hp -= dmg; e.flash = t;
     if (e.hp <= 0 && !e.dead) {
-      e.dead = true; addScore(e.d.pts); addGauge(fromSkill ? 0 : 10);
+      e.dead = true; e.dyingT = t; addScore(e.d.pts); addGauge(fromSkill ? 0 : 10);
       fx.push({ k: 'f_burst', x: e.x, y: e.y - e.d.h / 2, t0: t, life: .45, s: .7 });
       for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28, v = 80 + Math.random() * 120; fx.push({ star: 1, x: e.x, y: e.y - e.d.h / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t0: t, life: .6, col: ['#ffe45c', '#ff8fd0', '#fff', '#9fe3ff'][i % 4] }); }
       pop(e.x, e.y - e.d.h - 8, '+' + e.d.pts, '#ffe45c');
@@ -324,9 +326,9 @@ function mount(el, api) {
   }
   function hurtPlayer(src) {
     if (t < P.inv || t < (buffs.shield || 0) || state !== 'play') return;
-    P.hp--; P.inv = t + 1.3; P.hurtT = t; P.vy = -280; P.vx = (src != null ? Math.sign(P.x - src) || -1 : -P.face) * 220; P.on = false;
+    P.hp--; P.inv = t + 1.6; P.hurtT = t; P.vy = -280; P.vx = (src != null ? Math.sign(P.x - src) || -1 : -P.face) * 220; P.on = false;
     sfx.tone([330, 220], .1, 'sawtooth', .07); hud();
-    if (P.hp <= 0) { state = 'over'; sfx.tone([523, 415, 330, 262], .16, 'triangle', .1); setTimeout(fail, 900); }
+    if (P.hp <= 0) { P.deathT = t; state = 'over'; sfx.tone([523, 415, 330, 262], .16, 'triangle', .1); setTimeout(fail, 1500); }
   }
   function fail() {
     record();
@@ -365,7 +367,8 @@ function mount(el, api) {
     P.x += P.vx * dt; P.y += P.vy * dt;
     const minX = arena && P.x > arena ? arena + 30 : camX + 26;
     P.x = Math.max(minX, Math.min(P.x, (arena ? arena + GW - 30 : lenX + 120)));
-    const g = solid(P.x, P.y, oy, P.vy); if (g != null) { P.y = g; P.vy = 0; if (!P.on) { P.on = true; P.jumps = 0; } } else P.on = false;
+    const g = solid(P.x, P.y, oy, P.vy); if (g != null) { P.y = g; P.vy = 0; if (!P.on) { P.on = true; P.jumps = 0; if (t - P.airT > .18) P.landT = t; } } else { if (P.on) P.airT = t; P.on = false; }
+    P.runPh += dt * (7 + Math.abs(P.vx) / 15);
     if (P.y > GH + 80) { P.y = GROUND; P.vy = 0; hurtPlayer(); }
     // 카메라
     if (arena && P.x > arena - 40) camX += (Math.min(arena, Math.max(0, P.x - GW * .36)) - camX) * Math.min(1, dt * 4);
@@ -394,7 +397,7 @@ function mount(el, api) {
         const tx = P.x - 50 - f.n * 26, ty = P.y - 110 - f.n * 42 + Math.sin(t * 3 + f.n) * 8;
         f.x += (tx - f.x) * Math.min(1, dt * 5); f.y += (ty - f.y) * Math.min(1, dt * 5);
         f.cd -= dt;
-        if (f.cd <= 0) { f.cd = .42; let tgt = null, bd = 1e9; enemies.forEach(e => { if (!e.dead && e.x > camX && e.x < camX + GW) { const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < bd) { bd = d; tgt = e; } } }); const ty2 = tgt ? tgt.y - tgt.d.h / 2 : boss && boss.in ? boss.y - 110 : f.y; const tx2 = tgt ? tgt.x : boss && boss.in ? boss.x : f.x + 400; const a = Math.atan2(ty2 - f.y, tx2 - f.x); bul.push({ k: 'f_star', x: f.x, y: f.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: 1, t0: t, face: 1 }); }
+        if (f.cd <= 0) { f.cd = .42; f.shootT = t; let tgt = null, bd = 1e9; enemies.forEach(e => { if (!e.dead && e.x > camX && e.x < camX + GW) { const d = Math.hypot(e.x - f.x, e.y - f.y); if (d < bd) { bd = d; tgt = e; } } }); const ty2 = tgt ? tgt.y - tgt.d.h / 2 : boss && boss.in ? boss.y - 110 : f.y; const tx2 = tgt ? tgt.x : boss && boss.in ? boss.x : f.x + 400; const a = Math.atan2(ty2 - f.y, tx2 - f.x); bul.push({ k: 'f_star', x: f.x, y: f.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: 1, t0: t, face: 1 }); }
       });
     } else friends = [];
     // 적
@@ -408,9 +411,9 @@ function mount(el, api) {
       if (d.ai === 'jump') { e.cd -= dt * slow; if (e.y >= GROUND && e.cd <= 0) { e.vy = -520; e.cd = 1.4; } e.vy += 1300 * dt; e.y += e.vy * dt * slow; e.x += toP * d.spd * dt * slow * (e.y < GROUND ? 1 : .3); if (e.y >= GROUND) { e.y = GROUND; e.vy = 0; } }
       if (d.ai === 'roll') { e.x -= d.spd * dt * slow; e.rotA = (e.rotA || 0) - dt * 6 * slow; }
       if (d.ai === 'turret' || d.ai === 'shooter') {
-        if (d.ai === 'shooter') { e.x += toP * d.spd * dt * slow * (Math.abs(P.x - e.x) > 160 ? 1 : -.4); e.y = e.by + Math.sin(a * 1.6) * 20; }
+        if (d.ai === 'shooter') { e.x += toP * d.spd * dt * slow * (Math.abs(P.x - e.x) > 160 ? 1 : -.4); if (d.fly) e.y = e.by + Math.sin(a * 1.6) * 20; }
         e.cd -= dt * slow;
-        if (e.cd <= 0 && Math.abs(P.x - e.x) < GW * .8) { e.cd = d.ai === 'turret' ? 2.4 : 2.8; const ang = Math.atan2(P.y - 50 - (e.y - d.h / 2), P.x - e.x); ebul.push({ x: e.x, y: e.y - d.h / 2, vx: Math.cos(ang) * 170, vy: Math.sin(ang) * 170, r: 9, col: d.ai === 'turret' ? '#ff6fb5' : '#7a3fc8' }); }
+        if (e.cd <= 0 && Math.abs(P.x - e.x) < GW * .8) { e.atkT = t; e.cd = d.ai === 'turret' ? 2.4 : 2.8; const ang = Math.atan2(P.y - 50 - (e.y - d.h / 2), P.x - e.x); ebul.push({ x: e.x, y: e.y - d.h / 2, vx: Math.cos(ang) * 170, vy: Math.sin(ang) * 170, r: 9, col: d.ai === 'turret' ? '#ff6fb5' : '#7a3fc8' }); }
       }
       if (e.x < camX - 120) e.dead = true;
       // 밟기 / 부딪히기
@@ -420,7 +423,7 @@ function mount(el, api) {
         else if (!(ex > d.h * .45)) hurtPlayer(e.x);
       }
     }
-    enemies = enemies.filter(e => !e.dead);
+    enemies = enemies.filter(e => !e.dead || (e.dyingT && t - e.dyingT < .6));
     // 보스
     if (boss && !boss.dead) {
       const a = t - boss.t0, bx = arena + GW * .68;
@@ -431,7 +434,7 @@ function mount(el, api) {
         if (boss.cd <= 0) {
           const pat = boss.pat++ % 3, hard = boss.hp < boss.max / 2;
           if (pat === 0) { const n = hard ? 7 : 5; for (let i = 0; i < n; i++) { const ang = Math.atan2(P.y - 60 - (boss.y - 150), P.x - boss.x) + (i - (n - 1) / 2) * .16; ebul.push({ x: boss.x - 40, y: boss.y - 150, vx: Math.cos(ang) * 190, vy: Math.sin(ang) * 190, r: 11, col: '#8a3fe0' }); } }
-          if (pat === 1) { for (let i = 0; i < Math.min(hard ? 3 : 2, 4 - enemies.length); i++) { const e = addEnemy(i % 2 ? 'blob' : 'bat', boss.x - 60, 120 + i * 50); e.by = e.y; } }
+          if (pat === 1) { for (let i = 0; i < Math.min(hard ? 3 : 2, 4 - enemies.length); i++) { const e = addEnemy(i % 2 ? 'blob' : 'bat', boss.x - 60 - i * 40, i % 2 ? undefined : 120 + i * 50); e.by = e.y; } }
           if (pat === 2) { for (let i = 0; i < (hard ? 2 : 1); i++) fx.push({ k: 'f_circle', warn: 1, x: P.x + i * 120 * (Math.random() < .5 ? -1 : 1), y: GROUND - 6, t0: t, life: 1.4, s: .9 }); }
           boss.cd = hard ? 1.7 : 2.3; sfx.tone([294, 247], .1, 'sawtooth', .05);
         }
@@ -482,6 +485,40 @@ function mount(el, api) {
     c.save(); c.translate(x, y); if (rotA) c.rotate(rotA); if (flip) c.scale(-1, 1); c.scale(1 / sq, sq); if (alpha !== 1) c.globalAlpha = alpha;
     c.drawImage(atlasImg, a[0], a[1], a[2], a[3], -w / 2, -h, w, h); c.restore();
   }
+  /* 주인공 움직임: 상황에 맞는 동작을 고르고, 동작이 바뀌면 첫 장면부터 이어서 */
+  function heroPose() {
+    let an, fi = 0;
+    if (P.hp <= 0) { an = 'death'; fi = Math.min(4, Math.floor((t - P.deathT) * 9)); }
+    else if (t - P.hurtT < .42) { an = 'hit'; fi = Math.min(3, Math.floor((t - P.hurtT) * 11)); }
+    else if (!P.on) { an = 'jump'; fi = t - P.airT < .07 ? 0 : P.vy < -160 ? 1 : P.vy < 160 ? 2 : 3; }
+    else if (t - P.landT < .08) { an = 'jump'; fi = 0; }
+    else if (Math.abs(P.vx) > 30) { an = 'run'; fi = Math.floor(P.runPh) % 7; }
+    else if (t - P.shootT < .3) { an = 'atk'; fi = Math.min(5, Math.floor((t - P.shootT) * 20)); }
+    else { an = 'idle'; const seq = [0, 1, 2, 3, 4, 3, 2, 1]; if (P.anim !== 'idle') P.idleT = t; fi = seq[Math.floor((t - (P.idleT || 0)) * 7) % seq.length]; }
+    if (an !== P.anim) { P.anim = an; if (an === 'run') P.runPh = 0; }
+    return [an, fi];
+  }
+  /* 적 움직임: 쓰러짐 > 맞음 > 공격 > (공중이면 점프) > 걷기·날기 > 대기 */
+  function enemyPose(e) {
+    const A = EANIM[e.d.a], n = k => (A[k] || A.idle).length, ai = e.d.ai, ph = t - e.t0;
+    if (e.dyingT) return ['death', Math.min(n('death') - 1, Math.floor((t - e.dyingT) * 9))];
+    if (A.hit && t - e.flash < .25) return ['hit', Math.min(n('hit') - 1, Math.floor((t - e.flash) * 12))];
+    if ((ai === 'turret' || ai === 'shooter') && A.atk && t - (e.atkT || -9) < .42) return ['atk', Math.min(n('atk') - 1, Math.floor((t - e.atkT) * 12))];
+    if (ai === 'hop' || ai === 'jump') { if (e.y < GROUND - 1) return ['jump', e.vy < -160 ? 1 : e.vy < 160 ? 2 : 3]; return ['idle', Math.floor(ph * 6) % n('idle')]; }
+    if (ai === 'turret') return ['idle', Math.floor(ph * 6) % n('idle')];
+    const fps = ai === 'roll' ? 13 : ai === 'swoop' ? 11 : ai === 'float' ? 6 : ai === 'shooter' ? 7 : 8 + (e.d.spd || 40) / 20;
+    return ['run', Math.floor(ph * fps) % n('run')];
+  }
+  function drawE(c, k, an, i, x, y, H, flip, alpha = 1) {
+    const A = EANIM[k], L = A[an] || A.idle, f = L[Math.max(0, Math.min(L.length - 1, i))], s = H / A.ih;
+    c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); if (alpha !== 1) c.globalAlpha = Math.max(0, alpha);
+    c.drawImage(enemyImg, f[0], f[1], f[2], f[3], -f[4] * s, -f[5] * s, f[2] * s, f[3] * s); c.restore();
+  }
+  function drawFrame(c, hk, an, i, x, y, H, flip, alpha = 1) {
+    const A = ANIM[hk], L = A[an], f = L[Math.max(0, Math.min(L.length - 1, i))], s = H / A.ih;
+    c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); if (alpha !== 1) c.globalAlpha = alpha;
+    c.drawImage(animImg, f[0], f[1], f[2], f[3], -f[4] * s, -f[5] * s, f[2] * s, f[3] * s); c.restore();
+  }
   function star5(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
   function draw() {
     const c = ctx;
@@ -502,9 +539,16 @@ function mount(el, api) {
     for (const e of enemies) {
       const fl = e.flash && t - e.flash < .08, sq = e.d.ai === 'hop' && e.y >= GROUND ? .9 : 1;
       c.fillStyle = 'rgba(60,30,90,.18)'; if (!e.d.fly) { c.beginPath(); c.ellipse(e.x, GROUND + 2, e.d.h * .38, 6, 0, 0, 7); c.fill(); }
-      if (e.d.ai === 'roll') { c.save(); c.translate(e.x, e.y - e.d.h / 2); c.rotate(e.rotA || 0); spr(c, e.d.k, 0, e.d.h / 2, e.d.h); c.restore(); }
-      else spr(c, e.d.k, e.x, e.y, e.d.h, e.face > 0, 1, 0, sq);
-      if (fl) { c.globalCompositeOperation = 'lighter'; spr(c, e.d.k, e.x, e.y, e.d.h, e.face > 0, .6); c.globalCompositeOperation = 'source-over'; }
+      if (enemyImg && EANIM[e.d.a]) {
+        const [an, fi] = enemyPose(e), al = e.dyingT ? 1 - Math.max(0, (t - e.dyingT - .4) / .2) : 1;
+        drawE(c, e.d.a, an, fi, e.x, e.y, e.d.h, e.face > 0, al);
+        if (fl && !e.dyingT) { c.globalCompositeOperation = 'lighter'; drawE(c, e.d.a, an, fi, e.x, e.y, e.d.h, e.face > 0, .5); c.globalCompositeOperation = 'source-over'; }
+      } else {
+        if (e.dead) continue;
+        if (e.d.ai === 'roll') { c.save(); c.translate(e.x, e.y - e.d.h / 2); c.rotate(e.rotA || 0); spr(c, e.d.k, 0, e.d.h / 2, e.d.h); c.restore(); }
+        else spr(c, e.d.k, e.x, e.y, e.d.h, e.face > 0, 1, 0, sq);
+        if (fl) { c.globalCompositeOperation = 'lighter'; spr(c, e.d.k, e.x, e.y, e.d.h, e.face > 0, .6); c.globalCompositeOperation = 'source-over'; }
+      }
     }
     // 보스
     if (boss) {
@@ -517,12 +561,12 @@ function mount(el, api) {
       c.restore();
     }
     // 친구와 나
-    for (const f of friends) { spr(c, f.k, f.x, f.y + 40, 62, false, .95); }
-    if (state !== 'over' || Math.floor(t * 10) % 2) {
+    for (const f of friends) { const hk = HEROES.find(h => h.k === f.k).a; if (t - (f.shootT || -9) < .3) drawFrame(c, hk, 'atk', Math.min(5, Math.floor((t - f.shootT) * 20)), f.x, f.y + 34, 66, false, .95); else drawFrame(c, hk, 'jump', 2, f.x, f.y + 34 + Math.sin(t * 4 + f.n) * 3, 66, false, .95); }
+    {
       const h = H(), run = P.on && Math.abs(P.vx) > 20, bob = run ? Math.abs(Math.sin(t * 13)) * 5 : Math.sin(t * 3) * 1.5;
-      const blink = t < P.inv && Math.floor(t * 14) % 2 === 0;
+      const blink = t < P.inv && t - P.hurtT > .42 && Math.floor(t * 14) % 2 === 0;
       c.fillStyle = 'rgba(60,30,90,.2)'; c.beginPath(); c.ellipse(P.x, (P.on ? P.y : GROUND) + 2, 28, 6, 0, 0, 7); c.fill();
-      if (!blink) spr(c, h.k, P.x, P.y - bob, 98, P.face < 0, 1, run ? P.face * .05 : (!P.on ? P.face * -.08 : 0), P.on ? 1 : 1.05);
+      if (!blink) { const [an, fi] = heroPose(); if (animImg) drawFrame(c, h.a, an, fi, P.x, P.y, 96, P.face < 0); else spr(c, h.k, P.x, P.y - bob, 98, P.face < 0); }
       if (t < (buffs.shield || 0)) { c.strokeStyle = `rgba(150,220,255,${.6 + Math.sin(t * 9) * .2})`; c.lineWidth = 4; c.beginPath(); c.arc(P.x, P.y - 50, 62, 0, 7); c.stroke(); }
       if (t < (buffs.wing || 0)) { spr(c, 'i_wing', P.x - P.face * 34, P.y - 46, 34, P.face > 0, .9); }
       if (run && Math.random() < .5) fx.push({ star: 1, x: P.x - P.face * 20, y: P.y - 10 - Math.random() * 30, vx: -P.face * 40, vy: -20, t0: t, life: .4, col: ['#ffd0ec', '#fff3a0', '#c9f2ff'][Math.floor(Math.random() * 3)], r: 3 });
