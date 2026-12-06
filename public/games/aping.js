@@ -311,7 +311,7 @@ function mount(el, api) {
   /* ---------- 진행 ---------- */
   function shoot() {
     const pw = H().pow, tri = t < (buffs.badge || 0);
-    const mk = (vy) => bul.push({ k: 'f_heart', x: P.x + P.face * 26, y: P.y - 54, vx: P.face * 560, vy, dmg: pw, t0: t, face: P.face });
+    const mk = (vy) => bul.push({ k: 'f_heart', x: P.x + P.face * 26, y: P.y - 32, vx: P.face * 560, vy, dmg: pw, t0: t, face: P.face });
     mk(0); if (tri) { mk(-150); mk(150); }
     P.shootT = t; sfx.tone([1046, 1568], .035, 'triangle', .05);
   }
@@ -401,7 +401,7 @@ function mount(el, api) {
     // 내 총알
     for (const b of bul) {
       b.x += b.vx * dt; b.y += b.vy * dt;
-      for (const e of enemies) if (!e.dead && Math.abs(b.x - e.x) < e.d.h * .45 && Math.abs(b.y - (e.y - e.d.h / 2)) < e.d.h * .5) { b.dead = true; hurtEnemy(e, b.dmg); break; }
+      for (const e of enemies) if (!e.dead && Math.abs(b.x - e.x) < e.d.h * .5 && b.y > e.y - e.d.h - 10 && b.y < e.y + 8) { b.dead = true; hurtEnemy(e, b.dmg); break; }
       if (!b.dead && boss && boss.in && !boss.dead && Math.abs(b.x - boss.x) < boss.W * .5 && b.y > boss.y - boss.H && b.y < boss.y - 5) { b.dead = true; hurtBoss(b.dmg); fx.push({ k: 'f_burst', x: b.x, y: b.y, t0: t, life: .25, s: .35 }); }
     }
     bul = bul.filter(b => !b.dead && Math.abs(b.x - P.x) < GW && t - b.t0 < 1.4);
