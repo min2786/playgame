@@ -50,7 +50,7 @@ const SHAPES = {
 };
 const rotate = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
 
-function mount(el, api, vs) {
+function mountClassic(el, api, vs, opts = {}) {
   if (!document.getElementById('tt-css')) { const s = document.createElement('style'); s.id = 'tt-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="tt">
     <div class="tt-info">
@@ -63,7 +63,7 @@ function mount(el, api, vs) {
       <button class="tt-ic" data-a="pause" aria-label="잠깐 멈춤">${ICON.pause}</button>
     </div>
     <div class="tt-mid"><canvas class="tt-board" aria-label="테트리스 판"></canvas>
-      <div class="tt-over" data-k="over"><div class="tt-card"><h3 data-k="otitle">테트리스</h3><div data-k="obody"></div><button class="tt-go" data-a="start">시작!</button></div></div>
+      <div class="tt-over" data-k="over"><div class="tt-card"><h3 data-k="otitle">테트리스</h3><div data-k="obody"></div><button class="tt-go" data-a="start">시작!</button><button class="tt-back" data-a="back" hidden>놀이 방법 고르기</button></div></div>
     </div>
     <div class="tt-ctl">
       <button data-b="left" aria-label="왼쪽">${ICON.left}</button>
@@ -271,6 +271,7 @@ function mount(el, api, vs) {
     const b = api.result('tetris', score, { lines: (g.lines || 0) + lines });
     api.modal(score > prev && score > 0 ? '새 최고점!' : '게임 끝!', `점수 ${score.toLocaleString('ko-KR')} · ${lines}줄\n최고점 ${b.toLocaleString('ko-KR')}`, [
       { label: '다시 하기', primary: true, onClick: start },
+      ...(opts.onBack ? [{ label: '놀이 방법 고르기', onClick: () => opts.onBack() }] : []),
       { label: '그만하기', onClick: () => api.exit() }
     ]);
   }
@@ -284,6 +285,7 @@ function mount(el, api, vs) {
   }
   q('[data-a=start]').onclick = () => { if (state === 'pause') { state = 'play'; over.hidden = true; last = 0; } else start(); };
   q('[data-a=pause]').onclick = pause;
+  if (opts.onBack) { const bb = q('[data-a=back]'); bb.hidden = false; bb.onclick = () => opts.onBack(); }
 
   /* 버튼: 누르고 있으면 반복 */
   const held = {};
@@ -338,6 +340,47 @@ function mount(el, api, vs) {
     pause: vs ? () => {} : pause,
     destroy() { clearInterval(vsTimer); vsOverFlag = true; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); Object.values(timers).forEach(clearTimeout); }
   };
+}
+/* ---------- 놀이 방법 고르기: 클래식(떨어지는 블록) / 어드벤처(케이크 블록 맞추기) ---------- */
+const MCSS = `
+.tm{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:linear-gradient(#0f6e66,#0b4f49);font-family:Jua,sans-serif;color:#fff;overflow:auto}
+.tm .in{width:100%;max-width:520px;display:grid;gap:14px;text-align:center}
+.tm h2{margin:0;font:400 clamp(30px,8vw,40px)/1.1 "Black Han Sans",Jua,sans-serif}
+.tm p{margin:0;color:#c8f1ec;font-size:16px}
+.tm .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tm .modes button{border:0;border-radius:22px;padding:14px 10px 16px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.25);min-height:200px}
+.tm .modes button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tm .modes .c{background:#12B5A6;color:#fff}
+.tm .modes .a{background:linear-gradient(#fff2ef,#f6d7d2);color:#7a4e40}
+.tm .modes svg{width:92px;height:92px}
+.tm .modes b{font:400 24px/1.1 "Black Han Sans",Jua,sans-serif}
+.tm .modes small{font-size:14px;line-height:1.35;opacity:.9}
+.tm .modes em{font-style:normal;font-size:14px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.15)}
+.tm .modes .a em{background:rgba(160,90,70,.15)}
+.tt-back{margin-top:8px;border:0;border-radius:14px;min-height:44px;padding:0 16px;font:inherit;font-size:16px;color:#0b4f49;background:#e4f7f4;cursor:pointer}
+@media (max-width:380px){.tm .modes{grid-template-columns:1fr}.tm .modes button{min-height:150px}}
+`;
+const ICON_C = '<svg viewBox="0 0 92 92" aria-hidden="true"><rect x="10" y="58" width="16" height="16" rx="4" fill="#ffd23f"/><rect x="26" y="58" width="16" height="16" rx="4" fill="#ffd23f"/><rect x="26" y="42" width="16" height="16" rx="4" fill="#ff5d73"/><rect x="42" y="58" width="16" height="16" rx="4" fill="#4cd4a0"/><rect x="58" y="58" width="16" height="16" rx="4" fill="#4cd4a0"/><rect x="58" y="42" width="16" height="16" rx="4" fill="#4cd4a0"/><rect x="34" y="10" width="16" height="16" rx="4" fill="#b07cff"/><rect x="34" y="26" width="16" height="16" rx="4" fill="#b07cff"/><rect x="50" y="26" width="16" height="16" rx="4" fill="#b07cff"/><path d="M58 12v10m-4-4 4 4 4-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const ICON_A = '<svg viewBox="0 0 92 92" aria-hidden="true"><rect x="8" y="8" width="76" height="76" rx="12" fill="#4b2e27"/>' + [[1,1,'#ffd1dc','#ff9fbd'],[2,1,'#ffd1dc','#ff9fbd'],[1,2,'#c9f2e0','#86d9b7'],[3,3,'#fff0b8','#ffd36b'],[2,3,'#fff0b8','#ffd36b'],[0,3,'#d9ccff','#a98cf0']].map(([x,y,a,b])=>`<g transform="translate(${12+x*18} ${12+y*18})"><rect width="16" height="16" rx="3" fill="#f4e3cf"/><path d="M0 3a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5q-2 3-4 0t-4 1-4-1-4 1z" fill="${b}"/><rect width="16" height="5" rx="3" fill="${a}"/></g>`).join('') + '</svg>';
+function mount(el, api, vs) {
+  if (vs) return mountClassic(el, api, vs);
+  if (!document.getElementById('tm-css')) { const s = document.createElement('style'); s.id = 'tm-css'; s.textContent = MCSS; document.head.appendChild(s); }
+  let inst = null;
+  const choose = () => {
+    try { inst?.destroy?.(); } catch (e) {} inst = null;
+    const g = api.data('tetris'), last = g.mode === 'adv' ? 'a' : 'c';
+    el.innerHTML = `<div class="tm"><div class="in"><h2>테트리스</h2><p>어떤 방법으로 놀까요?</p><div class="modes">
+      <button class="c" data-m="classic">${ICON_C}<b>클래식</b><small>떨어지는 블록을 돌려서<br>가로줄을 채워요</small><em>최고점 ${(g.best || 0).toLocaleString('ko-KR')}</em></button>
+      <button class="a" data-m="adv">${ICON_A}<b>어드벤처</b><small>케이크 블록을 끌어다 놓아<br>가로·세로 줄을 채워요</small><em>최고점 ${(g.advBest || 0).toLocaleString('ko-KR')}</em></button>
+    </div></div></div>`;
+    el.querySelector(`.${last}`).focus();
+    el.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+      const m = b.dataset.m; api.save('tetris', { mode: m === 'adv' ? 'adv' : 'classic' }); api.sfx.tone([523, 659], .06, 'triangle', .08);
+      inst = m === 'adv' && window.ChoiGames.tblock ? window.ChoiGames.tblock.mount(el, api, { onBack: choose }) : mountClassic(el, api, null, { onBack: choose });
+    });
+  };
+  choose();
+  return { pause() { inst?.pause?.(); }, destroy() { try { inst?.destroy?.(); } catch (e) {} } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.tetris = { mount };

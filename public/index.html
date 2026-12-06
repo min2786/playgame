@@ -411,6 +411,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <div class="vsintro" id="vsIntro" hidden><div><div class="game" id="vsIGame"></div><div class="row2"><div class="pl" id="vsIMe"></div><div class="vs">VS</div><div class="pl" id="vsIOpp"></div></div><div class="cnt" id="vsICnt"></div></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
+<script src="games/tblock.js"></script>
 <script src="games/tetris.js"></script>
 <script src="games/spot.js"></script>
 <script src="games/bomb.js"></script>
@@ -522,7 +523,7 @@ const GAMES=[
 const progressText=(id,g)=>{
   if(id==='spot'&&g.st){const s=g.st.flat().reduce((a,b)=>a+b,0);return `스테이지 ${Math.min(10,(g.unl||0)+1)}, 별 ${s}개`}
   if(id==='bomb'&&g.lvl)return `${g.lvl}단계까지 열림`;
-  if(id==='tetris'&&g.lines)return `총 ${fmtNum(g.lines)}줄`;
+  if(id==='tetris'&&(g.lines||g.advBest))return [g.lines?`총 ${fmtNum(g.lines)}줄`:'',g.advBest?`어드벤처 ${fmtNum(g.advBest)}점`:''].filter(Boolean).join(', ');
   if(id==='aping'&&g.lvl)return g.lvl>=15?'모든 스테이지 열림':`스테이지 ${Math.ceil(g.lvl/5)}-${(g.lvl-1)%5+1}까지 열림`;
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
   if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
