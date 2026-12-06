@@ -418,6 +418,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/rhythm.js"></script>
 <script src="games/fly.js"></script>
 <script src="games/mole.js"></script>
+<script src="games/baseball.js"></script>
 <script src="games/aping.js"></script>
 <script>
 {
@@ -509,8 +510,8 @@ const GAMES=[
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="34" y="40" width="116" height="100" rx="12" fill="#bfe7ff"/><rect x="170" y="40" width="116" height="100" rx="12" fill="#bfe7ff"/><rect x="34" y="106" width="116" height="34" fill="#7cc35a"/><rect x="170" y="106" width="116" height="34" fill="#7cc35a"/><circle cx="62" cy="66" r="12" fill="#ffd23f"/><polygon points="90,108 110,82 130,108" fill="#e23d2e"/><polygon points="226,108 246,82 266,108" fill="#2f8fdc"/><rect x="96" y="92" width="28" height="16" fill="#fff6e0"/><rect x="232" y="92" width="28" height="16" fill="#fff6e0"/><circle cx="244" cy="100" r="30" fill="none" stroke="#fff" stroke-width="8"/><line x1="265" y1="121" x2="292" y2="150" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>`},
  {id:'bomb',name:'폭탄을 막아라',c:'#7B3FE4',d:'#5323A8',desc:'엉클붐 아저씨가 던지는 폭탄을 터지기 전에 콕! 눌러요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect y="140" width="320" height="60" fill="#3f3880"/><rect x="40" y="96" width="60" height="50" fill="#463f8f"/><rect x="230" y="80" width="70" height="66" fill="#463f8f"/><circle cx="96" cy="70" r="22" fill="#f2c9a0"/><path d="M72 64 Q96 40 120 64" fill="#e23d2e"/><path d="M82 76 Q96 70 110 76 Q104 82 96 78 Q88 82 82 76Z" fill="#3b2414"/><rect x="78" y="90" width="36" height="40" rx="10" fill="#e23d2e"/><circle cx="196" cy="110" r="30" fill="#24203a"/><circle cx="186" cy="100" r="8" fill="#fff" opacity=".25"/><rect x="190" y="74" width="12" height="10" fill="#555"/><path d="M196 74 Q204 60 214 58" stroke="#c9a77c" stroke-width="3" fill="none"/><circle cx="216" cy="56" r="8" fill="#ffd23f"/><circle cx="216" cy="56" r="4" fill="#fff"/><path d="M250 30 L262 52 M266 26 L270 48 M282 34 L276 54" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg>`},
- {id:'puzzle',name:'조각맞추기',c:'#8F98AE',d:'#5F6780',desc:'그림 조각을 맞춰 완성해요.',soon:true,
-  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><path d="M90 50 h50 a14 14 0 1 1 28 0 h50 v40 a14 14 0 1 0 0 28 v40 h-128Z" fill="#ffd23f"/><path d="M90 50 h50 a14 14 0 1 1 28 0 h0 v54 a14 14 0 1 0 0 28 v26 h-78Z" fill="#ff8a5b"/></svg>`},
+ {id:'baseball',name:'4번타자인우',c:'#e8433b',d:'#a8261f',desc:'날아오는 공을 딱 맞춰 휘둘러요. 홈런을 노려라!',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#4aa8ff"/><path d="M0 70 Q160 30 320 70 V110 H0Z" fill="#2c3e66"/><path d="M0 104 Q160 66 320 104 V200 H0Z" fill="#3fae5a"/><path d="M160 196 L268 132 Q160 70 52 132Z" fill="#d99a5b"/><path d="M160 176 L236 132 L160 96 L84 132Z" fill="#3fae5a"/><rect x="40" y="122" width="150" height="16" rx="8" transform="rotate(-32 115 130)" fill="#c98a4a" stroke="#8a5528" stroke-width="3"/><circle cx="222" cy="66" r="24" fill="#fff" stroke="#d9dde6" stroke-width="2"/><path d="M206 50 q10 16 0 32 M238 50 q-10 16 0 32" fill="none" stroke="#e8433b" stroke-width="2.5" stroke-dasharray="4 3"/><text x="72" y="62" font-family="Jua,sans-serif" font-size="40" fill="#fff" stroke="#1f5fae" stroke-width="2">4</text></svg>`},
  {id:'aping',name:'캐치 아인핑',c:'#ff5fb6',d:'#c23c8c',desc:'아인핑을 골라 달리고 점프하며 사랑왕국을 지켜요. 가로 화면 게임!',
   art:`<img src="assets/aping-card.webp" alt="">`},
  {id:'fly',name:'캡틴인우출동',c:'#2f8fdc',d:'#1b5f9e',desc:'구름 위를 날며 적 비행기를 물리치는 슈팅 게임이에요.',
@@ -527,6 +528,7 @@ const progressText=(id,g)=>{
   if(id==='aping'&&g.lvl)return g.lvl>=15?'모든 스테이지 열림':`스테이지 ${Math.ceil(g.lvl/5)}-${(g.lvl-1)%5+1}까지 열림`;
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
   if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
+  if(id==='baseball'&&g.lvl)return `${g.lvl}단계까지 열림${g.hr?`, 홈런 ${g.hr}개`:''}`;
   if(id==='rhythm'&&g.songs)return `${Object.keys(g.songs).length}곡 완주`;
   return '';
 };
