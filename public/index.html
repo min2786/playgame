@@ -415,6 +415,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/rhythm.js"></script>
 <script src="games/fly.js"></script>
 <script src="games/mole.js"></script>
+<script src="games/aping.js"></script>
 <script>
 {
 /* ================= 공용 도구 ================= */
@@ -507,6 +508,8 @@ const GAMES=[
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect y="140" width="320" height="60" fill="#3f3880"/><rect x="40" y="96" width="60" height="50" fill="#463f8f"/><rect x="230" y="80" width="70" height="66" fill="#463f8f"/><circle cx="96" cy="70" r="22" fill="#f2c9a0"/><path d="M72 64 Q96 40 120 64" fill="#e23d2e"/><path d="M82 76 Q96 70 110 76 Q104 82 96 78 Q88 82 82 76Z" fill="#3b2414"/><rect x="78" y="90" width="36" height="40" rx="10" fill="#e23d2e"/><circle cx="196" cy="110" r="30" fill="#24203a"/><circle cx="186" cy="100" r="8" fill="#fff" opacity=".25"/><rect x="190" y="74" width="12" height="10" fill="#555"/><path d="M196 74 Q204 60 214 58" stroke="#c9a77c" stroke-width="3" fill="none"/><circle cx="216" cy="56" r="8" fill="#ffd23f"/><circle cx="216" cy="56" r="4" fill="#fff"/><path d="M250 30 L262 52 M266 26 L270 48 M282 34 L276 54" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg>`},
  {id:'puzzle',name:'조각맞추기',c:'#8F98AE',d:'#5F6780',desc:'그림 조각을 맞춰 완성해요.',soon:true,
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><path d="M90 50 h50 a14 14 0 1 1 28 0 h50 v40 a14 14 0 1 0 0 28 v40 h-128Z" fill="#ffd23f"/><path d="M90 50 h50 a14 14 0 1 1 28 0 h0 v54 a14 14 0 1 0 0 28 v26 h-78Z" fill="#ff8a5b"/></svg>`},
+ {id:'aping',name:'캐치 아인핑',c:'#ff5fb6',d:'#c23c8c',desc:'아인핑을 골라 달리고 점프하며 사랑왕국을 지켜요. 가로 화면 게임!',
+  art:`<img src="assets/aping-card.webp" alt="">`},
  {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'구름 위를 날며 적 비행기를 물리치는 슈팅 게임이에요.',
   art:`<img src="assets/fly-card.webp" alt="">`},
 {id:'mole',name:'두더지잡기',c:'#3dbb5c',d:'#23843c',desc:'쏙 나온 두더지를 콩! 토끼는 때리면 안 돼요.',
@@ -518,6 +521,7 @@ const progressText=(id,g)=>{
   if(id==='spot'&&g.st){const s=g.st.flat().reduce((a,b)=>a+b,0);return `스테이지 ${Math.min(10,(g.unl||0)+1)}, 별 ${s}개`}
   if(id==='bomb'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='tetris'&&g.lines)return `총 ${fmtNum(g.lines)}줄`;
+  if(id==='aping'&&g.lvl)return g.lvl>=5?'보스까지 열림':`스테이지 1-${g.lvl}까지 열림`;
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
   if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='rhythm'&&g.songs)return `${Object.keys(g.songs).length}곡 완주`;
