@@ -351,7 +351,8 @@ function mount(el, api, vs) {
       if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
     });
     oppUi();
-    start(SONGS[vs.seed % SONGS.length]);
+    if (vs.multi) { const d = vs.dif ?? 1, pick = d === 0 ? SONGS[0] : d === 1 ? SONGS[1 + vs.seed % 2] : SONGS[3]; start(d === 3 ? Object.assign({}, pick, { fall: pick.fall * .8, wf: .85 }) : pick); }
+    else start(SONGS[vs.seed % SONGS.length]);
   } else menu();
   raf = requestAnimationFrame(frame);
   return {

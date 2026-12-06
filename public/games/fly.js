@@ -12,6 +12,7 @@ const CSS = `
 .fl .p1{height:20px}
 .fl .lives{display:flex;align-items:center;gap:2px}.fl .lives img{height:22px}.fl .lives img.x{height:12px}
 .fl .pauseB{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer;margin-left:6px;min-width:44px;min-height:44px;display:grid;place-items:center}.fl .pauseB img{height:34px}
+.fl .pauseB[hidden]{display:none}
 .fl .stagebar{position:absolute;z-index:2;font-size:14px;color:#e8eeff;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
 .fl .gauge{display:flex;align-items:center;gap:7px;background:rgba(10,16,48,.5);border-radius:10px;padding:5px 9px}
 .fl .gauge img{height:26px}
@@ -181,12 +182,18 @@ function mount(el, api, vs) {
   const data = () => api.data('fly');
   const planeIdx = () => { const k = data().plane; const i = PLANES.findIndex(p => p[0] === k); return i < 0 ? 0 : i; };
   let unlocked = Math.min(STAGES.length, Math.max(1, data().lvl || 1));
-  let dif = vs ? 1 : Math.min(3, Math.max(0, data().dif ?? 1));
+  let dif = vs ? Math.min(3, Math.max(0, vs.dif ?? 1)) : Math.min(3, Math.max(0, data().dif ?? 1));
   const DF = () => DIFFS[dif];
+  /* 협동 모드: 같은 방 친구들과 한 화면에서 같은 적을 상대해요 */
+  const CO = vs && vs.multi ? { me: vs.me, mates: {}, n: 1, s: (vs.seed % 2147483646) + 1, eid: 0, iid: 0, wave: 0, out: {}, sendT: 0, posT: 0, sT: 0, phaseStart: 0, dead: false, bossSeq: 0, killAt: null, over: false, pend: {} } : null;
+  if (CO) { (vs.players || []).forEach(p => { if (p.id !== vs.me && !p.bot) CO.mates[p.id] = { id: p.id, name: p.name, x: GW / 2, y: GH - 96, tx: GW / 2, ty: GH - 96, pl: 0, pw: 1, alive: true, inv: 0, fire: 0 }; }); CO.n = 1 + Object.keys(CO.mates).length; }
+  const RND = () => { if (!CO) return Math.random(); CO.s = (CO.s * 16807) % 2147483647; return CO.s / 2147483647; };
+  const coHit = (id, d) => { if (CO) CO.out[id] = (CO.out[id] || 0) + d; };
+  let gbul = [];
   let stage = 0, state = 'menu', t = 0, last = 0, raf = 0, scroll = 0;
   let P, bullets, ebullets, enemies, items, fx, clouds, boss, score, runScore, lives, bombs, power, hp = HPMAX, hitFlash = 0, nextWave, phase, phaseT, bombFlash, invUntil, shieldUntil = 0, allyUntil = 0, allies = [];
   const diff = () => (.62 + stage * .034) * DF().s;
-  const hpMul = () => DF().hp * (1 + ST().loop * .4);
+  const hpMul = () => DF().hp * (1 + ST().loop * .4) * (CO ? 1 + .35 * (CO.n - 1) : 1);
   const addScore = n => { score += Math.round(n * DF().sc); };
   const ST = () => STAGES[stage];
 
@@ -203,12 +210,12 @@ function mount(el, api, vs) {
 
   function hud() {
     K('score').textContent = String(runScore + score).padStart(6, '0');
-    K('lives').textContent = vs ? '∞' : Math.max(0, lives);
+    K('lives').textContent = vs && !CO ? '∞' : Math.max(0, lives);
     const bar = K('bar'); [...bar.children].forEach((x, i) => x.classList.toggle('off', i >= hp));
     bar.classList.toggle('mid', hp === 2); bar.classList.toggle('low', hp <= 1);
     K('gauge').setAttribute('aria-label', `체력 ${hp} / ${HPMAX}`);
     K('bombs').textContent = bombs; q('[data-a=bomb]').disabled = bombs <= 0;
-    K('stagebar').textContent = vs ? `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초` : `스테이지 ${stage + 1} · ${ST().n}`;
+    K('stagebar').textContent = CO ? `협동 ${CO.n}명 · ${ST().n}${CO.dead ? ' · 관전 중' : ''}` : vs ? `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초` : `스테이지 ${stage + 1} · ${ST().n}`;
   }
   let bannerT = 0;
   function banner(a, b, ms = 1500, warn) { const el = K('big'); el.className = 'big' + (warn ? ' warn' : ''); el.innerHTML = `${a}${b ? `<small>${b}</small>` : ''}`; clearTimeout(bannerT); bannerT = setTimeout(() => el.innerHTML = '', ms); }
@@ -271,7 +278,7 @@ function mount(el, api, vs) {
     else if (a === 'menu') { endRun(); menu(); }
     else if (a === 'quit') { endRun(); api.exit(); }
   });
-  function startRun(s) { runScore = 0; lives = vs ? 3 : DF().lives; bombs = 2; power = 1 + Math.min(2, Math.floor(s / 10)); hp = HPMAX; startStage(s); }
+  function startRun(s) { runScore = 0; lives = vs && !CO ? 3 : DF().lives; bombs = 2; power = 1 + Math.min(2, Math.floor(s / 10)); hp = HPMAX; startStage(s); }
   function startStage(s) {
     stage = s; score = 0; hp = HPMAX; resetStage();
     hideMenu(); state = 'play'; last = 0; hud();
@@ -287,21 +294,21 @@ function mount(el, api, vs) {
 
   /* ---------- 적 ---------- */
   const WAVES = ['line', 'vee', 'ground', 'sideL', 'zig', 'sideR', 'ground', 'vee', 'line', 'zig'];
-  function spawnWave(kind) {
+  function spawnWave(kind, at = t) {
     const d = diff(), st = ST();
-    const ft = st.en[Math.floor(Math.random() * st.en.length)];
-    const add = o => { const e = Object.assign({ t0: t, hp: 1, r: 16, type: ft, shoot: 0, score: 100 }, o); e.hp = Math.ceil(e.hp * hpMul()); enemies.push(e); };
-    if (kind === 'line') { const x0 = 50 + Math.random() * (GW - 100); for (let i = 0; i < 5; i++) add({ path: 'dive', x0, y0: -30 - i * 36, vy: 95 * d, amp: 0 }); }
-    if (kind === 'zig') { const x0 = 80 + Math.random() * (GW - 160); for (let i = 0; i < 5; i++) add({ path: 'dive', x0, y0: -30 - i * 36, vy: 85 * d, amp: 60, f: 2.2, hp: 2 }); }
-    if (kind === 'vee') { const x0 = GW / 2 + (Math.random() - .5) * 120; [[0, 0], [-32, -28], [32, -28], [-64, -56], [64, -56]].forEach(([dx, dy]) => add({ path: 'dive', x0: x0 + dx, y0: -30 + dy, vy: 80 * d, amp: 0, shootAt: .9 + Math.random() * .5 })); }
+    const ft = st.en[Math.floor(RND() * st.en.length)];
+    const add = o => { const e = Object.assign({ t0: at, hp: 1, r: 16, type: ft, shoot: 0, score: 100 }, o); e.hp = Math.ceil(e.hp * hpMul()); e.id = ++(CO || V).eid; if (CO && CO.pend[e.id]) { e.hp -= CO.pend[e.id]; delete CO.pend[e.id]; if (e.hp <= 0) e.rk = true; } enemies.push(e); };
+    if (kind === 'line') { const x0 = 50 + RND() * (GW - 100); for (let i = 0; i < 5; i++) add({ path: 'dive', x0, y0: -30 - i * 36, vy: 95 * d, amp: 0 }); }
+    if (kind === 'zig') { const x0 = 80 + RND() * (GW - 160); for (let i = 0; i < 5; i++) add({ path: 'dive', x0, y0: -30 - i * 36, vy: 85 * d, amp: 60, f: 2.2, hp: 2 }); }
+    if (kind === 'vee') { const x0 = GW / 2 + (RND() - .5) * 120; [[0, 0], [-32, -28], [32, -28], [-64, -56], [64, -56]].forEach(([dx, dy]) => add({ path: 'dive', x0: x0 + dx, y0: -30 + dy, vy: 80 * d, amp: 0, shootAt: .9 + RND() * .5 })); }
     if (kind === 'sideL' || kind === 'sideR') { const L = kind === 'sideL'; for (let i = 0; i < 4; i++) add({ path: 'arc', from: L ? -1 : 1, delay: i * .35, dur: 3.4 / d + 1, hp: 2, shootAt: 1.2 }); }
     if (kind === 'ground') {
-      if (!st.ground || !A.ready) return spawnWave('line');
-      const r = Math.random();
-      if (r < .45) { const x0 = 60 + Math.random() * (GW - 120), car = 'car' + (1 + Math.floor(Math.random() * 5)); for (let i = 0; i < 3; i++) add({ t0: t, path: 'car', x0: x0 + (i % 2 ? 26 : -26), y0: -40 - i * 54, vy: 18, type: car, ground: true, hp: 4, r: 16, shoot: 2.8 / d, score: 300 }); }
-      else { const x0 = 70 + Math.random() * (GW - 140), dk = 'def' + (1 + Math.floor(Math.random() * 5)), bk = 'bld' + (1 + Math.floor(Math.random() * 6));
-        add({ t0: t, path: 'static', x0, y0: -50, type: dk, ground: true, hp: 7, r: 22, shoot: dk === 'def5' ? 0 : 2.3 / d, spread: dk === 'def4', score: 400, drop: dk === 'def5' ? 'P' : null });
-        add({ t0: t, path: 'static', x0: x0 + (x0 < GW / 2 ? 80 : -80), y0: -70, type: bk, ground: true, hp: 10, r: 24, shoot: 0, score: 800, drop: 'D' }); }
+      if (!st.ground || (!A.ready && !CO)) return spawnWave('line', at);
+      const r = RND();
+      if (r < .45) { const x0 = 60 + RND() * (GW - 120), car = 'car' + (1 + Math.floor(RND() * 5)); for (let i = 0; i < 3; i++) add({ t0: at, path: 'car', x0: x0 + (i % 2 ? 26 : -26), y0: -40 - i * 54, vy: 18, type: car, ground: true, hp: 4, r: 16, shoot: 2.8 / d, score: 300 }); }
+      else { const x0 = 70 + RND() * (GW - 140), dk = 'def' + (1 + Math.floor(RND() * 5)), bk = 'bld' + (1 + Math.floor(RND() * 6));
+        add({ t0: at, path: 'static', x0, y0: -50, type: dk, ground: true, hp: 7, r: 22, shoot: dk === 'def5' ? 0 : 2.3 / d, spread: dk === 'def4', score: 400, drop: dk === 'def5' ? 'P' : null });
+        add({ t0: at, path: 'static', x0: x0 + (x0 < GW / 2 ? 80 : -80), y0: -70, type: bk, ground: true, hp: 10, r: 24, shoot: 0, score: 800, drop: 'D' }); }
     }
   }
   function enemyPos(e) {
@@ -314,15 +321,17 @@ function mount(el, api, vs) {
     return null;
   }
   function shot(x, y, a, spd, col = 'eb_r') { spd = Math.min(spd, 270); ebullets.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, col }); }
-  function aimShot(x, y, spd, spread = 0, n = 1, col) { const base = Math.atan2(P.y - y, P.x - x); for (let i = 0; i < n; i++) shot(x, y, base + (i - (n - 1) / 2) * spread, spd, col); }
+  function aimAt(x, y) { if (!CO) return P; let best = null, bd = 1e12; const c = CO.dead ? [] : [P]; for (const m of Object.values(CO.mates)) if (m.alive) c.push(m); for (const p of c) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = p; } } return best || P; }
+  function aimShot(x, y, spd, spread = 0, n = 1, col) { const T = aimAt(x, y), base = Math.atan2(T.y - y, T.x - x); for (let i = 0; i < n; i++) shot(x, y, base + (i - (n - 1) / 2) * spread, spd, col); }
 
   /* ---------- 중간 보스 / 최종 보스 ---------- */
   function spawnBoss(kind) {
     const st = ST(), key = kind === 'mid' ? st.mids[(phase === 1 ? 0 : 1)] : st.boss;
     const s = A[key] || { w: 200, h: 120 };
     const k = kind === 'boss' ? (st.big || 1) : 1;
-    boss = { kind, key, s, k, x: GW / 2, y: -s.h * k, ty: Math.max(110, s.h * k / 2 + 64), hp: 0, max: 0, t0: t, next: 1.5, ph: 0 };
-    boss.hp = boss.max = Math.round((kind === 'mid' ? 40 + stage * 2.5 : 200 + stage * 12) * k * DF().hp);
+    boss = { kind, key, s, k, x: GW / 2, y: -s.h * k, ty: Math.max(110, s.h * k / 2 + 64), hp: 0, max: 0, t0: CO ? CO.phaseStart : t, next: 1.5, ph: 0, seq: CO ? ++CO.bossSeq : 0 };
+    boss.hp = boss.max = Math.round((kind === 'mid' ? 40 + stage * 2.5 : 200 + stage * 12) * k * DF().hp * (CO ? 1 + .6 * (CO.n - 1) : 1));
+    if (CO && CO.pend['B' + boss.seq]) { boss.hp -= CO.pend['B' + boss.seq]; delete CO.pend['B' + boss.seq]; }
     if (kind === 'mid') banner('중간 보스!', '', 1500, true); else banner('경고!', '최종 보스가 나타났어요', 2000, true);
     sfx.tone([220, 196, 220, 196], .18, 'square', .06);
   }
@@ -347,17 +356,18 @@ function mount(el, api, vs) {
   const bossHit = (x, y) => { const w = boss.s.w * boss.k, h = boss.s.h * boss.k, dx = x - boss.x, dy = y - boss.y; return (Math.abs(dx) < w * .44 && Math.abs(dy) < h * .18) || (Math.abs(dx) < w * .16 && Math.abs(dy) < h * .45); };
   function killBoss() {
     const b = boss; b.dying = true; ebullets = [];
+    if (CO) { if (CO.killAt == null || t < CO.killAt) CO.killAt = t; vs.send({ e: 'bk', q: b.seq, at: t }); }
     const w = b.s.w * b.k, h = b.s.h * b.k;
     for (let i = 0; i < (b.kind === 'mid' ? 5 : 10); i++) later(i * .13, () => explode(b.x + (Math.random() - .5) * w * .8, b.y + (Math.random() - .5) * h * .7, true));
     addScore(b.kind === 'mid' ? 2000 + stage * 300 : 6000 * (stage % 10 + 1) * (1 + ST().loop)); hud();
     later(b.kind === 'mid' ? .9 : 1.4, () => {
       if (boss !== b) return;
       boss = null; dropItem(b.x, b.y, 'P'); if (b.kind === 'mid' && Math.random() < .5) dropItem(b.x + 30, b.y, Math.random() < .5 ? 'U' : 'B');
-      if (vs) { V.bossDone = true; return; }
-      if (b.kind === 'boss') stageClear(); else nextPhase();
+      if (vs && !CO) { V.bossDone = true; return; }
+      if (b.kind === 'boss') { if (CO) coopEnd(true); else stageClear(); } else nextPhase();
     });
   }
-  function nextPhase() { phase++; phaseT = 0; nextWave = phaseT + 1.5; if (PHASES[phase] === 'battle') banner('전투 계속!', `${Math.ceil(phase / 2) + 1} / 3 구역`, 1100); }
+  function nextPhase() { phase++; phaseT = 0; nextWave = phaseT + 1.5; if (CO) { CO.phaseStart = (CO.killAt ?? t) + .9; CO.killAt = null; } if (PHASES[phase] === 'battle') banner('전투 계속!', `${Math.ceil(phase / 2) + 1} / 3 구역`, 1100); }
 
   /* ---------- 게임 시간 타이머 (멈추면 같이 멈춤) ---------- */
   let timers = [];
@@ -371,15 +381,20 @@ function mount(el, api, vs) {
     for (let i = 0; i < (big ? 14 : 6); i++) { const a = Math.random() * 7, v = (big ? 130 : 80) * (.3 + Math.random()); fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t0: t, life: .4 + Math.random() * .3, r: 2 + Math.random() * 2.5, kind: 'spark' }); }
     sfx.noise(big ? .8 : .35, big ? .45 : .22, big ? 500 : 900);
   }
-  function dropItem(x, y, kind) { items.push({ x, y, kind, t0: t, vx: (Math.random() - .5) * 30, md: 'md' + (1 + Math.floor(Math.random() * 5)) }); }
+  function dropItem(x, y, kind, share) {
+    const it = { x, y, kind, t0: t, vx: (Math.random() - .5) * 30, md: 'md' + (1 + Math.floor(Math.random() * 5)) };
+    if (CO && share) { it.id = CO.me + ':' + (++CO.iid); vs.send({ e: 'it', i: it.id, x: Math.round(x), y: Math.round(y), k: kind, vx: Math.round(it.vx) }); }
+    items.push(it);
+  }
 
   /* ---------- 폭탄 ---------- */
   function useBomb() {
-    if (state !== 'play' || bombs <= 0) return;
+    if (state !== 'play' || bombs <= 0 || (CO && CO.dead)) return;
     bombs--; bombFlash = t; invUntil = Math.max(invUntil, t + 1.6);
     ebullets = [];
-    enemies.forEach(e => { const p = enemyPos(e); if (p && p.y > -20) { e.hp -= 30; e.flash = t; } });
-    if (boss && !boss.dying && t - boss.t0 > 2.5) { boss.hp -= boss.kind === 'mid' ? 25 : 40; boss.flash = t; }
+    enemies.forEach(e => { const p = enemyPos(e); if (p && p.y > -20) { e.hp -= 30; e.flash = t; e.mine = true; coHit(e.id, 30); } });
+    if (boss && !boss.dying && t - boss.t0 > 2.5) { const d = boss.kind === 'mid' ? 25 : 40; boss.hp -= d; boss.flash = t; coHit('B' + boss.seq, d); }
+    if (CO) vs.send({ e: 'bomb', x: Math.round(P.x), y: Math.round(P.y) });
     sfx.noise(1.1, .5, 300); sfx.tone([196, 147], .2, 'sawtooth', .06);
     hud();
   }
@@ -412,7 +427,7 @@ function mount(el, api, vs) {
 
   /* ---------- 맞았을 때 / 끝 ---------- */
   function playerHit() {
-    if (t < invUntil) return;
+    if (t < invUntil || (CO && CO.dead)) return;
     hp--; hitFlash = t;
     const g = K('gauge'); g.classList.remove('hurt'); void g.offsetWidth; g.classList.add('hurt');
     if (hp > 0) {
@@ -425,9 +440,9 @@ function mount(el, api, vs) {
     }
     explode(P.x, P.y, true);
     hp = HPMAX; power = Math.max(1, power - 1); invUntil = t + 2.4; ebullets = []; allyUntil = 0;
-    if (vs) { score = Math.max(0, score - 500); hud(); banner('으앗!', '점수 -500', 900); P.x = GW / 2; P.y = GH - 96; return; }
+    if (vs && !CO) { score = Math.max(0, score - 500); hud(); banner('으앗!', '점수 -500', 900); P.x = GW / 2; P.y = GH - 96; return; }
     lives--; hud();
-    if (lives <= 0) { gameOver(); return; }
+    if (lives <= 0) { if (CO) { coopDown(); return; } gameOver(); return; }
     banner('으앗!', `목숨이 ${lives}개 남았어요`, 1200);
     P.x = GW / 2; P.y = GH - 96;
   }
@@ -461,7 +476,7 @@ function mount(el, api, vs) {
     if (kx || ky) { P.x = Math.max(16, Math.min(GW - 16, P.x + kx * 240 * dt)); P.y = Math.max(70, Math.min(GH - 70, P.y + ky * 240 * dt)); }
     // 쏘기
     P.fire -= dt;
-    if (P.fire <= 0) {
+    if (P.fire <= 0 && !(CO && CO.dead)) {
       P.fire = .11;
       const sh = (x, y, vx, kind = 'b') => bullets.push({ x, y, vx, vy: -560, kind, dmg: kind === 'm' ? 3 : 1 });
       sh(P.x - 5, P.y - 22, 0); sh(P.x + 5, P.y - 22, 0);
@@ -476,7 +491,15 @@ function mount(el, api, vs) {
     if (t < allyUntil) { const tgt = [[-46, 26], [46, 26]]; allies = tgt.map(([dx, dy], i) => { const a = allies[i] || { x: P.x + dx, y: GH + 40 }; a.x += (P.x + dx - a.x) * Math.min(1, dt * 6); a.y += (P.y + dy - a.y) * Math.min(1, dt * 6); return a; }); } else allies = [];
     clouds.forEach((c, i) => { c.y += c.v * dt; if (c.y > GH + 90) clouds[i] = newCloud(-90); });
     // 단계 진행
-    if (vs) {
+    if (CO) {
+      phaseT = t - CO.phaseStart;
+      const ph = PHASES[phase], dur = 15 + (stage % 10) * .6 + ST().loop * 2, gap = Math.max(1.2, (3.4 - (stage % 10) * .2 - ST().loop * .3) / Math.sqrt(DF().s));
+      if (ph === 'battle') {
+        while (nextWave < dur && phaseT >= nextWave) { spawnWave(WAVES[CO.wave++ % WAVES.length], CO.phaseStart + nextWave); nextWave += gap; }
+        if (phaseT >= dur + 2.5) { phase++; CO.phaseStart += dur + 2.5; phaseT = t - CO.phaseStart; spawnBoss(PHASES[phase] === 'boss' ? 'boss' : 'mid'); }
+      }
+      coopTick(dt);
+    } else if (vs) {
       if (!boss && !V.bossDone && phaseT >= 55 && !V.bossSpawned) { V.bossSpawned = true; spawnBoss('boss'); }
       if (!boss && phaseT >= nextWave && (phaseT < 55 || V.bossDone)) { spawnWave(WAVES[Math.floor(Math.random() * WAVES.length)]); nextWave = phaseT + Math.max(1.4, 3.4 - (stage % 10) * .25); }
     } else {
@@ -500,31 +523,34 @@ function mount(el, api, vs) {
       if (p.done || p.y > GH + 80) { e.gone = true; continue; }
       if (e.shootAt && t - e.t0 - (e.delay || 0) > e.shootAt && !e.shot && p.y > 0 && p.y < GH * .6) { e.shot = true; aimShot(p.x, p.y + 10, 130 * diff(), 0, 1, 'eb_y'); }
       if (e.shoot) { e.cd = (e.cd ?? .9) - dt; if (e.cd <= 0 && p.y > 20 && p.y < GH * .75) { e.cd = e.shoot; aimShot(p.x, p.y, 115 * diff(), e.spread ? .3 : 0, e.spread ? 3 : 1, e.ground ? 'eb_r' : 'eb_y'); } }
-      for (const b of bullets) { if (!b.dead && Math.hypot(b.x - p.x, b.y - p.y) < e.r + 4) { b.dead = true; e.hp -= b.dmg; e.flash = t; } }
-      if (e.hp <= 0) { e.dead = true; explode(p.x, p.y, !!e.ground); addScore(e.score); if (e.drop) dropItem(p.x, p.y, e.drop); else if (Math.random() < .09) { const r = Math.random(); dropItem(p.x, p.y, r < .16 ? 'B' : r < .25 ? 'H' : r < .36 ? 'S' : r < .46 ? 'U' : r < .7 ? 'G' : 'M'); } hud(); }
-      else if (!e.ground && t >= invUntil && Math.hypot(P.x - p.x, P.y - p.y) < e.r + 6) { e.hp = 0; e.dead = true; explode(p.x, p.y, false); playerHit(); }
+      for (const b of bullets) { if (!b.dead && !e.rk && Math.hypot(b.x - p.x, b.y - p.y) < e.r + 4) { b.dead = true; e.hp -= b.dmg; e.flash = t; coHit(e.id, b.dmg); } }
+      if (CO) for (const b of gbul) { if (!b.dead && Math.hypot(b.x - p.x, b.y - p.y) < e.r + 4) b.dead = true; }
+      if (e.hp <= 0) { e.dead = true; explode(p.x, p.y, !!e.ground); if (!e.rk) { addScore(e.score); if (e.drop) dropItem(p.x, p.y, e.drop, true); else if (Math.random() < .09 * (CO ? 1.4 : 1)) { const r = Math.random(); dropItem(p.x, p.y, r < .16 ? 'B' : r < .3 ? 'H' : r < .4 ? 'S' : r < .5 ? 'U' : r < .72 ? 'G' : 'M', true); } } hud(); }
+      else if (!e.ground && t >= invUntil && !(CO && CO.dead) && Math.hypot(P.x - p.x, P.y - p.y) < e.r + 6) { coHit(e.id, 99); e.hp = 0; e.dead = true; explode(p.x, p.y, false); playerHit(); }
     }
     enemies = enemies.filter(e => !e.dead && !e.gone);
     // 보스
     if (boss) {
       bossAct(dt);
       if (!boss.dying && t - boss.t0 > 2.5) {
-        for (const b of bullets) if (!b.dead && bossHit(b.x, b.y)) { b.dead = true; boss.hp -= b.dmg; boss.flash = t; if (Math.random() < .25) fx.push({ x: b.x, y: b.y, t0: t, life: .2, kind: 'hit', r: 4 }); }
-        if (t >= invUntil && bossHit(P.x, P.y)) playerHit();
+        if (CO) for (const b of gbul) if (!b.dead && bossHit(b.x, b.y)) b.dead = true;
+        for (const b of bullets) if (!b.dead && bossHit(b.x, b.y)) { b.dead = true; boss.hp -= b.dmg; boss.flash = t; coHit('B' + boss.seq, b.dmg); if (Math.random() < .25) fx.push({ x: b.x, y: b.y, t0: t, life: .2, kind: 'hit', r: 4 }); }
+        if (t >= invUntil && !(CO && CO.dead) && bossHit(P.x, P.y)) playerHit();
         if (boss.hp <= 0) killBoss();
       }
     }
-    if (t >= invUntil) for (const b of ebullets) { if (Math.hypot(b.x - P.x, b.y - P.y) < 6) { playerHit(); break; } }
+    if (t >= invUntil && !(CO && CO.dead)) for (const b of ebullets) { if (Math.hypot(b.x - P.x, b.y - P.y) < 6) { playerHit(); break; } }
     // 아이템
     items.forEach(it => {
       it.y += 50 * dt; it.x += it.vx * dt; if (it.x < 14 || it.x > GW - 14) it.vx *= -1;
-      const d = Math.hypot(it.x - P.x, it.y - P.y);
+      const d = CO && CO.dead ? 1e9 : Math.hypot(it.x - P.x, it.y - P.y);
       if (d < 70) { it.x += (P.x - it.x) * dt * 4; it.y += (P.y - it.y) * dt * 4; }
       if (d < 22) {
-        it.got = true;
+        it.got = true; if (CO && it.id) vs.send({ e: 'got', i: it.id });
         if (it.kind === 'P') { if (power < 4) power++; else addScore(1000); banner(power >= 4 ? '파워 최고!' : `파워 Lv${power}!`, '', 700); }
         if (it.kind === 'B') bombs = Math.min(5, bombs + 1);
-        if (it.kind === 'H') { if (hp < HPMAX) { hp = HPMAX; banner('체력 회복!', '', 700); } else if (vs) addScore(500); else { lives = Math.min(6, lives + 1); banner('목숨 +1', '', 700); } }
+        if (it.kind === 'H' && CO && Object.values(CO.mates).some(m => !m.alive)) { hp = HPMAX; vs.send({ e: 'rv' }); banner('친구를 살렸어요!', '쓰러진 친구가 다시 날아요', 1100); }
+        else if (it.kind === 'H') { if (hp < HPMAX) { hp = HPMAX; banner('체력 회복!', '', 700); } else if (vs && !CO) addScore(500); else { lives = Math.min(6, lives + 1); banner('목숨 +1', '', 700); } }
         if (it.kind === 'S') { shieldUntil = t + 6; invUntil = Math.max(invUntil, t + 6); banner('방패!', '6초 동안 무적', 800); }
         if (it.kind === 'U') { allyUntil = t + 15; banner('지원 편대!', '15초 동안 같이 싸워요', 900); }
         if (it.kind === 'G') addScore(1000);
@@ -562,7 +588,8 @@ function mount(el, api, vs) {
     enemies.forEach(e => { if (e.p && !e.ground) shadow(e.type, e.p.x, e.p.y); });
     if (boss) shadow(boss.key, boss.x, boss.y, boss.k);
     allies.forEach((a, i) => shadow('ally' + (planeIdx() + 1), a.x, a.y));
-    if (state !== 'over' && state !== 'menu') shadow(PLANES[planeIdx()][0], P.x, P.y);
+    if (state !== 'over' && state !== 'menu' && !(CO && CO.dead)) shadow(PLANES[planeIdx()][0], P.x, P.y);
+    if (CO) Object.values(CO.mates).forEach(m => { if (m.alive) shadow(PLANES[m.pl][0], m.x, m.y); });
     // 아이템
     items.forEach(it => { const s = A[it.kind === 'D' ? it.md : ITEM[it.kind]]; if (!s) return; const k = 1 + Math.sin((t - it.t0) * 8) * .08; spr(c, s, it.x, it.y, k); });
     // 적기
@@ -574,7 +601,8 @@ function mount(el, api, vs) {
     allies.forEach(a => A['ally' + (planeIdx() + 1)] && spr(c, A['ally' + (planeIdx() + 1)], a.x, a.y));
     const blink = t < invUntil && t > shieldUntil && Math.floor(t * 12) % 2 === 0;
     const me = A[PLANES[planeIdx()][0]];
-    if (state !== 'over' && state !== 'menu' && !blink && me) {
+    if (CO) drawMates(c);
+    if (state !== 'over' && state !== 'menu' && !blink && me && !(CO && CO.dead)) {
       spr(c, me, P.x, P.y);
       c.fillStyle = `rgba(255,170,60,${.45 + Math.random() * .3})`; c.beginPath(); c.ellipse(P.x, P.y + me.h / 2 + 2, 2.2, 4 + Math.random() * 3, 0, 0, 7); c.fill();
       if (t < shieldUntil) { c.strokeStyle = `rgba(120,220,255,${.55 + Math.sin(t * 10) * .2})`; c.lineWidth = 3; c.beginPath(); c.arc(P.x, P.y, me.w * .62, 0, 7); c.stroke(); }
@@ -600,17 +628,96 @@ function mount(el, api, vs) {
     c.restore();
   }
 
+
+  /* ---------- 협동 모드 ---------- */
+  function drawMates(c) {
+    gbul.forEach(b => { if (A.b_green) { c.globalAlpha = .55; c.drawImage(A.b_green.c, b.x - A.b_green.w / 2, b.y - A.b_green.h / 2, A.b_green.w, A.b_green.h); } });
+    c.globalAlpha = 1;
+    Object.values(CO.mates).forEach(m => {
+      if (!m.alive) return;
+      const s = A[PLANES[m.pl][0]]; if (!s) return;
+      if (m.inv && Math.floor(t * 12) % 2 === 0) return;
+      c.globalAlpha = .85; spr(c, s, m.x, m.y); c.globalAlpha = 1;
+      c.font = '13px Jua, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(10,16,48,.85)';
+      c.strokeText(m.name, m.x, m.y - s.h / 2 - 6); c.fillStyle = '#ffe066'; c.fillText(m.name, m.x, m.y - s.h / 2 - 6);
+    });
+  }
+  function coopTick(dt) {
+    // 친구 비행기: 받은 위치로 부드럽게, 총알은 보기용
+    for (const m of Object.values(CO.mates)) {
+      m.x += (m.tx - m.x) * Math.min(1, dt * 12); m.y += (m.ty - m.y) * Math.min(1, dt * 12);
+      if (!m.alive) continue;
+      m.fire -= dt;
+      if (m.fire <= 0) { m.fire = .11; const g = (x, vx) => gbul.push({ x, y: m.y - 20, vx, vy: -560 }); g(m.x - 5, 0); g(m.x + 5, 0); if (m.pw >= 2) { g(m.x - 10, -90); g(m.x + 10, 90); } if (m.pw >= 3) { g(m.x - 15, 0); g(m.x + 15, 0); } }
+    }
+    gbul.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; });
+    gbul = gbul.filter(b => !b.dead && b.y > -30);
+    // 보내기: 피해는 0.1초마다 묶어서, 위치는 0.1초마다, 점수는 0.8초마다
+    if (t - CO.sendT > .1) {
+      CO.sendT = t;
+      const l = Object.entries(CO.out); if (l.length) { vs.send({ e: 'h', l }); CO.out = {}; }
+      vs.send({ e: 'p', x: Math.round(P.x), y: Math.round(P.y), w: power, l: planeIdx(), a: CO.dead ? 0 : 1, i: t < invUntil && t > shieldUntil ? 1 : 0 });
+    }
+    if (t - CO.sT > .8) { CO.sT = t; vs.send({ e: 's', v: score }); }
+    // 모두 격추되면 실패
+    if (CO.dead && !Object.values(CO.mates).some(m => m.alive)) coopEnd(false);
+  }
+  function coopDown() {
+    CO.dead = true; hp = 0; allyUntil = 0; hud();
+    vs.send({ e: 'p', x: Math.round(P.x), y: Math.round(P.y), w: power, l: planeIdx(), a: 0, i: 0 });
+    if (Object.values(CO.mates).some(m => m.alive)) banner('격추됐어요', '친구가 하트를 먹으면 다시 날 수 있어요', 2200);
+  }
+  function coopRevive() {
+    if (!CO.dead || CO.over) return;
+    CO.dead = false; lives = 1; hp = HPMAX; invUntil = t + 3; P.x = GW / 2; P.y = GH - 96; hud();
+    banner('다시 출동!', '친구가 살려 줬어요', 1200); sfx.tone([523, 784, 1046], .08, 'triangle', .1);
+  }
+  function coopEnd(ok) {
+    if (CO.over) return; CO.over = true; state = 'clear';
+    const l = Object.entries(CO.out); if (l.length) vs.send({ e: 'h', l });
+    vs.send({ e: 'end', v: score, ok });
+    sfx.tone(ok ? [523, 659, 784, 1046] : [392, 330, 262, 196], .14, 'triangle', .12);
+    setTimeout(() => showMenu('pan', `<h3 class="ptl">${ok ? 'MISSION CLEAR' : 'MISSION FAILED'}</h3><p>${ok ? '다 같이 최종 보스를 물리쳤어요!' : '모두 격추됐어요.'}<br>내 점수 <b>${score}</b><br>순위를 모으는 중이에요…</p>`), ok ? 900 : 600);
+  }
+  function coopMsg(m) {
+    if (!CO || CO.over) return;
+    const mate = CO.mates[m.from];
+    if (m.e === 'gone') { delete CO.mates[m.from]; return; }
+    if (!mate) return;
+    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = +m.y || 0; mate.pw = Math.max(1, Math.min(4, m.w | 0)); mate.pl = Math.max(0, Math.min(PLANES.length - 1, m.l | 0)); mate.alive = !!m.a; mate.inv = m.i | 0; return; }
+    if (m.e === 'h' && Array.isArray(m.l)) {
+      for (const [id, d0] of m.l) {
+        const d = Math.max(0, Math.min(999, +d0 || 0));
+        if (String(id)[0] === 'B') {
+          if (boss && 'B' + boss.seq === id) { if (!boss.dying) { boss.hp -= d; boss.flash = t; if (boss.hp <= 0 && state === 'play') killBoss(); } }
+          else if (+String(id).slice(1) > CO.bossSeq) CO.pend[id] = (CO.pend[id] || 0) + d;
+        } else {
+          const e = enemies.find(x => x.id === +id);
+          if (e) { e.hp -= d; e.flash = t; if (e.hp <= 0) e.rk = true; }
+          else if (+id > CO.eid) CO.pend[+id] = (CO.pend[+id] || 0) + d;
+        }
+      }
+      return;
+    }
+    if (m.e === 'bk') { if (boss && boss.seq === (m.q | 0) && (CO.killAt == null || m.at < CO.killAt)) CO.killAt = +m.at; return; }
+    if (m.e === 'it' && ITEM[m.k] || m.e === 'it' && m.k === 'D') { items.push({ id: String(m.i), x: +m.x, y: +m.y, kind: m.k, t0: t, vx: +m.vx || 0, md: 'md' + (1 + Math.floor(Math.random() * 5)) }); return; }
+    if (m.e === 'got') { items.forEach(it => { if (it.id === String(m.i)) it.got = true; }); return; }
+    if (m.e === 'rv') { coopRevive(); return; }
+    if (m.e === 'bomb') { fx.push({ x: +m.x, y: +m.y, t0: t, life: .6, kind: 'flash', r: 120 }); return; }
+  }
+
   function frame(ts) {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
-    if (state === 'play' && (!document.hidden || vs)) { t += dt; update(dt); if (vs) vsTick(dt); }
+    if (state === 'play' && CO) { const target = (Date.now() - vs.startAt) / 1000; let n = 0; while (t < target - .001 && n < 60 && state === 'play') { const d = Math.min(.033, target - t); t += d; update(d); n++; } if (t < target - 1) t = target; }
+    else if (state === 'play' && (!document.hidden || vs)) { t += dt; update(dt); if (vs) vsTick(dt); }
     else if (state === 'menu' || state === 'clear') { t += dt * .5; fx = fx.filter(f => t - f.t0 < f.life); scroll += dt * .5; clouds.forEach((cl, i) => { cl.y += cl.v * .4 * dt; if (cl.y > GH + 90) clouds[i] = newCloud(-90); }); }
     else if (state === 'over') { t += dt; fx = fx.filter(f => t - f.t0 < f.life); }
     if (W && P) draw();
   }
 
   /* ---------- 1:1 대전 ---------- */
-  const V = { opp: 0, oppEnd: null, over: false, sent: 0, sec: -1, bossSpawned: false, bossDone: false, waitT: 0 };
+  const V = { eid: 0, opp: 0, oppEnd: null, over: false, sent: 0, sec: -1, bossSpawned: false, bossDone: false, waitT: 0 };
   function oppUi() { K('stagebar').textContent = vs.multi ? `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초` : `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초 · 상대 ${V.opp.toLocaleString('ko-KR')}점`; }
   function vsTick(dt) {
     if (V.over) return;
@@ -634,6 +741,13 @@ function mount(el, api, vs) {
   atlasP.then(ok => { if (!ok) return; buildAtlas(); if (state === 'menu') menu(); });
   if (vs) {
     q('[data-a=pause]').hidden = true;
+    if (CO) {
+      vs.on(coopMsg);
+      t = Math.max(0, (Date.now() - vs.startAt) / 1000);
+      startRun((vs.seed % 10) + 10 * [0, 0, 1, 2][dif]);
+      CO.phaseStart = 0; nextWave = 1.8; invUntil = t + 2;
+      banner('다 같이 출동!', `${CO.n}명 협동 · ${DF().n}`, 1800);
+    } else {
     vs.on(m => {
       if (V.over) return;
       if (m.e === 'left') { V.over = true; state = 'clear'; vs.end('win', '상대가 나갔어요.'); return; }
@@ -641,6 +755,7 @@ function mount(el, api, vs) {
       if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; if (V.decide) V.decide(); }
     });
     startRun(vs.seed % 3);
+    }
   } else menu();
   raf = requestAnimationFrame(frame);
   return { pause, destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); clearTimeout(bannerT); if (state === 'play' || state === 'pause') endRun(); } };

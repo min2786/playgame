@@ -191,7 +191,8 @@ export class Arena extends DurableObject {
 
 
 /* ---------- 대기실과 방 (최대 5명) ---------- */
-const MULTI_GAMES = ["mole", "rhythm", "fly", "spot"];
+const MULTI_GAMES = ["mole", "rhythm", "fly", "bomb", "spot"];
+const NO_BOTS = ["spot", "fly", "bomb"]; // 틀린그림찾기는 실제로 찾아야 하고, 씽씽날아라는 협동이라 컴퓨터 없이
 const ROOM_TITLES = 6, ROOM_MAX = 5, ROOMS_LIMIT = 60;
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 
@@ -218,14 +219,14 @@ export class Hall extends DurableObject {
   listOf() {
     return Object.values(this.rooms).sort((a, b) => b.at - a.at).map(r => {
       const h = r.members.find(m => m.id === r.host) || r.members[0];
-      return { id: r.id, game: r.game, title: r.title, lock: !!r.pin, n: r.members.length, bots: r.bots, state: r.state, host: { name: h.name, av: h.av } };
+      return { id: r.id, game: r.game, title: r.title, dif: r.dif | 0, lock: !!r.pin, n: r.members.length, bots: r.bots, state: r.state, host: { name: h.name, av: h.av } };
     });
   }
   pushList() {
     const msg = JSON.stringify({ t: "list", rooms: this.listOf() });
     for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && !a.room) this.tx(w, msg); }
   }
-  roomView(r) { return { id: r.id, game: r.game, title: r.title, lock: !!r.pin, host: r.host, bots: r.bots, state: r.state, members: r.members.map(m => ({ id: m.id, name: m.name, av: m.av, ready: m.ready, playing: m.playing })) }; }
+  roomView(r) { return { id: r.id, game: r.game, title: r.title, dif: r.dif | 0, lock: !!r.pin, host: r.host, bots: r.bots, state: r.state, members: r.members.map(m => ({ id: m.id, name: m.name, av: m.av, ready: m.ready, playing: m.playing })) }; }
   pushRoom(r) { const msg = JSON.stringify({ t: "room", room: this.roomView(r) }); r.members.forEach(m => this.tx(this.sock(m.id), msg)); }
   toRoom(r, m, exceptId) { const msg = JSON.stringify(m); r.members.forEach(x => { if (x.id !== exceptId) this.tx(this.sock(x.id), msg); }); }
 
@@ -265,7 +266,7 @@ export class Hall extends DurableObject {
       const pin = m.pin == null || m.pin === "" ? "" : String(m.pin);
       if (pin && !/^\d{4}$/.test(pin)) return fail("bad_pin", "비밀번호는 숫자 4자리예요.");
       let id = rid(); while (this.rooms[id]) id = rid();
-      const r = { id, game: m.game, title: Math.max(0, Math.min(ROOM_TITLES - 1, m.title | 0)), pin, host: me.id, bots: m.game === "spot" ? 0 : Math.max(0, Math.min(4, m.bots | 0)), state: "wait", at: Date.now(),
+      const r = { id, game: m.game, title: Math.max(0, Math.min(ROOM_TITLES - 1, m.title | 0)), pin, host: me.id, dif: Math.max(0, Math.min(3, m.dif | 0)), bots: NO_BOTS.includes(m.game) ? 0 : Math.max(0, Math.min(4, m.bots | 0)), state: "wait", at: Date.now(),
         members: [{ id: me.id, name: me.name, av: me.av, ready: true, playing: false }] };
       this.rooms[id] = r; me.room = id; ws.serializeAttachment(me);
       await this.save(); this.pushRoom(r); this.pushList(); return;
@@ -290,7 +291,7 @@ export class Hall extends DurableObject {
     const host = room.host === me.id;
     if (m.t === "leave") { await this.leave(ws, me); return; }
     if (m.t === "ready") { mem.ready = !!m.v; await this.save(); this.pushRoom(room); return; }
-    if (m.t === "bots" && host && room.state === "wait" && room.game !== "spot") {
+    if (m.t === "bots" && host && room.state === "wait" && !NO_BOTS.includes(room.game)) {
       room.bots = Math.max(0, Math.min(ROOM_MAX - room.members.length, m.n | 0)); await this.save(); this.pushRoom(room); this.pushList(); return;
     }
     if (m.t === "kick" && host && m.id !== me.id) {
@@ -314,7 +315,7 @@ export class Hall extends DurableObject {
       for (let i = 1; i <= bots; i++) players.push({ id: "b" + i, name: "컴퓨터 " + i, av: AVATARS[(seed + i * 3) % AVATARS.length], bot: true });
       room.state = "play"; room.members.forEach(x => { x.playing = true; x.ready = false; });
       await this.save();
-      this.toRoom(room, { t: "start", game: room.game, seed, start, now, players, host: room.host });
+      this.toRoom(room, { t: "start", game: room.game, dif: room.dif | 0, seed, start, now, players, host: room.host });
       this.pushRoom(room); this.pushList(); return;
     }
   }

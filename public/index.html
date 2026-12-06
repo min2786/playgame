@@ -207,9 +207,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .quick{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:16px;border-top:2px dashed #e3e6f6;color:#7a5f45;font-size:15px}
 .lobf{display:grid;gap:16px}
 .lobf .lab{font-size:15px;color:#7a5f45;margin-bottom:6px;display:block}
-.gpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .gpick button{border:3px solid transparent;border-radius:16px;min-height:64px;background:var(--c);color:#fff;font:inherit;font-size:16px;cursor:pointer;box-shadow:0 4px 0 var(--d);padding:4px}
 .gpick button[aria-checked=true]{border-color:#2a1c10;outline:3px solid #ffd447;outline-offset:-6px}
+.gdesc{display:block;margin-top:6px;color:#7a5f45;font-size:14px}
+.rhead .gdesc{flex-basis:100%;margin:0}
+.rdif{font-size:12.5px;padding:2px 8px;border-radius:999px;background:#e5f7ea;color:#1d7a3a;white-space:nowrap}.rdif.d1{background:#e3f0ff;color:#1f5fa8}.rdif.d2{background:#fff1d6;color:#9a5a00}.rdif.d3{background:#ffe0e0;color:#b3261e}
+.room .rt .rdif{margin-left:2px}
 .lockrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .lockrow label{display:flex;align-items:center;gap:8px;font-size:17px;cursor:pointer;min-height:44px}
 .lockrow input[type=checkbox]{width:24px;height:24px;accent-color:#2E4BD6}
@@ -237,7 +241,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag.ready{background:#3dbb5c;color:#fff}.tag.wait{background:#eef1ff;color:#4a55a0}.tag.host{background:#ffd447;color:#5a3c00}
 .rbots{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0;font-size:17px}
 .rnote{margin:12px 0 10px;color:#7a5f45;min-height:1.3em}
-@media(max-width:640px){.seats{grid-template-columns:repeat(3,minmax(0,1fr))}.gpick{grid-template-columns:repeat(2,minmax(0,1fr))}.seat{min-height:136px}.seat .av{width:58px;height:58px}}
+@media(max-width:640px){.seats{grid-template-columns:repeat(3,minmax(0,1fr))}.gpick{grid-template-columns:repeat(3,minmax(0,1fr))}.seat{min-height:136px}.seat .av{width:58px;height:58px}}
 /* 게임 중 순위 막대 */
 .mbar{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 10px;background:#141a5c;scrollbar-width:none}
 .mbar::-webkit-scrollbar{display:none}
@@ -341,6 +345,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
       </div>
       <form id="lobCreate" class="lobf" hidden autocomplete="off">
         <div><span class="lab" id="lcG">어떤 게임을 할까요?</span><div class="gpick" id="lcGames" role="radiogroup" aria-labelledby="lcG"></div></div>
+        <div><span class="lab" id="lcD">난이도</span><div class="chips" id="lcDifs" role="radiogroup" aria-labelledby="lcD"></div><small id="lcGD" class="gdesc"></small></div>
         <div><span class="lab" id="lcT">방 이름</span><div class="chips" id="lcTitles" role="radiogroup" aria-labelledby="lcT"></div></div>
         <div class="lockrow"><label><input type="checkbox" id="lcLock"> 비밀번호 걸기</label><input class="pin" id="lcPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" aria-label="비밀번호 숫자 4자리" hidden><small id="lcPinHelp" hidden>가족이나 친구에게만 알려 주세요.</small></div>
         <div class="lockrow" id="lcBotsRow"><span>컴퓨터 친구</span><span class="step"><button type="button" id="lcBm" aria-label="컴퓨터 친구 빼기">−</button><b id="lcB">0</b><button type="button" id="lcBp" aria-label="컴퓨터 친구 더하기">+</button></span><small>빈자리를 컴퓨터가 채워요.</small></div>
@@ -701,13 +706,17 @@ const VS={ws:null,game:null,timer:0,botT:0,ping:0,
 };
 API.vs=VS;
 /* ================= 같이 하기: 대기실과 방 ================= */
-const MULTI=['mole','rhythm','fly','spot'];
+const MULTI=['mole','rhythm','fly','bomb','spot'];
+const COOP=['fly','bomb'];
 const MTITLES=['누구나 환영해요','처음 해 봐요','고수 모여라','가족끼리 놀아요','한 판만 해요','친구 구해요'];
-const BOT_RATE={mole:85,rhythm:190,fly:120};
+const BOT_RATE={mole:85,rhythm:190};
+const NOBOT=['spot','fly','bomb'];
+const MDIF=['쉬움','보통','어려움','초고수'];
+const MGDESC={mole:'45초 동안 누가 많이 잡나',rhythm:'같은 곡, 점수 높은 사람이 1등',fly:'다 같이 한 화면에서 보스를 물리쳐요',bomb:'같은 폭탄을 다 같이 막아요. 유리창은 팀이 같이 써요',spot:'먼저 찾는 사람이 점수'};
 const LOCK='<svg class="lockic" viewBox="0 0 20 20" aria-label="비밀번호 방"><rect x="3" y="9" width="14" height="10" rx="2.5" fill="#6a70a0"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="#6a70a0" stroke-width="2.2"/></svg>';
 const CROWN='<svg class="crown" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 19 L5 6 L12 12 L17 3 L22 12 L29 6 L31 19Z" fill="#ffd447" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const gInfo=id=>{const g=GAMES.find(x=>x.id===id)||{name:id,c:'#888',d:'#555'};return g};
-const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:null,cname:'',cg:'mole',ct:0,cb:0,ping:0,retry:0,
+const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:null,cname:'',cg:'mole',ct:0,cb:0,cd:1,ping:0,retry:0,
   open(){
     if(!Store.me()){openWho();return}
     show('lobby');this.err('');
@@ -754,7 +763,7 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
     $('rooms').innerHTML=list.map(r=>{const g=gInfo(r.game),full=r.n>=5,play=r.state!=='wait';
       const dots=Array.from({length:5},(_,i)=>`<i class="${i<r.n?'on':i<r.n+r.bots?'bot':''}"></i>`).join('');
       return `<button class="room" type="button" data-r="${esc(r.id)}" style="--c:${g.c};--d:${g.d}" ${play||full?'disabled':''} aria-label="${esc(g.name)} ${esc(MTITLES[r.title]||'')} ${r.lock?'비밀번호 방 ':''}${r.n}명${play?' 게임 중':full?' 꽉 참':''}">
-        <span class="rg">${esc(g.name)}</span><span class="rt"><span>${esc(MTITLES[r.title]||'같이 놀아요')}</span>${r.lock?LOCK:''}</span>
+        <span class="rg">${esc(g.name)}</span><span class="rt"><span>${esc(MTITLES[r.title]||'같이 놀아요')}</span>${r.lock?LOCK:''}</span><span class="rdif d${r.dif|0}">${MDIF[r.dif|0]}${COOP.includes(r.game)?' · 협동':''}</span>
         <span class="rh">${avSvg(AV[r.host?.av]?r.host.av:'bear')}<span>${esc(r.host?.name||'친구')}의 방</span></span>
         <span class="rs"><span class="dots5">${dots}</span><span class="tag ${play?'play':full?'full':''}">${play?'게임 중':full?'꽉 찼어요':`${r.n}/5 들어가기`}</span></span></button>`}).join('');
   },
@@ -765,27 +774,28 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
   renderCreate(){
     $('lcGames').innerHTML=MULTI.map(id=>{const g=gInfo(id);return `<button type="button" role="radio" aria-checked="${this.cg===id}" data-g="${id}" style="--c:${g.c};--d:${g.d}">${g.name}</button>`}).join('');
     $('lcTitles').innerHTML=MTITLES.map((t,i)=>`<button type="button" class="chip" role="radio" aria-checked="${this.ct===i}" data-t="${i}">${t}</button>`).join('');
-    $('lcBotsRow').hidden=this.cg==='spot';$('lcB').textContent=this.cb;$('lcBm').disabled=this.cb<=0;$('lcBp').disabled=this.cb>=4;
+    $('lcDifs').innerHTML=MDIF.map((t,i)=>`<button type="button" class="chip" role="radio" aria-checked="${this.cd===i}" data-d="${i}">${t}</button>`).join('');$('lcGD').textContent=MGDESC[this.cg]||'';
+    $('lcBotsRow').hidden=NOBOT.includes(this.cg);$('lcB').textContent=this.cb;$('lcBm').disabled=this.cb<=0;$('lcBp').disabled=this.cb>=4;
     const lk=$('lcLock').checked;$('lcPin').hidden=!lk;$('lcPinHelp').hidden=!lk;
   },
   create(){const lk=$('lcLock').checked,pin=$('lcPin').value.trim();
     if(lk&&!/^\d{4}$/.test(pin)){this.err('비밀번호는 숫자 4자리로 정해 주세요.');$('lcPin').focus();return}
-    this.err('');this.tx({t:'create',game:this.cg,title:this.ct,pin:lk?pin:'',bots:this.cg==='spot'?0:this.cb})},
+    this.err('');this.tx({t:'create',game:this.cg,title:this.ct,dif:this.cd,pin:lk?pin:'',bots:NOBOT.includes(this.cg)?0:this.cb})},
   /* ----- 방 안 ----- */
   renderRoom(){
     const r=this.room;if(!r||this.cur!=='room')return;const g=gInfo(r.game),host=r.host===this.me,me=r.members.find(x=>x.id===this.me);
-    $('rHead').innerHTML=`<span class="rg" style="--c:${g.c};--d:${g.d}">${esc(g.name)}</span><b>${esc(MTITLES[r.title]||'')}</b>${r.lock?LOCK:''}`;
+    $('rHead').innerHTML=`<span class="rg" style="--c:${g.c};--d:${g.d}">${esc(g.name)}${COOP.includes(r.game)?' 협동':''}</span><b>${esc(MTITLES[r.title]||'')}</b>${r.lock?LOCK:''}<span class="rdif d${r.dif|0}">${MDIF[r.dif|0]}</span><small class="gdesc">${MGDESC[r.game]||''}</small>`;
     const bots=Math.min(r.bots,5-r.members.length),seats=[];
     r.members.forEach(x=>{const tag=x.playing?'<span class="tag play">게임 중</span>':x.id===r.host?'<span class="tag host">방장</span>':x.ready?'<span class="tag ready">준비!</span>':'<span class="tag wait">기다리는 중</span>';
       seats.push(`<div class="seat${x.id===this.me?' me':''}">${x.id===r.host?CROWN:''}${host&&x.id!==this.me?`<button class="kick" type="button" data-kick="${esc(x.id)}" aria-label="${esc(x.name)} 내보내기">×</button>`:''}<span class="av">${avSvg(AV[x.av]?x.av:'bear')}</span><span class="nm">${esc(x.name)}${x.id===this.me?' (나)':''}</span>${tag}</div>`)});
     for(let i=0;i<bots;i++)seats.push(`<div class="seat bot"><span class="av">${avSvg(Object.keys(AV)[(i*3+1)%Object.keys(AV).length])}</span><span class="nm">컴퓨터 ${i+1}</span><span class="tag wait">컴퓨터</span></div>`);
     while(seats.length<5)seats.push('<div class="seat emp">빈자리</div>');
     $('seats').innerHTML=seats.join('');
-    $('rBots').hidden=!host||r.game==='spot';$('rB').textContent=bots;$('rBm').disabled=bots<=0||r.state!=='wait';$('rBp').disabled=r.members.length+bots>=5||r.state!=='wait';
+    $('rBots').hidden=!host||NOBOT.includes(r.game);$('rB').textContent=bots;$('rBm').disabled=bots<=0||r.state!=='wait';$('rBp').disabled=r.members.length+bots>=5||r.state!=='wait';
     const others=r.members.filter(x=>x.id!==r.host),notReady=others.filter(x=>!x.ready).length,busy=r.members.some(x=>x.playing),cnt=r.members.length+bots;
     const go=$('rGo');
     if(host){go.textContent='게임 시작!';go.disabled=busy||notReady>0||cnt<2;
-      $('rNote').textContent=busy?'아직 게임을 마치지 않은 친구가 있어요.':cnt<2?(r.game==='spot'?'친구가 들어오면 시작할 수 있어요.':'친구를 기다리거나 컴퓨터 친구를 더해 주세요.'):notReady?`${notReady}명이 아직 준비하지 않았어요.`:'모두 준비됐어요! 시작을 눌러요.'}
+      $('rNote').textContent=busy?'아직 게임을 마치지 않은 친구가 있어요.':cnt<2?(NOBOT.includes(r.game)?'친구가 들어오면 시작할 수 있어요.':'친구를 기다리거나 컴퓨터 친구를 더해 주세요.'):notReady?`${notReady}명이 아직 준비하지 않았어요.`:'모두 준비됐어요! 시작을 눌러요.'}
     else{go.disabled=busy;go.textContent=me?.ready?'준비 취소':'준비하기';$('rNote').textContent=me?.ready?'방장이 시작하기를 기다리고 있어요.':'준비하기를 누르면 방장이 게임을 시작할 수 있어요.'}
   },
   leave(){this.tx({t:'leave'});this.room=null;this.mode('list')},
@@ -793,13 +803,13 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
   begin(m){
     if(this.sess&&!this.sess.done)return;
     const players=(m.players||[]).slice(0,5).map(p=>({id:String(p.id),name:String(p.name||'친구').slice(0,8),av:AV[p.av]?p.av:'bear',bot:!!p.bot}));
-    const handlers=[],me=this.me,S={multi:true,game:m.game,seed:m.seed|0,side:Math.max(0,players.findIndex(p=>p.id===me)),opp:{name:'친구들',av:'bear'},bot:false,
+    const handlers=[],me=this.me,S={multi:true,me,dif:Math.max(0,Math.min(3,m.dif|0)),game:m.game,seed:m.seed|0,side:Math.max(0,players.findIndex(p=>p.id===me)),opp:{name:'친구들',av:'bear'},bot:false,
       startAt:Date.now()+((m.start||0)-(m.now||0)),players,scores:{},ended:{},out:{},done:false,isHost:m.host===me,hostId:String(m.host||''),
-      send(d){Multi.tx({t:'g',d});if(d&&d.e==='s')S.scores[me]=d.v|0;if(d&&d.e==='end'){S.scores[me]=d.v|0;S.ended[me]=true;Multi.myEnd()}Multi.drawBar()},
+      send(d){Multi.tx({t:'g',d});if(d&&d.e==='s')S.scores[me]=d.v|0;if(d&&d.e==='end'){S.scores[me]=d.v|0;S.ended[me]=true;if(d.ok!=null)S.coopOk=!!d.ok;Multi.myEnd()}Multi.drawBar()},
       on(fn){handlers.push(fn)},close(){Multi.gameClosed()},end(){Multi.myEnd()}};
     S.handlers=handlers;players.forEach(p=>S.scores[p.id]=0);
     this.sess=S;$('mRes').hidden=true;
-    const g=gInfo(m.game);$('mIGame').textContent=g.name+' · '+players.length+'명이 같이 해요';
+    const g=gInfo(m.game);$('mIGame').textContent=g.name+(COOP.includes(m.game)?' 협동 · ':' · ')+players.length+'명이 같이 해요 · '+MDIF[S.dif];
     $('mIAvs').innerHTML=players.map(p=>`<div class="pl"><span class="av">${avSvg(p.av)}</span><span>${esc(p.name)}</span><small>${p.id===me?'나':p.bot?'컴퓨터':'친구'}</small></div>`).join('');
     $('mIntro').hidden=false;Sfx.tone([392,523,659],.1,'triangle',.1);
     const tick=()=>{if(this.sess!==S||S.done){$('mIntro').hidden=true;return}const left=Math.ceil((S.startAt-Date.now())/1000);
@@ -818,8 +828,8 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
     const S=this.sess;if(!S||S.done)return;const p=S.players.find(x=>x.id===from);if(!p)return;
     if(d.e==='s'){S.scores[from]=Math.max(0,d.v|0)}
     else if(d.e==='end'){S.scores[from]=Math.max(0,d.v|0);S.ended[from]=true}
-    else if(d.e==='left'||d.e==='quit'){S.out[from]=true;if(d.e==='quit'&&d.v!=null)S.scores[from]=Math.max(0,d.v|0)}
-    else S.handlers.forEach(h=>{try{h(Object.assign({},d,{who:p.name}))}catch(e){}});
+    else if(d.e==='left'||d.e==='quit'){S.out[from]=true;if(d.e==='quit'&&d.v!=null)S.scores[from]=Math.max(0,d.v|0);S.handlers.forEach(h=>{try{h({e:'gone',from,who:p.name})}catch(e){}})}
+    else S.handlers.forEach(h=>{try{h(Object.assign({},d,{who:p.name,from}))}catch(e){}});
     this.drawBar();this.check();
   },
   ranked(){const S=this.sess;const arr=S.players.map(p=>({...p,v:S.scores[p.id]||0,out:!!S.out[p.id]})).sort((a,b)=>(a.out-b.out)||(b.v-a.v));let r=0,prev=null;arr.forEach((x,i)=>{if(x.out){x.rank=null;return}if(prev===null||x.v!==prev){r=i+1;prev=x.v}x.rank=r});return arr},
@@ -837,7 +847,7 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
     const arr=this.ranked(),mine=arr.find(x=>x.id===this.me);
     const v=Store.game('vs');v.mp=(v.mp||0)+1;if(mine&&mine.rank===1)v.m1=(v.m1||0)+1;Store.touch(Store.cur);
     const n=arr.filter(x=>!x.out).length;
-    $('mResT').textContent=lost?'연결이 끊겼어요':mine?.rank===1?(arr.filter(x=>x.rank===1).length>1?'공동 1등이에요!':'내가 1등이에요!'):`${mine?.rank||n}등이에요!`;
+    $('mResT').textContent=lost?'연결이 끊겼어요':S.coopOk!=null?(S.game==='bomb'?(S.coopOk?'다 같이 폭탄을 다 막았어요!':'유리창이 다 깨졌어요… 다음엔 꼭!'):(S.coopOk?'다 같이 보스를 물리쳤어요!':'모두 격추됐어요… 다음엔 꼭!')):mine?.rank===1?(arr.filter(x=>x.rank===1).length>1?'공동 1등이에요!':'내가 1등이에요!'):`${mine?.rank||n}등이에요!`;
     $('mResL').innerHTML=arr.map(x=>`<li class="${x.id===this.me?'me ':''}${x.rank?'r'+x.rank:''}"><span class="rk">${x.rank||'-'}</span>${avSvg(x.av)}<span>${esc(x.name)}${x.id===this.me?'<small>나</small>':x.bot?'<small>컴퓨터</small>':x.out?'<small>나감</small>':''}</span><b>${x.v.toLocaleString('ko-KR')}</b></li>`).join('');
     $('mResRoom').hidden=!!lost||!this.room;$('mResOut').textContent=lost||!this.room?'대기실로':'방 나가기';
     Sfx.tone(mine?.rank===1?[523,659,784,1046]:[523,659,523],.14,'triangle',.12);
@@ -855,6 +865,7 @@ $('lobQuick').onclick=()=>{if(Multi.room)Multi.tx({t:'leave'});Multi.disconnect(
 $('lobF').onclick=e=>{const b=e.target.closest('[data-f]');if(b){Multi.filter=b.dataset.f;Multi.renderList()}};
 $('rooms').onclick=e=>{if(e.target.closest('[data-new]')){Multi.mode('create');return}if(e.target.closest('#lobRe'))return;const b=e.target.closest('.room');if(b&&!b.disabled)Multi.join(b.dataset.r)};
 $('lcGames').onclick=e=>{const b=e.target.closest('[data-g]');if(b){Multi.cg=b.dataset.g;Multi.renderCreate()}};
+$('lcDifs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){Multi.cd=+b.dataset.d;Multi.renderCreate()}};
 $('lcTitles').onclick=e=>{const b=e.target.closest('[data-t]');if(b){Multi.ct=+b.dataset.t;Multi.renderCreate()}};
 $('lcLock').onchange=()=>{Multi.renderCreate();if($('lcLock').checked)$('lcPin').focus()};
 $('lcBm').onclick=()=>{Multi.cb=Math.max(0,Multi.cb-1);Multi.renderCreate()};$('lcBp').onclick=()=>{Multi.cb=Math.min(4,Multi.cb+1);Multi.renderCreate()};

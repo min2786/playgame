@@ -159,7 +159,7 @@ function mount(el, api, vs) {
     else if (a === 'quit') api.exit();
   });
   function startLevel(l, seed) {
-    L = l; C = vs ? Object.assign(cfg(5), { dur: 45, rows: 3 }) : cfg(L);
+    L = l; C = vs ? (vs.multi ? Object.assign(cfg([3, 5, 7, 9][vs.dif ?? 1]), { dur: 45 }) : Object.assign(cfg(5), { dur: 45, rows: 3 })) : cfg(L);
     holes = holesFor(C.rows);
     plan = schedule(C, seed || (L * 7919 + Math.floor(Math.random() * 1e6)), holes);
     potential = plan.reduce((a, m) => a + Math.max(0, PTS[m.type]), 0) || 1;

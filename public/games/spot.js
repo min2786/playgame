@@ -334,7 +334,7 @@ function mount(el, api, vs) {
   /* ---------- 1:1 대전 ---------- */
   let V = null;
   function vsStart() {
-    const s = 1 + (vs.seed % 4);
+    const s = vs.multi ? Math.min(10, [1, 3, 5, 8][vs.dif ?? 1] + (vs.seed % 2)) : 1 + (vs.seed % 4);
     V = { s, round: 0, me: 0, opp: 0, lock: 0, oppLast: 0, over: false, botT: 0, rt: 0 };
     q('[data-a=map]').hidden = true; q('[data-a=hint]').hidden = true;
     vs.on(m => {

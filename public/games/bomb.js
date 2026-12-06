@@ -30,7 +30,7 @@ const CSS = `
 const SHIELD = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="${on ? '#9fe3ff' : 'none'}" stroke="${on ? '#fff' : '#ff8a80'}" stroke-width="2"/>${on ? '<path d="M7 8l4-3M8 13l7-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' : '<path d="M5 6l6 6-3 5M12 12l7-4M12 12l3 8" stroke="#ff8a80" stroke-width="1.6" fill="none" stroke-linecap="round"/>'}</svg>`;
 const BOOM_SVG = `<svg class="boom" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="70" width="52" height="46" rx="14" fill="#e23d2e"/><rect x="44" y="70" width="8" height="30" fill="#ffd447"/><rect x="68" y="70" width="8" height="30" fill="#ffd447"/><circle cx="60" cy="48" r="30" fill="#f2c9a0"/><path d="M28 44 Q60 4 92 44 Z" fill="#ffd447"/><rect x="24" y="40" width="72" height="8" rx="4" fill="#f2b705"/><circle cx="49" cy="52" r="3.5" fill="#2a1c10"/><circle cx="71" cy="52" r="3.5" fill="#2a1c10"/><path d="M42 46 l12 -3 M66 43 l12 3" stroke="#2a1c10" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#e0a57a"/><path d="M36 66 Q48 58 60 66 Q72 58 84 66 Q80 76 70 70 Q64 68 60 72 Q56 68 50 70 Q40 76 36 66Z" fill="#2a1c10"/><path d="M52 75 Q60 82 68 75" stroke="#2a1c10" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('bm-css')) { const s = document.createElement('style'); s.id = 'bm-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="bm"><div class="shake"><canvas></canvas><canvas></canvas></div><div class="flash"></div>
     <div class="hud"><span class="pill" data-k="lv">1단계</span><span class="pill" data-k="left">막은 폭탄 0/10</span><span class="sp"></span><span class="pill" data-k="score">0점</span><span class="shields" data-k="shields" aria-label="버틸 수 있는 횟수"></span></div>
@@ -198,10 +198,29 @@ function mount(el, api) {
   /* ---------- 상태 ---------- */
   let L = 1, cfg = P(1), bombs = [], hearts = [], parts = [], pops = [], thrown = 0, stopped = 0, shields = 3, score = 0, runScore = 0;
   let state = 'menu', tNow = 0, nextThrow = 0, throwAnim = -1, boomX = .5, boomDir = 1, raf = 0, last = 0, bannerT = 0;
+  /* 협동 모드: 모두에게 같은 폭탄이 같은 때 날아오고, 먼저 누른 사람이 막아요. 유리창 방패는 팀이 같이 써요 */
+  const CO = vs && vs.multi ? { n: 1 + (vs.players || []).filter(p => p.id !== vs.me && !p.bot).length, ev: [], ei: 0, over: false, sT: 0, start: [1, 3, 5, 6][Math.min(3, Math.max(0, vs.dif ?? 1))] } : null;
+  function coSchedule() {
+    let sd = (vs.seed % 2147483646) + 1; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const ev = [], k = 1 + .3 * (CO.n - 1); let t = 2.5, id = 0;
+    for (let lv = CO.start; lv < CO.start + 5; lv++) {
+      const c = P(lv), cnt = Math.round(c.count * k), gap = c.gap / k;
+      ev.push({ k: 'lv', t, L: lv, cnt });
+      for (let i = 0; i < cnt; i++) {
+        const type = r() < c.iron ? 'iron' : 'normal';
+        ev.push({ k: 'b', t, id: ++id, type, tx: .14 + r() * .72, ty: .45 + r() * .42, dur: c.dur * (type === 'iron' ? 1.12 : 1) * (.9 + r() * .2), zig: r() < c.zig ? (r() < .5 ? -1 : 1) : 0, seed: Math.floor(r() * 1e9) + 1 });
+        if (r() < c.heart) ev.push({ k: 'h', t: t + .2, id: 'h' + id, x: .15 + r() * .7 });
+        t += gap * (.8 + r() * .4);
+      }
+      t += c.dur * 1.25 + 2.5;
+    }
+    ev.push({ k: 'end', t });
+    return ev.sort((a, b) => a.t - b.t);
+  }
 
   function hud() {
     K('lv').textContent = `${L}단계`;
-    K('left').textContent = `막은 폭탄 ${stopped}/${cfg.count}`;
+    K('left').textContent = CO ? `협동 ${CO.n}명 · 막은 폭탄 ${stopped}` : `막은 폭탄 ${stopped}/${cfg.count}`;
     K('score').textContent = `${(runScore + score).toLocaleString('ko-KR')}점`;
     K('shields').innerHTML = [0, 1, 2].map(i => SHIELD(i < shields)).join('');
   }
@@ -260,20 +279,20 @@ function mount(el, api) {
     if (state !== 'play') return;
     e.preventDefault();
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    for (const h of hearts) { if (!h.dead && Math.hypot(h.x - x, h.y - y) < h.r * 2) { h.dead = true; if (shields < 3) { shields++; cracks.pop(); redrawCracks(); } score += 30; sfx.tone([660, 880, 1100], .07, 'triangle', .12); pops.push({ x, y, t: tNow, txt: '하트!', col: '#ff4f7a' }); hud(); return; } }
+    for (const h of hearts) { if (!h.dead && Math.hypot(h.x - x, h.y - y) < h.r * 2) { h.dead = true; if (CO) vs.send({ e: 'hh', i: h.id }); if (shields < 3) { shields++; cracks.pop(); redrawCracks(); } score += 30; sfx.tone([660, 880, 1100], .07, 'triangle', .12); pops.push({ x, y, t: tNow, txt: '하트!', col: '#ff4f7a' }); hud(); return; } }
     const hits = bombs.map(b => ({ b, ...bombPos(b) })).filter(o => Math.hypot(o.x - x, o.y - y) <= o.r * 1.35 + 14).sort((a, b) => b.r - a.r);
     if (!hits.length) return;
     const o = hits[0], b = o.b;
     b.hp--;
-    if (b.hp > 0) { sfx.tone([1250, 900], .04, 'square', .08); pops.push({ x: o.x, y: o.y - o.r, t: tNow, txt: '한 번 더!', col: '#9fe3ff' }); return; }
-    bombs.splice(bombs.indexOf(b), 1); stopped++;
+    if (b.hp > 0) { if (CO) vs.send({ e: 't', i: b.id }); sfx.tone([1250, 900], .04, 'square', .08); pops.push({ x: o.x, y: o.y - o.r, t: tNow, txt: '한 번 더!', col: '#9fe3ff' }); return; }
+    bombs.splice(bombs.indexOf(b), 1); stopped++; if (CO) vs.send({ e: 'd', i: b.id });
     const pts = 10 * L + Math.round((1 - o.p) * 6 * L) + (b.type === 'iron' ? 10 * L : 0);
     score += pts;
     for (let i = 0; i < 16; i++) { const a = Math.random() * 7, v = (80 + Math.random() * 160) * S; parts.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: tNow, col: ['#ffd447', '#ff9f1c', '#fff', '#9fe3ff'][i % 4] }); }
     pops.push({ x: o.x, y: o.y, t: tNow, txt: o.p < .45 ? '멋져요!' : '펑!', col: '#fff', pts });
     sfx.tone([880, 1320], .05, 'square', .07); sfx.noise(.12, .12, 2500);
     hud();
-    if (stopped + (thrown - stopped - bombs.length) >= cfg.count && !bombs.length) levelDone();
+    if (!CO && stopped + (thrown - stopped - bombs.length) >= cfg.count && !bombs.length) levelDone();
   });
 
   function hit(b, o) {
@@ -285,9 +304,9 @@ function mount(el, api) {
     for (let i = 0; i < 26; i++) { const a = Math.random() * 7, v = (120 + Math.random() * 260) * S; parts.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: tNow, col: ['#ff3b2f', '#ff9f1c', '#ffd447', '#555'][i % 4], big: true }); }
     crackAt(o.x, o.y, b.seed, shields < 0);
     hud();
-    if (shields < 0) { shields = 0; hud(); gameOver(); return; }
+    if (shields < 0) { shields = 0; hud(); if (CO) { coopEnd(false); return; } gameOver(); return; }
     banner('쨍그랑!', shields === 0 ? '이제 한 번만 더 맞으면 끝나요!' : `${shields}번 더 버틸 수 있어요`, 1100);
-    if (thrown >= cfg.count && !bombs.length) levelDone();
+    if (!CO && thrown >= cfg.count && !bombs.length) levelDone();
   }
   function levelDone() {
     if (state !== 'play') return;
@@ -315,11 +334,46 @@ function mount(el, api) {
     ]), 600);
   }
 
+
+  /* ---------- 협동 ---------- */
+  function coopEvents(hand) {
+    const nx = CO.ev[CO.ei];
+    if (nx && nx.k === 'b' && throwAnim < 0 && nx.t - tNow < .35) throwAnim = tNow;
+    while (CO.ei < CO.ev.length && CO.ev[CO.ei].t <= tNow) {
+      const e = CO.ev[CO.ei];
+      if (e.k === 'lv') { L = e.L; cfg = P(L); hud(); banner(`${L}단계`, `${e.cnt}개가 날아와요! 다 같이 막아요`, 1600); sfx.tone([392, 523], .1, 'triangle', .1); }
+      if (e.k === 'b') { lastFired = throwAnim; bombs.push({ id: e.id, x0: hand.hx, y0: hand.hy, tx: W * e.tx, ty: H * e.ty, t0: e.t, dur: e.dur, type: e.type, hp: e.type === 'iron' ? 2 : 1, zig: e.zig, seed: e.seed }); thrown++; sfx.noise(.22, .1, 1400); }
+      if (e.k === 'h') hearts.push({ id: e.id, x: W * e.x, y: H + 30, r: 20 * S, t0: e.t, sway: e.t * 7 % 7 });
+      if (e.k === 'end') { if (!bombs.length) { coopEnd(true); return; } break; }
+      CO.ei++;
+    }
+    if (tNow - CO.sT > .8) { CO.sT = tNow; vs.send({ e: 's', v: score }); }
+  }
+  function coopEnd(ok) {
+    if (CO.over) return; CO.over = true; state = ok ? 'clear' : 'over';
+    vs.send({ e: 'end', v: score, ok });
+    sfx.tone(ok ? [523, 659, 784, 1046] : [392, 330, 262, 196], .14, 'triangle', .12);
+    setTimeout(() => { K('card').innerHTML = `${BOOM_SVG}<h3>${ok ? '다 같이 막아 냈어요!' : '유리창이 다 깨졌어요'}</h3><p>내가 막은 폭탄 점수 ${score.toLocaleString('ko-KR')}점<br>순위를 모으는 중이에요…</p>`; K('menu').hidden = false; }, 600);
+  }
+  function coopMsg(m) {
+    if (!CO || CO.over || state !== 'play') return;
+    if (m.e === 't' || m.e === 'd') {
+      const b = bombs.find(x => x.id === m.i); if (!b) return;
+      if (m.e === 't') { b.hp--; if (b.hp > 0) return; }
+      const o = bombPos(b); bombs.splice(bombs.indexOf(b), 1); stopped++;
+      for (let i = 0; i < 10; i++) { const a = Math.random() * 7, v = (60 + Math.random() * 120) * S; parts.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: tNow, col: ['#ffd447', '#9fe3ff', '#fff'][i % 3] }); }
+      pops.push({ x: o.x, y: o.y, t: tNow, txt: `${m.who || '친구'}!`, col: '#9fe3ff' });
+      sfx.tone([700], .04, 'triangle', .05); hud(); return;
+    }
+    if (m.e === 'hh') { const h = hearts.find(x => x.id === m.i && !x.dead); if (h) { h.dead = true; if (shields < 3) { shields++; cracks.pop(); redrawCracks(); } pops.push({ x: h.x, y: h.y, t: tNow, txt: `${m.who || '친구'} 하트!`, col: '#ff4f7a' }); hud(); } }
+  }
+
   /* ---------- 그리기 ---------- */
   function frame(ts) {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
-    if (state === 'play' && !document.hidden) tNow += dt; else if (state !== 'play') tNow += dt * .3;
+    if (state === 'play' && CO) tNow = (Date.now() - vs.startAt) / 1000;
+    else if (state === 'play' && !document.hidden) tNow += dt; else if (state !== 'play') tNow += dt * .3;
     if (!W) return;
     const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.drawImage(bg, 0, 0, W, H);
@@ -329,7 +383,8 @@ function mount(el, api) {
     if (throwAnim >= 0) { const k = (tNow - throwAnim) / .35; if (k < 1) { arm = -.6 - k * 1.1; } else { arm = -1.7 + Math.min(1, (k - 1) * 2) * 2.3; holding = false; if (k > 1.6) throwAnim = -1; } }
     const bs = 1.15 * S;
     const hand = drawBoom(c, W * boomX, H * .2, bs, arm, holding, tNow);
-    if (state === 'play') {
+    if (state === 'play' && CO) coopEvents(hand);
+    else if (state === 'play') {
       if (throwAnim < 0 && thrown < cfg.count && bombs.length < cfg.maxActive && tNow >= nextThrow) { throwAnim = tNow; }
       if (throwAnim >= 0 && tNow - throwAnim >= .35 && throwAnim !== lastFired) { lastFired = throwAnim; spawnBomb(hand); nextThrow = tNow + cfg.gap * (.8 + Math.random() * .4); if (Math.random() < cfg.heart && shields < 3) hearts.push({ x: W * (.15 + Math.random() * .7), y: H + 30, r: 20 * S, t0: tNow, sway: Math.random() * 7 }); }
     }
@@ -339,7 +394,7 @@ function mount(el, api) {
     // 폭탄 (먼 것부터)
     const list = bombs.map(b => ({ b, ...bombPos(b) })).sort((a, b) => a.r - b.r);
     for (const o of list) {
-      if (o.p >= 1) { if (state === 'play') hit(o.b, o); continue; }
+      if (o.p >= 1) { if (CO) { if (o.b.hitAt == null) o.b.hitAt = tNow; if (tNow - o.b.hitAt < .25) { drawBomb(c, o.x, o.y, o.r, 0, o.b.type, tNow, o.b.hp); continue; } } if (state === 'play') hit(o.b, o); continue; }
       c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(o.x, o.y + o.r * 1.3, o.r * .8, o.r * .2, 0, 0, 7); c.fill();
       drawBomb(c, o.x, o.y, o.r, 1 - o.p, o.b.type, tNow, o.b.hp);
       if (o.p > .75) { c.strokeStyle = `rgba(255,59,47,${(o.p - .75) * 3})`; c.lineWidth = 4; c.beginPath(); c.arc(o.x, o.y, o.r * 1.25, 0, 7); c.stroke(); }
@@ -351,20 +406,26 @@ function mount(el, api) {
     pops = pops.filter(p => tNow - p.t < .8);
     pops.forEach(p => { const k = tNow - p.t; c.globalAlpha = 1 - k / .8; c.font = `${Math.round(28 * S + 10)}px Jua, sans-serif`; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(20,22,70,.8)'; c.strokeText(p.txt, p.x, p.y - k * 50); c.fillStyle = p.col; c.fillText(p.txt, p.x, p.y - k * 50); if (p.pts) { c.font = `${Math.round(18 * S + 8)}px Jua, sans-serif`; c.strokeText('+' + p.pts, p.x, p.y + 28 * S - k * 50); c.fillStyle = '#ffd447'; c.fillText('+' + p.pts, p.x, p.y + 28 * S - k * 50); } });
     c.globalAlpha = 1;
-    if (state === 'play' && thrown >= cfg.count && !bombs.length && !hearts.length) levelDone();
+    if (!CO && state === 'play' && thrown >= cfg.count && !bombs.length && !hearts.length) levelDone();
   }
   let lastFired = -9;
 
-  const key = e => { if (e.key === 'Escape' && state === 'play') pause(); };
+  const key = e => { if (e.key === 'Escape' && state === 'play' && !CO) pause(); };
   window.addEventListener('keydown', key);
   function pause() {
-    if (state !== 'play') return; state = 'pause';
+    if (state !== 'play' || CO) return; state = 'pause';
     K('card').innerHTML = `<h3>잠깐 멈춤</h3><p>${L}단계 · 막은 폭탄 ${stopped}/${cfg.count}</p><div class="acts"><button class="go" data-a="resume">계속하기</button><button class="ghost" data-a="quit">그만하기</button></div>`;
     K('menu').hidden = false;
   }
-  size(); hud(); menu();
+  size(); hud();
+  if (CO) {
+    vs.on(coopMsg); CO.ev = coSchedule();
+    L = CO.start; cfg = P(L); shields = 3; cracks = []; redrawCracks(); score = 0; runScore = 0; stopped = 0; thrown = 0;
+    K('menu').hidden = true; state = 'play'; tNow = (Date.now() - vs.startAt) / 1000; hud();
+    banner('다 같이 막아요!', `${CO.n}명 협동 · ${CO.start}~${CO.start + 4}단계`, 1800);
+  } else menu();
   raf = requestAnimationFrame(frame);
-  return { pause, destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); clearTimeout(bannerT); if (state === 'play' || state === 'pause') finishRun(); } };
+  return { pause, destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); clearTimeout(bannerT); if (!CO && (state === 'play' || state === 'pause')) finishRun(); } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.bomb = { mount };
