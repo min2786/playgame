@@ -271,7 +271,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mres li small{color:#8a7a6a;font-size:13px;margin-left:4px}
 .mres li b{font-weight:400;font-variant-numeric:tabular-nums}
 .mres .acts{display:grid;gap:10px}
-/* 씽씽날아라를 할 때는 위 막대와 알림창도 게임 화면과 같은 남색 패널 모양 */
+/* 캡틴인우출동를 할 때는 위 막대와 알림창도 게임 화면과 같은 남색 패널 모양 */
 html[data-game=fly] #play{background:#0b1430}
 html[data-game=fly] .pbar{background:linear-gradient(#101c52,#0a1238);border-bottom:2px solid #2b3c7a}
 html[data-game=fly] .pbar .back,html[data-game=fly] .pbar .mute{background:rgba(20,32,96,.85);border:2px solid #cfdaf0;box-shadow:0 3px 0 rgba(0,0,0,.45)}
@@ -513,7 +513,7 @@ const GAMES=[
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><path d="M90 50 h50 a14 14 0 1 1 28 0 h50 v40 a14 14 0 1 0 0 28 v40 h-128Z" fill="#ffd23f"/><path d="M90 50 h50 a14 14 0 1 1 28 0 h0 v54 a14 14 0 1 0 0 28 v26 h-78Z" fill="#ff8a5b"/></svg>`},
  {id:'aping',name:'캐치 아인핑',c:'#ff5fb6',d:'#c23c8c',desc:'아인핑을 골라 달리고 점프하며 사랑왕국을 지켜요. 가로 화면 게임!',
   art:`<img src="assets/aping-card.webp" alt="">`},
- {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'구름 위를 날며 적 비행기를 물리치는 슈팅 게임이에요.',
+ {id:'fly',name:'캡틴인우출동',c:'#2f8fdc',d:'#1b5f9e',desc:'구름 위를 날며 적 비행기를 물리치는 슈팅 게임이에요.',
   art:`<img src="assets/fly-card.webp" alt="">`},
 {id:'mole',name:'두더지잡기',c:'#3dbb5c',d:'#23843c',desc:'쏙 나온 두더지를 콩! 토끼는 때리면 안 돼요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#8fd4ff"/><path d="M0 92 Q80 52 170 86 Q250 56 320 84 V200 H0Z" fill="#5bb84f"/><rect y="104" width="320" height="96" fill="#4caf45"/>${[[60,150,.8],[160,150,.8],[260,150,.8]].map(([x,y,k])=>`<ellipse cx="${x}" cy="${y}" rx="${40*k}" ry="${15*k}" fill="#2a170b"/><path d="M${x-46*k} ${y+2} A${46*k} ${17*k} 0 0 0 ${x+46*k} ${y+2} L${x+36*k} ${y+2} A${36*k} ${10*k} 0 0 1 ${x-36*k} ${y+2}Z" fill="#8a5530"/>`).join('')}<path d="M136 150 V108 a24 24 0 0 1 48 0 V150Z" fill="#8a5a3c"/><ellipse cx="160" cy="128" rx="14" ry="18" fill="#c99a72"/><circle cx="151" cy="106" r="4.5" fill="#2a1a10"/><circle cx="169" cy="106" r="4.5" fill="#2a1a10"/><ellipse cx="160" cy="116" rx="7" ry="5" fill="#ff8fa3"/><rect x="156" y="120" width="3.5" height="5" fill="#fff"/><rect x="160.5" y="120" width="3.5" height="5" fill="#fff"/><path d="M228 150 V120 a18 18 0 0 1 36 0 V150Z" fill="#fff"/><ellipse cx="238" cy="94" rx="6" ry="18" fill="#fff"/><ellipse cx="254" cy="94" rx="6" ry="18" fill="#fff"/><ellipse cx="238" cy="95" rx="3" ry="12" fill="#ffc2d4"/><ellipse cx="254" cy="95" rx="3" ry="12" fill="#ffc2d4"/><circle cx="240" cy="120" r="3" fill="#2a1a10"/><circle cx="252" cy="120" r="3" fill="#2a1a10"/><g transform="rotate(-28 210 60)"><rect x="206" y="50" width="9" height="62" rx="3" fill="#b07a4a"/><rect x="184" y="30" width="52" height="28" rx="9" fill="#ef4135"/><rect x="206" y="30" width="9" height="28" fill="#fff" opacity=".85"/></g></svg>`},
@@ -646,7 +646,7 @@ const VS_GAMES=[
  {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'같은 그림, 먼저 찾는 사람이 점수!'},
  {id:'tetris',name:'테트리스',c:'#12B5A6',d:'#0B7F75',desc:'줄을 지우면 상대에게 방해 줄!'},
  {id:'rhythm',name:'리듬앤브루스',c:'#FF4F9A',d:'#C21F69',desc:'같은 곡, 점수가 높은 사람이 승리!'},
- {id:'fly',name:'씽씽날아라',c:'#2f8fdc',d:'#1b5f9e',desc:'90초 동안 점수 많이 내기!'},
+ {id:'fly',name:'캡틴인우출동',c:'#2f8fdc',d:'#1b5f9e',desc:'90초 동안 점수 많이 내기!'},
  {id:'mole',name:'두더지잡기',c:'#3dbb5c',d:'#23843c',desc:'같은 두더지, 45초 동안 더 많이 잡기!'}
 ];
 const VS={ws:null,game:null,timer:0,botT:0,ping:0,

@@ -192,7 +192,7 @@ export class Arena extends DurableObject {
 
 /* ---------- 대기실과 방 (최대 5명) ---------- */
 const MULTI_GAMES = ["mole", "rhythm", "fly", "bomb", "spot"];
-const NO_BOTS = ["spot", "fly", "bomb"]; // 틀린그림찾기는 실제로 찾아야 하고, 씽씽날아라는 협동이라 컴퓨터 없이
+const NO_BOTS = ["spot", "fly", "bomb"]; // 틀린그림찾기는 실제로 찾아야 하고, 캡틴인우출동는 협동이라 컴퓨터 없이
 const ROOM_TITLES = 6, ROOM_MAX = 5, ROOMS_LIMIT = 60;
 const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 

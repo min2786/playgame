@@ -1,4 +1,4 @@
-/* 최씨네 게임장 · 씽씽날아라 (세로 스크롤 비행기 슈팅, 10 스테이지) */
+/* 최씨네 게임장 · 캡틴인우출동 (세로 스크롤 비행기 슈팅, 10 스테이지) */
 (() => {
 const CSS = `
 .fl{--navy:#142060;--ink:#0a1238;--line:#cfdaf0;--pan:rgba(9,15,46,.8);--y1:#ffe066;--y2:#ffad1f;position:absolute;inset:0;overflow:hidden;background:#0b1430;font-family:Jua,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -55,7 +55,7 @@ const CSS = `
 .fl .ttl{width:100%;max-width:360px;display:grid;gap:10px;text-align:center;padding:4px 2px}
 .fl .best{justify-self:end;display:flex;align-items:center;gap:8px;background:rgba(10,16,48,.55);border-radius:10px;padding:6px 10px}
 .fl .best .num{font-size:11px}.fl .best .num.y{color:var(--y1)}
-.fl .logo{display:grid;justify-items:center;margin-top:2px;font-family:"Black Han Sans",Jua,sans-serif;font-size:clamp(48px,15vw,62px);line-height:1;transform:rotate(-3deg)}
+.fl .logo{display:grid;justify-items:center;margin-top:2px;font-family:"Black Han Sans",Jua,sans-serif;font-size:clamp(40px,12.5vw,54px);line-height:1;transform:rotate(-3deg)}
 .fl .logo span{grid-area:1/1;white-space:nowrap}
 .fl .logo .o{color:var(--navy);-webkit-text-stroke:12px var(--navy);text-shadow:0 8px 0 var(--navy)}
 .fl .logo .f{background:linear-gradient(#fff 0 30%,var(--y1) 45%,var(--y2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -236,7 +236,7 @@ function mount(el, api, vs) {
     const pi = planeIdx(), ally = 'ally' + (pi + 1), best = data().best || 0;
     showMenu('ttl', `
       <div class="best"><span class="num">BEST</span><span class="num y">${String(best).padStart(7, '0')}</span></div>
-      <div class="logo" aria-label="씽씽날아라"><span class="o" aria-hidden="true">씽씽날아라</span><span class="f" aria-hidden="true">씽씽날아라</span></div>
+      <div class="logo" aria-label="캡틴인우출동"><span class="o" aria-hidden="true">캡틴인우출동</span><span class="f" aria-hidden="true">캡틴인우출동</span></div>
       <p class="tag">30개의 하늘을 날며 보스를 물리쳐요!</p>
       <div class="squad" aria-hidden="true">${A.ready ? `<img class="a1" src="${pic(ally)}" alt=""><img class="me" src="${pic(PLANES[pi][0])}" alt=""><img class="a2" src="${pic(ally)}" alt="">` : ''}</div>
       <div class="lab" id="fl-dl">난이도</div>
