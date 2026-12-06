@@ -189,10 +189,169 @@ export class Arena extends DurableObject {
   webSocketError(ws) { this.leave(ws); }
 }
 
+
+/* ---------- 대기실과 방 (최대 5명) ---------- */
+const MULTI_GAMES = ["mole", "rhythm", "fly", "spot"];
+const ROOM_TITLES = 6, ROOM_MAX = 5, ROOMS_LIMIT = 60;
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+
+export class Hall extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.rooms = null;
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  async load() {
+    if (!this.rooms) this.rooms = (await this.ctx.storage.get("rooms")) || {};
+    // 연결이 끊긴 사람은 방에서 빼기 (잠들었다 깨어났을 때)
+    const live = new Set(this.ctx.getWebSockets().map(w => w.deserializeAttachment()?.id).filter(Boolean));
+    for (const r of Object.values(this.rooms)) {
+      r.members = r.members.filter(m => live.has(m.id));
+      if (!r.members.length) delete this.rooms[r.id];
+      else if (!r.members.some(m => m.id === r.host)) r.host = r.members[0].id;
+    }
+    return this.rooms;
+  }
+  save() { return this.ctx.storage.put("rooms", this.rooms); }
+  sock(id) { return this.ctx.getWebSockets(id)[0] || null; }
+  tx(ws, m) { if (ws) try { ws.send(typeof m === "string" ? m : JSON.stringify(m)); } catch (e) {} }
+  listOf() {
+    return Object.values(this.rooms).sort((a, b) => b.at - a.at).map(r => {
+      const h = r.members.find(m => m.id === r.host) || r.members[0];
+      return { id: r.id, game: r.game, title: r.title, lock: !!r.pin, n: r.members.length, bots: r.bots, state: r.state, host: { name: h.name, av: h.av } };
+    });
+  }
+  pushList() {
+    const msg = JSON.stringify({ t: "list", rooms: this.listOf() });
+    for (const w of this.ctx.getWebSockets()) { const a = w.deserializeAttachment(); if (a && !a.room) this.tx(w, msg); }
+  }
+  roomView(r) { return { id: r.id, game: r.game, title: r.title, lock: !!r.pin, host: r.host, bots: r.bots, state: r.state, members: r.members.map(m => ({ id: m.id, name: m.name, av: m.av, ready: m.ready, playing: m.playing })) }; }
+  pushRoom(r) { const msg = JSON.stringify({ t: "room", room: this.roomView(r) }); r.members.forEach(m => this.tx(this.sock(m.id), msg)); }
+  toRoom(r, m, exceptId) { const msg = JSON.stringify(m); r.members.forEach(x => { if (x.id !== exceptId) this.tx(this.sock(x.id), msg); }); }
+
+  async fetch(req) {
+    if (req.headers.get("Upgrade") !== "websocket") return new Response("websocket only", { status: 426 });
+    if (this.ctx.getWebSockets().length > 400) return new Response("busy", { status: 503 });
+    const url = new URL(req.url), av = url.searchParams.get("av");
+    const me = { id: crypto.randomUUID().slice(0, 12), name: cleanName(url.searchParams.get("name")), av: AVATARS.includes(av) ? av : "bear", room: null, fails: 0 };
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1], [me.id]);
+    pair[1].serializeAttachment(me);
+    await this.load();
+    this.tx(pair[1], { t: "hello", id: me.id });
+    this.tx(pair[1], { t: "list", rooms: this.listOf() });
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 4096) return;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    const me = ws.deserializeAttachment(); if (!me) return;
+    await this.load();
+    const room = me.room ? this.rooms[me.room] : null;
+    const mem = room && room.members.find(x => x.id === me.id);
+    const fail = (code, msg) => this.tx(ws, { t: "err", code, msg });
+
+    if (m.t === "g") { // 게임 중 메시지 중계
+      if (!room || room.state !== "play") return;
+      let from = me.id;
+      if (m.as) { if (room.host !== me.id || !/^b[1-4]$/.test(m.as)) return; from = m.as; }
+      return this.toRoom(room, { t: "g", from, d: m.d }, me.id);
+    }
+    if (m.t === "create") {
+      if (room) await this.leave(ws, me);
+      if (!MULTI_GAMES.includes(m.game)) return fail("bad_game", "여러 명이 할 수 없는 게임이에요.");
+      if (Object.keys(this.rooms).length >= ROOMS_LIMIT) return fail("full", "지금은 방이 너무 많아요. 열린 방에 들어가 보세요.");
+      const pin = m.pin == null || m.pin === "" ? "" : String(m.pin);
+      if (pin && !/^\d{4}$/.test(pin)) return fail("bad_pin", "비밀번호는 숫자 4자리예요.");
+      let id = rid(); while (this.rooms[id]) id = rid();
+      const r = { id, game: m.game, title: Math.max(0, Math.min(ROOM_TITLES - 1, m.title | 0)), pin, host: me.id, bots: m.game === "spot" ? 0 : Math.max(0, Math.min(4, m.bots | 0)), state: "wait", at: Date.now(),
+        members: [{ id: me.id, name: me.name, av: me.av, ready: true, playing: false }] };
+      this.rooms[id] = r; me.room = id; ws.serializeAttachment(me);
+      await this.save(); this.pushRoom(r); this.pushList(); return;
+    }
+    if (m.t === "join") {
+      const r = this.rooms[String(m.room || "")];
+      if (!r) return fail("gone", "방이 없어졌어요.");
+      if (room && room.id === r.id) return this.pushRoom(r);
+      if (r.state !== "wait") return fail("playing", "지금 게임 중인 방이에요. 끝나면 들어갈 수 있어요.");
+      if (r.members.length >= ROOM_MAX) return fail("full", "방이 꽉 찼어요.");
+      if (r.pin) {
+        if (me.fails >= 6) return fail("locked", "비밀번호를 너무 많이 틀렸어요. 다른 방을 골라 주세요.");
+        if (String(m.pin || "") !== r.pin) { me.fails++; ws.serializeAttachment(me); return fail("bad_pin", "비밀번호가 맞지 않아요."); }
+      }
+      if (room) await this.leave(ws, me);
+      r.members.push({ id: me.id, name: me.name, av: me.av, ready: false, playing: false });
+      if (r.members.length + r.bots > ROOM_MAX) r.bots = ROOM_MAX - r.members.length;
+      me.room = r.id; ws.serializeAttachment(me);
+      await this.save(); this.pushRoom(r); this.pushList(); return;
+    }
+    if (!room || !mem) { if (m.t === "leave") this.tx(ws, { t: "list", rooms: this.listOf() }); return; }
+    const host = room.host === me.id;
+    if (m.t === "leave") { await this.leave(ws, me); return; }
+    if (m.t === "ready") { mem.ready = !!m.v; await this.save(); this.pushRoom(room); return; }
+    if (m.t === "bots" && host && room.state === "wait" && room.game !== "spot") {
+      room.bots = Math.max(0, Math.min(ROOM_MAX - room.members.length, m.n | 0)); await this.save(); this.pushRoom(room); this.pushList(); return;
+    }
+    if (m.t === "kick" && host && m.id !== me.id) {
+      const tw = this.sock(String(m.id)); const ta = tw && tw.deserializeAttachment();
+      if (ta && ta.room === room.id) { this.tx(tw, { t: "kicked" }); await this.leave(tw, ta); }
+      return;
+    }
+    if (m.t === "back") {
+      mem.playing = false; mem.ready = room.host === me.id;
+      if (!room.members.some(x => x.playing)) room.state = "wait";
+      await this.save(); this.pushRoom(room); this.pushList(); return;
+    }
+    if (m.t === "start" && host) {
+      if (room.state !== "wait") return fail("playing", "아직 게임 중인 친구가 있어요.");
+      if (room.members.some(x => x.playing)) return fail("playing", "아직 게임 중인 친구가 있어요.");
+      if (room.members.some(x => x.id !== room.host && !x.ready)) return fail("not_ready", "모두 준비하면 시작할 수 있어요.");
+      const bots = Math.min(room.bots, ROOM_MAX - room.members.length);
+      if (room.members.length + bots < 2) return fail("alone", "같이 할 친구나 컴퓨터가 한 명 더 필요해요.");
+      const seed = Math.floor(Math.random() * 2147483646) + 1, now = Date.now(), start = now + 4500;
+      const players = room.members.map(x => ({ id: x.id, name: x.name, av: x.av }));
+      for (let i = 1; i <= bots; i++) players.push({ id: "b" + i, name: "컴퓨터 " + i, av: AVATARS[(seed + i * 3) % AVATARS.length], bot: true });
+      room.state = "play"; room.members.forEach(x => { x.playing = true; x.ready = false; });
+      await this.save();
+      this.toRoom(room, { t: "start", game: room.game, seed, start, now, players, host: room.host });
+      this.pushRoom(room); this.pushList(); return;
+    }
+  }
+  async leave(ws, me) {
+    const r = me.room && this.rooms[me.room];
+    me.room = null; try { ws.serializeAttachment(me); } catch (e) {}
+    if (r) {
+      r.members = r.members.filter(x => x.id !== me.id);
+      if (!r.members.length) delete this.rooms[r.id];
+      else {
+        if (r.host === me.id) { r.host = r.members[0].id; r.members[0].ready = true; }
+        if (r.state === "play") this.toRoom(r, { t: "g", from: me.id, d: { e: "left" } });
+        if (!r.members.some(x => x.playing)) r.state = "wait";
+        this.pushRoom(r);
+      }
+      await this.save();
+    }
+    this.tx(ws, { t: "list", rooms: this.listOf() });
+    this.pushList();
+  }
+  async webSocketClose(ws, code) {
+    const me = ws.deserializeAttachment();
+    await this.load();
+    if (me && me.room) { me.room && await this.leave(ws, me); }
+    try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {}
+  }
+  async webSocketError(ws) { const me = ws.deserializeAttachment(); await this.load(); if (me && me.room) await this.leave(ws, me); }
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (url.pathname === "/api/hall") {
+      if (req.headers.get("Upgrade") !== "websocket") return err("websocket", 426, "웹소켓 연결이 필요해요.");
+      return env.HALL.get(env.HALL.idFromName("hall")).fetch(req);
+    }
     if (url.pathname === "/api/vs") {
       const game = url.searchParams.get("game");
       if (!VS_GAMES.includes(game)) return err("bad_game", 400, "대전할 수 없는 게임이에요.");

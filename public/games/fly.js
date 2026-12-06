@@ -611,7 +611,7 @@ function mount(el, api, vs) {
 
   /* ---------- 1:1 대전 ---------- */
   const V = { opp: 0, oppEnd: null, over: false, sent: 0, sec: -1, bossSpawned: false, bossDone: false, waitT: 0 };
-  function oppUi() { K('stagebar').textContent = `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초 · 상대 ${V.opp.toLocaleString('ko-KR')}점`; }
+  function oppUi() { K('stagebar').textContent = vs.multi ? `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초` : `남은 ${Math.max(0, Math.ceil(90 - phaseT))}초 · 상대 ${V.opp.toLocaleString('ko-KR')}점`; }
   function vsTick(dt) {
     if (V.over) return;
     if (vs.bot) V.opp += Math.round((70 + Math.random() * 90) * dt * (1 + stage * .2));
@@ -623,7 +623,8 @@ function mount(el, api, vs) {
   function vsFinish() {
     if (state !== 'play') return; state = 'clear';
     const mine = score; vs.send({ e: 'end', v: mine });
-    showMenu('pan', `<h3 class="ptl">TIME UP</h3><p>내 점수 <b>${mine}</b><br>상대 점수를 기다리고 있어요…</p>`);
+    showMenu('pan', `<h3 class="ptl">TIME UP</h3><p>내 점수 <b>${mine}</b><br>${vs.multi ? '다른 친구들이 끝나기를 기다리고 있어요…' : '상대 점수를 기다리고 있어요…'}</p>`);
+    if (vs.multi) return;
     const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp; vs.end(mine > o ? 'win' : mine < o ? 'lose' : 'draw', `나 ${mine.toLocaleString('ko-KR')}점 : 상대 ${o.toLocaleString('ko-KR')}점`); };
     if (vs.bot || V.oppEnd != null) setTimeout(decide, 600); else { V.decide = decide; V.waitT = setTimeout(decide, 8000); }
   }

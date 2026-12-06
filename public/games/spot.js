@@ -340,7 +340,7 @@ function mount(el, api, vs) {
     vs.on(m => {
       if (!V || V.over) return;
       if (m.e === 'left') { vsOver(true, '상대가 나갔어요.'); return; }
-      if (m.e === 'f' && m.r === V.round && G) oppFind(m.i);
+      if (m.e === 'f' && m.r === V.round && G) oppFind(m.i, m.who);
     });
     vsRound();
   }
@@ -363,14 +363,14 @@ function mount(el, api, vs) {
       botLoop();
     }, 5500 + Math.random() * 5000);
   }
-  function vsScore() { K('stars').innerHTML = `<span class="vsscore"><b>나 ${V.me}</b>:<b class="o">상대 ${V.opp}</b></span>`; }
+  function vsScore() { K('stars').innerHTML = `<span class="vsscore"><b>나 ${V.me}</b>:<b class="o">${vs.multi ? '다른 친구' : '상대'} ${V.opp}</b></span>`; }
   function vsTap(svg, p) {
     if (performance.now() < V.lock) { say('잠깐! 1초 쉬었다가 찾아요.'); return; }
     const i = G.diffs.findIndex(x => !x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r);
     if (i >= 0) {
       const d = G.diffs[i]; d.found = true; d.who = 'me'; V.me++;
       [SA, SB].forEach(v => mark(v, `<circle class="found" cx="${d.x}" cy="${d.y}" r="${d.r * .85}"/>`));
-      vs.send({ e: 'f', r: V.round, i }); tone([660, 880]); vsScore(); say('내가 찾았어요!');
+      vs.send({ e: 'f', r: V.round, i }); if (vs.multi) vs.send({ e: 's', v: V.me }); tone([660, 880]); vsScore(); say('내가 찾았어요!');
       vsCheck();
     } else if (!G.diffs.some(x => x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r)) {
       V.lock = performance.now() + 1000; tone([220], .12, 'triangle');
@@ -378,11 +378,11 @@ function mount(el, api, vs) {
       setTimeout(() => svg.querySelector('.miss')?.remove(), 750); say('거기는 똑같아요. 1초 쉬어요.');
     }
   }
-  function oppFind(i) {
+  function oppFind(i, who) {
     const d = G.diffs[i]; if (!d || d.found) return;
     d.found = true; d.who = 'opp'; V.opp++;
     [SA, SB].forEach(v => mark(v, `<circle class="found opp" cx="${d.x}" cy="${d.y}" r="${d.r * .85}"/>`));
-    tone([392], .08, 'sine'); vsScore(); say(`${vs.opp.name}이(가) 하나 찾았어요!`);
+    tone([392], .08, 'sine'); vsScore(); say(`${who || vs.opp.name}이(가) 하나 찾았어요!`);
     vsCheck();
   }
   function vsCheck() { if (G.diffs.every(d => d.found)) vsRoundEnd(); }
@@ -393,6 +393,7 @@ function mount(el, api, vs) {
   }
   function vsOver(left, why) {
     if (V.over) return; V.over = true; clearInterval(tick); clearTimeout(V.botT);
+    if (vs.multi) { vs.send({ e: 'end', v: V.me }); say(`끝! 나는 ${V.me}개를 찾았어요. 순위를 모으는 중이에요…`); return; }
     const r = left ? 'win' : V.me > V.opp ? 'win' : V.me < V.opp ? 'lose' : 'draw';
     setTimeout(() => vs.end(r, `${why ? why + ' ' : ''}나 ${V.me}개 : 상대 ${V.opp}개`), left ? 200 : 900);
   }

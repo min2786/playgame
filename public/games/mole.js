@@ -132,7 +132,7 @@ function mount(el, api, vs) {
 
   function hud() {
     K('score').textContent = score.toLocaleString('ko-KR');
-    K('lvl').textContent = vs ? '대전' : `${L}단계`;
+    K('lvl').textContent = vs ? (vs.multi ? '다같이' : '대전') : `${L}단계`;
     const left = Math.max(0, C.dur - t);
     K('tbar').style.transform = `scaleX(${left / C.dur})`; K('time').classList.toggle('low', left < 6);
   }
@@ -351,7 +351,7 @@ function mount(el, api, vs) {
 
   /* ---------- 1:1 대전 ---------- */
   const V = { opp: 0, oppEnd: null, over: false, waitT: 0, sent: 0, seen: new Set() };
-  function oppUi() { const o = K('opp'); o.hidden = false; o.textContent = `상대 ${V.opp.toLocaleString('ko-KR')}`; }
+  function oppUi() { if (vs.multi) return; const o = K('opp'); o.hidden = false; o.textContent = `상대 ${V.opp.toLocaleString('ko-KR')}`; }
   function botLook(m, gone) {
     if (V.seen.has(m.id)) return;
     if (!gone && t - m.t < .45 + (m.id % 5) * .09) return;
@@ -364,8 +364,9 @@ function mount(el, api, vs) {
   function vsFinish() {
     const mine = score; vs.send({ e: 'end', v: mine });
     K('hud').hidden = true;
-    K('card').innerHTML = `<h3>시간 끝!</h3><p>내 점수 ${mine.toLocaleString('ko-KR')}<br>상대 점수를 기다리고 있어요…</p>`; K('menu').hidden = false;
+    K('card').innerHTML = `<h3>시간 끝!</h3><p>내 점수 ${mine.toLocaleString('ko-KR')}<br>${vs.multi ? '다른 친구들이 끝나기를 기다리고 있어요…' : '상대 점수를 기다리고 있어요…'}</p>`; K('menu').hidden = false;
     const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp; vs.end(mine > o ? 'win' : mine < o ? 'lose' : 'draw', `나 ${mine.toLocaleString('ko-KR')}점 : 상대 ${o.toLocaleString('ko-KR')}점`); };
+    if (vs.multi) return;
     if (vs.bot || V.oppEnd != null) setTimeout(decide, 600); else { V.decide = decide; V.waitT = setTimeout(decide, 8000); }
   }
 
