@@ -160,7 +160,7 @@ function mount(el, api) {
   let sw = 0, sh = 0, iw = 0, ih = 0, rot = false, sc = 1, GW = 640, dpr = Math.min(matchMedia('(pointer:coarse)').matches ? 1.6 : 2, window.devicePixelRatio || 1);
   const chImg = new Image(), fxImg = new Image(); let loaded = 0;
   chImg.onload = fxImg.onload = () => { loaded++; if (loaded === 2) { paintBg(); if (scene === 'lobby') lobby(); } };
-  chImg.src = 'assets/bb-chars.webp?v=2'; fxImg.src = 'assets/bb-fx.webp?v=1';
+  chImg.src = 'assets/bb-chars.webp?v=2'; const swImg = new Image(); swImg.src = 'assets/bb-swing.webp?v=1'; fxImg.src = 'assets/bb-fx.webp?v=1';
   const pics = {};
   function pic(k) { if (pics[k]) return pics[k]; const a = META.ch[k]; if (!a || loaded < 2) return ''; const c = document.createElement('canvas'); c.width = a[2]; c.height = a[3]; c.getContext('2d').drawImage(chImg, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); return pics[k] = c.toDataURL(); }
   const data = () => api.data('baseball');
@@ -177,7 +177,7 @@ function mount(el, api) {
     cv.width = Math.round(iw * dpr); cv.height = Math.round(ih * dpr);
     // 공격(타자 뒤에서): 존은 가운데 조금 오른쪽, 인우는 왼쪽 앞
     const zx = GW * .57;
-    G.A = { zx, z: { x0: zx - 33, x1: zx + 33, y0: 222, y1: 298 }, pit: { x: zx + GW * .03, y: 206 }, rel: { x: zx + GW * .03 + 6, y: 176 }, bat: { x: GW * .26, y: 372 } };
+    G.A = { zx, z: { x0: zx - 33, x1: zx + 33, y0: 222, y1: 298 }, pit: { x: zx + GW * .03, y: 206 }, rel: { x: zx + GW * .03 + 6, y: 176 }, bat: { x: GW * .31, y: 372 } };
     // 수비(투수 뒤에서): 홈은 가운데, 투수는 왼쪽 앞
     const hx = GW * .52;
     G.D = { hx, z: { x0: hx - 27, x1: hx + 27, y0: 184, y1: 244 }, plate: { x: hx, y: 266 }, bat: { x: hx + 50, y: 272 }, cat: { x: hx - 4, y: 262 }, pit: { x: GW * .2, y: 392 }, rel: { x: GW * .3, y: 160 } };
@@ -646,29 +646,22 @@ function mount(el, api) {
     [[z.x0, z.y0, 1, 1], [z.x1, z.y0, -1, 1], [z.x0, z.y1, 1, -1], [z.x1, z.y1, -1, -1]].forEach(([x, y, sx, sy]) => { c.moveTo(x, y + sy * L_); c.lineTo(x, y); c.lineTo(x + sx * L_, y); }); c.stroke();
   }
   /* 인우 뒷모습: 몸은 그대로, 방망이는 손잡이를 축으로 돌려요 */
-  function drawBatterBack(c) {
-    const A = G.A, m = META.ch.k_body, H = 312, s = H / m[3], bx = A.bat.x, by = A.bat.y;
-    let a = 0; if (swing) a = t - swing.t0;
-    const type = swing && swing.type;
-    const twist = swing && a < .6 ? Math.sin(Math.min(1, a / .14) * Math.PI / 2) * (1 - Math.max(0, a - .35) / .25) : 0;
-    c.save(); c.translate(bx, by); c.rotate(twist * .07); c.translate(-bx, -by);
-    // 그림자
-    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(bx + 20, by - 6, 90, 16, 0, 0, 7); c.fill();
-    c.drawImage(chImg, m[0], m[1], m[2], m[3], bx - m[4] * s, by - m[5] * s, m[2] * s, m[3] * s);
-    // 방망이
-    const bm = META.ch.k_bat, gx = bx - m[4] * s + m[6] * s, gy = by - m[5] * s + m[7] * s;
-    const base = META.ch.k_batang[0] * Math.PI / 180; // 손잡이에서 끝으로 가는 방향의 반대
-    let ang = 0, sy = 1;
-    if (type === 'bunt' && a < .7) { ang = -1.05; }
-    else if (swing && a < .62) {
-      const k = Math.min(1, a / .13); ang = -k * 4.4; sy = 1 - Math.sin(k * Math.PI) * .45;
-      if (a > .35) ang = -4.4 + (a - .35) / .27 * .6;
+  /* 인우 뒷모습: 12프레임 스윙 (한 칸 400px, 발 위치가 모두 같음) */
+  function batterBackFrame() {
+    if (swing) {
+      const a = t - swing.t0;
+      if (swing.type === 'bunt') { if (a < .7) return a < .06 ? 3 : 5; }
+      else if (a < .55) return Math.min(12, 3 + Math.floor(a / .028));
     }
-    c.save(); c.translate(gx, gy); c.scale(1, sy); c.rotate(ang);
-    c.drawImage(chImg, bm[0], bm[1], bm[2], bm[3], -bm[6] * s, -bm[7] * s, bm[2] * s, bm[3] * s);
-    c.restore();
-    if (swing && type !== 'bunt' && a > .04 && a < .2) fxd(c, type === 'power' ? 'arc_o' : 'arc_b', A.zx - 30, A.z.y0 + 40, .95, 1 - (a - .04) / .16, -.15);
-    c.restore();
+    if (ph === 'windup' || ph === 'pitch') return 2;
+    return Math.floor(t * 1.4) % 2 ? 1 : 2;
+  }
+  function drawBatterBack(c) {
+    const A = G.A, D = 318, bx = A.bat.x, by = A.bat.y, f = batterBackFrame() - 1;
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(bx + 10, by - 8, 92, 16, 0, 0, 7); c.fill();
+    if (swImg.complete && swImg.naturalWidth) c.drawImage(swImg, (f % 6) * 400, Math.floor(f / 6) * 400, 400, 400, bx - D * .5, by - D * .985, D, D);
+    const a = swing ? t - swing.t0 : 9;
+    if (swing && swing.type !== 'bunt' && a > .07 && a < .22) fxd(c, swing.type === 'power' ? 'arc_o' : 'arc_b', A.zx - 30, A.z.y0 + 40, .95, 1 - (a - .07) / .15, -.15);
   }
   function pitcherFrameA() {
     if (ph === 'windup') return 1 + Math.min(10, Math.floor((t - phT) / .86 * 11));
