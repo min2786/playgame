@@ -63,13 +63,15 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--bulb);outline-o
 .btn:disabled{opacity:.45;cursor:default}
 /* 오락기 */
 .row-cab{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 18px;align-items:stretch}
-.cab{position:relative;display:flex;flex-direction:column;border:0;padding:0;cursor:pointer;text-align:center;background:none;filter:drop-shadow(0 10px 0 rgba(10,20,90,.45))}
+.cab{position:relative;display:flex;flex-direction:column;width:100%;min-width:0;justify-self:stretch;align-self:stretch;box-sizing:border-box;-webkit-appearance:none;appearance:none;border:0;padding:0;cursor:pointer;text-align:center;background:none;filter:drop-shadow(0 10px 0 rgba(10,20,90,.45))}
+.cab>.marq,.cab>.body,.cab>.plate{width:100%;box-sizing:border-box}
 .cab .marq{display:block;background:var(--c);border-radius:18px 18px 6px 6px;padding:10px 8px 8px;font-size:23px;line-height:1.1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);border-bottom:4px solid var(--d)}
 .cab .body{display:block;background:var(--d);padding:12px 12px 0;border-radius:0 0 4px 4px}
 .cab .scr{display:block;position:relative;aspect-ratio:16/11;border-radius:14px;background:var(--scr);border:6px solid #0b0c24;overflow:hidden}
 .cab .scr svg,.cab .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@supports not (aspect-ratio:1/1){.cab .scr{height:0;padding-top:68.75%}}
 .cab .scr::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%);pointer-events:none}
-.cab .panel{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px -12px 0;padding:12px 16px;background:var(--c);border-radius:10px 10px 0 0;transform:perspective(300px) rotateX(18deg);transform-origin:bottom}
+.cab .panel{width:calc(100% + 24px);box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px -12px 0;padding:12px 16px;background:var(--c);border-radius:10px 10px 0 0;transform:perspective(300px) rotateX(18deg);transform-origin:bottom}
 .cab .stick{position:relative;width:34px;height:34px;flex:none}
 .cab .stick::before{content:"";position:absolute;left:50%;bottom:0;width:30px;height:12px;margin-left:-15px;border-radius:50%;background:rgba(0,0,0,.3)}
 .cab .stick::after{content:"";position:absolute;left:50%;top:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 12px 0 -6px #333}
@@ -289,7 +291,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 .dlg p{margin:0 0 16px;white-space:pre-line}
 .dlg .acts{display:grid;gap:10px}
 .dlg .btn{min-height:54px;font-size:20px}
-@media(max-width:640px){.row-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px}.cab .marq{font-size:18px;padding:8px 4px 6px}.cab .body{padding:8px 8px 0}.cab .scr{border-width:4px;border-radius:10px}.cab .panel{margin:10px -8px 0;padding:8px 10px}.cab .stick{display:none}.cab .go{font-size:16px}.cab .plate b{font-size:17px}.cab .plate small{font-size:12.5px}.join{grid-template-columns:minmax(0,1fr)}.idcard{max-width:340px}.join .row .btn{flex:1}.panel2{padding:18px;margin:14px auto}.pbar .me span{display:none}.member .acts{width:100%}.member .acts .btn{flex:1}}
+@media(max-width:640px){.row-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px}.cab .marq{font-size:18px;padding:8px 4px 6px}.cab .body{padding:8px 8px 0}.cab .scr{border-width:4px;border-radius:10px}.cab .panel{margin:10px -8px 0;padding:8px 10px;width:calc(100% + 16px)}.cab .stick{display:none}.cab .go{font-size:16px}.cab .plate b{font-size:17px}.cab .plate small{font-size:12.5px}.join{grid-template-columns:minmax(0,1fr)}.idcard{max-width:340px}.join .row .btn{flex:1}.panel2{padding:18px;margin:14px auto}.pbar .me span{display:none}.member .acts{width:100%}.member .acts .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -521,7 +523,7 @@ const progressText=(id,g)=>{
   if(id==='spot'&&g.st){const s=g.st.flat().reduce((a,b)=>a+b,0);return `스테이지 ${Math.min(10,(g.unl||0)+1)}, 별 ${s}개`}
   if(id==='bomb'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='tetris'&&g.lines)return `총 ${fmtNum(g.lines)}줄`;
-  if(id==='aping'&&g.lvl)return g.lvl>=5?'보스까지 열림':`스테이지 1-${g.lvl}까지 열림`;
+  if(id==='aping'&&g.lvl)return g.lvl>=15?'모든 스테이지 열림':`스테이지 ${Math.ceil(g.lvl/5)}-${(g.lvl-1)%5+1}까지 열림`;
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
   if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='rhythm'&&g.songs)return `${Object.keys(g.songs).length}곡 완주`;

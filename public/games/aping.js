@@ -72,6 +72,8 @@ html[data-game=aping] #play{background:#2a1850}
 .apg .stages{display:flex;gap:calc(var(--u)*1.4)}
 .apg .stages button{border:0;border-radius:calc(var(--u)*3);min-width:calc(var(--u)*15);min-height:calc(var(--u)*11);font:400 calc(var(--u)*4.4)/1 "Black Han Sans",Jua,sans-serif;color:#7a3fc8;background:rgba(255,255,255,.85);box-shadow:0 calc(var(--u)*.9) 0 rgba(120,60,170,.3);cursor:pointer}
 .apg .stages button[aria-pressed=true]{background:#ffe45c;color:#6a2fb8}
+.apg .stages.wt button{min-width:calc(var(--u)*17);color:#c23c8c}
+.apg .stages.wt button[aria-pressed=true]{background:#ff7ac8;color:#fff}
 .apg .stages button:disabled{opacity:.45;cursor:default}
 .apg .pan{background:rgba(255,255,255,.94);color:#5a3470;border-radius:calc(var(--u)*7);box-shadow:inset 0 0 0 calc(var(--u)*1) #ffc6e6,0 calc(var(--u)*2) 0 rgba(90,40,140,.35);padding:calc(var(--u)*5) calc(var(--u)*7);text-align:center;display:grid;gap:calc(var(--u)*2.6);justify-items:center;max-width:calc(var(--u)*130)}
 .apg .pan h3{margin:0;word-break:keep-all;text-wrap:balance;font:400 calc(var(--u)*10)/1.1 "Black Han Sans",Jua,sans-serif;color:#ff4fae;-webkit-text-stroke:calc(var(--u)*.4) #fff}
@@ -82,7 +84,7 @@ html[data-game=aping] #play{background:#2a1850}
 @media (prefers-reduced-motion:reduce){.apg .b-sk.full,.apg .gauge.full i{animation:none}}
 `;
 const ATLAS = {"boss":[0,0,211,230],"h_pink":[213,0,180,164],"h_purple":[395,0,142,159],"h_yellow":[539,0,142,153],"ui_joy":[683,0,126,128],"h_blue":[811,0,117,125],"o_lamp":[930,0,31,125],"f_hstar":[963,0,136,115],"f_circle":[1101,0,126,101],"o_banner":[1229,0,68,100],"e_jester":[1299,0,89,96],"o_sign":[1390,0,66,95],"e_ghost":[1458,0,74,94],"e_flower":[1534,0,78,93],"f_burst":[1614,0,106,93],"e_devil":[1722,0,87,91],"o_tree":[1811,0,102,90],"o_bush":[0,232,173,89],"b_atk":[175,232,82,81],"o_ball2":[259,232,51,81],"f_bigheart":[312,232,106,81],"f_rainbow":[420,232,183,79],"e_mush":[605,232,92,77],"e_slime":[699,232,71,75],"e_robot":[772,232,83,75],"e_spiky":[857,232,87,75],"o_ball1":[946,232,52,71],"e_blob":[1000,232,76,70],"e_bat":[1078,232,102,69],"ui_av":[1182,232,67,67],"b_jump":[1251,232,63,63],"p_door":[1316,232,45,62],"b_skill":[1363,232,56,59],"ui_talk":[1421,232,161,55],"av_pink":[1584,232,53,53],"av_blue":[1639,232,53,53],"av_yellow":[1694,232,53,53],"av_purple":[1749,232,53,53],"ui_knob":[1804,232,53,53],"ui_pause":[1859,232,55,51],"i_potion":[1916,232,41,50],"i_bag":[1959,232,45,49],"i_watch":[0,323,42,48],"i_magnet":[44,323,50,48],"f_heart":[96,323,88,48],"i_wing":[186,323,54,47],"p_block":[242,323,61,47],"i_star":[305,323,47,46],"i_chest":[354,323,55,46],"f_star":[411,323,126,46],"i_crown":[539,323,54,45],"i_gem":[595,323,51,45],"o_flowers":[648,323,83,44],"i_heart":[733,323,46,43],"p_isle":[781,323,83,43],"p_isle2":[866,323,59,42],"ui_gear":[927,323,40,39],"i_badge":[969,323,67,38],"ui_star":[1038,323,38,37],"ui_quest":[1078,323,184,37],"i_shield":[1264,323,33,37],"ui_home":[1299,323,35,34],"p_spring":[1336,323,68,34],"ui_heart":[1406,323,25,21]};
-const ANIM = {"pink":{"idle":[[1802,146,60,106,31.4,105],[953,146,64,108,30.7,105],[170,146,64,111,31.8,108],[1019,146,64,108,30.4,105],[604,146,66,110,31.7,106]],"run":[[283,260,62,105,30.9,100],[1239,260,63,104,30.3,98],[1864,146,64,106,31.3,104],[347,260,63,105,30.4,100],[1085,146,66,108,30.6,105],[1153,146,64,108,30.8,105],[1219,146,66,108,32.9,104]],"jump":[[1456,0,68,112,30.9,104],[1070,368,82,92,40.9,90],[1154,368,74,92,40.8,90],[270,368,70,102,36.4,100]],"atk":[[342,368,70,102,35.6,100],[1302,368,62,90,29.5,88],[525,0,56,120,27.4,110],[672,146,69,110,33.8,102],[1930,146,80,106,41.0,98],[661,0,88,118,47.6,116]],"hit":[[412,260,69,105,32.8,102],[236,146,76,111,37.7,106],[1304,260,70,104,38.4,100],[185,0,81,128,38.1,123]],"death":[[1366,368,66,90,31.3,84],[1713,368,70,76,35.0,75],[1785,368,70,75,36.5,72],[219,474,69,64,34.2,63],[507,474,75,60,36.4,58]],"ih":104},"blue":{"idle":[[1376,260,62,104,31.8,102],[1440,260,64,104,31.3,100],[483,260,66,105,32.3,102],[551,260,63,105,30.0,102],[616,260,68,105,31.5,102]],"run":[[686,260,63,105,31.7,100],[1506,260,64,104,31.4,100],[1572,260,64,104,32.0,100],[1638,260,63,104,30.8,100],[1703,260,66,104,31.8,100],[1771,260,64,104,31.9,100],[751,260,66,105,31.5,100]],"jump":[[1112,0,69,114,32.2,110],[765,368,80,96,40.3,94],[847,368,80,96,43.4,94],[0,260,78,106,43.5,105]],"atk":[[1287,146,72,108,34.5,105],[485,368,74,98,37.0,94],[904,0,64,117,33.7,114],[314,146,72,111,35.3,104],[819,260,80,105,38.9,100],[1361,146,88,108,50.0,105]],"hit":[[901,260,70,105,34.9,102],[1183,0,75,114,34.5,111],[743,146,78,110,39.5,106],[268,0,90,128,44.5,124]],"death":[[1643,368,68,80,32.7,76],[0,474,72,74,35.1,72],[148,474,69,70,34.8,69],[738,474,68,57,34.0,56],[584,474,75,60,35.4,58]],"ih":100},"yellow":{"idle":[[1526,0,60,112,30.2,111],[1588,0,64,112,31.0,111],[1260,0,63,114,31.0,112],[1654,0,64,112,30.2,111],[1042,0,68,116,32.2,112]],"run":[[823,146,63,110,31.8,106],[1451,146,63,108,30.6,105],[1720,0,66,112,31.8,110],[1788,0,63,112,30.6,108],[1853,0,66,112,30.2,110],[388,146,68,111,32.7,108],[458,146,66,111,31.1,108]],"jump":[[888,146,63,110,29.9,106],[414,368,69,99,34.6,96],[561,368,66,98,31.9,96],[629,368,69,98,33.2,98]],"atk":[[970,0,70,117,34.0,108],[1837,260,72,104,35.5,102],[751,0,69,118,38.9,116],[1921,0,69,112,33.0,106],[526,146,76,111,39.6,105],[360,0,93,128,48.5,124]],"hit":[[1325,0,70,114,35.8,111],[583,0,76,120,36.4,118],[822,0,80,118,41.2,116],[96,0,87,134,43.9,130]],"death":[[1434,368,68,88,32.0,87],[1569,368,72,81,35.2,78],[1857,368,62,75,31.3,72],[290,474,70,64,35.3,63],[362,474,72,64,34.5,63]],"ih":110},"purple":{"idle":[[80,260,62,106,31.9,104],[144,260,63,106,30.7,105],[973,260,63,105,31.1,102],[1038,260,66,105,31.8,102],[1106,260,66,105,30.6,102]],"run":[[1911,260,62,104,29.9,100],[1975,260,64,104,30.3,100],[1174,260,63,105,31.0,100],[0,368,62,104,30.8,99],[64,368,68,104,32.3,100],[134,368,66,104,33.3,100],[202,368,66,104,32.0,102]],"jump":[[1516,146,70,108,32.8,102],[929,368,75,94,38.5,93],[1006,368,62,94,30.6,93],[700,368,63,98,31.6,96]],"atk":[[1588,146,70,108,33.0,100],[1230,368,70,92,37.0,90],[1397,0,57,114,27.9,111],[1660,146,69,108,33.6,100],[209,260,72,106,38.1,102],[0,146,94,112,54.3,110]],"hit":[[1731,146,69,108,33.2,104],[96,146,72,112,36.0,108],[455,0,68,123,32.6,118],[0,0,94,144,45.8,140]],"death":[[1504,368,63,82,29.6,80],[1921,368,68,75,33.8,74],[74,474,72,72,37.0,69],[436,474,69,63,34.7,60],[661,474,75,58,37.4,57]],"ih":100}};
+const ANIM = {"pink":{"idle":[[1978,146,58,106,29.5,105],[1261,146,58,108,28.4,105],[888,146,58,111,28.5,108],[1321,146,58,108,27.8,105],[1077,146,58,110,28.3,106]],"run":[[406,262,58,105,28.6,100],[1150,262,58,104,28.1,98],[0,262,58,106,28.3,104],[466,262,58,105,28.5,100],[1381,146,58,108,27.8,105],[1441,146,57,108,27.4,105],[1500,146,60,108,29.8,104]],"jump":[[359,146,63,112,30.9,104],[918,370,74,92,37.5,90],[994,370,66,92,36.7,90],[0,370,68,102,36.4,100]],"atk":[[70,370,74,102,35.8,100],[294,370,69,98,33.8,94],[1053,0,74,120,39.6,110],[1750,0,74,116,37.1,108],[1890,0,76,114,39.7,105],[1203,0,84,118,45.2,116]],"hit":[[1129,0,72,120,32.5,117],[1289,0,75,118,35.1,114],[820,0,76,124,37.1,122],[251,0,87,128,45.6,123]],"death":[[1062,370,60,90,29.6,84],[1378,370,62,76,31.4,75],[1442,370,62,75,32.5,72],[1816,370,60,64,30.2,63],[62,474,69,60,33.5,58]],"ih":104},"blue":{"idle":[[1210,262,60,104,29.8,102],[1272,262,60,104,28.8,100],[526,262,60,105,28.9,102],[588,262,60,105,28.6,102],[650,262,60,105,28.2,102]],"run":[[712,262,60,105,28.0,100],[1334,262,60,104,27.4,100],[1396,262,60,104,28.1,100],[1458,262,60,104,28.4,100],[1520,262,60,104,27.8,100],[1582,262,60,104,28.0,100],[774,262,62,105,28.5,100]],"jump":[[1968,0,63,114,30.7,110],[642,370,70,96,36.9,94],[714,370,70,96,39.6,94],[60,262,72,106,40.1,105]],"atk":[[1562,146,69,108,33.4,105],[365,370,69,98,34.8,94],[1443,0,69,117,35.3,114],[1633,146,69,108,33.8,100],[838,262,70,105,35.4,100],[1514,0,82,117,47.3,114]],"hit":[[664,0,74,126,33.4,123],[898,0,75,123,33.4,120],[740,0,78,126,37.0,123],[340,0,82,128,40.6,124]],"death":[[1314,370,62,80,30.8,76],[1624,370,63,74,31.4,72],[1754,370,60,70,30.3,69],[274,474,58,57,29.4,56],[133,474,69,60,32.4,58]],"ih":100},"yellow":{"idle":[[424,146,60,112,28.1,111],[486,146,58,112,26.7,111],[0,146,60,114,28.3,112],[546,146,58,112,26.7,111],[1826,0,62,116,29.0,112]],"run":[[1137,146,62,110,29.6,106],[1704,146,62,108,29.5,105],[606,146,62,112,29.2,110],[670,146,62,112,29.1,108],[734,146,62,112,29.2,110],[948,146,63,111,29.8,108],[1013,146,62,111,28.8,108]],"jump":[[1201,146,58,110,28.4,106],[222,370,70,99,39.1,96],[436,370,72,98,40.9,96],[510,370,66,98,33.1,98]],"atk":[[1598,0,72,117,34.6,108],[134,262,74,106,36.8,102],[1366,0,75,118,40.7,116],[62,146,72,114,35.5,108],[1672,0,76,117,39.3,111],[424,0,86,128,44.9,124]],"hit":[[512,0,74,128,34.7,124],[588,0,74,128,33.8,126],[171,0,78,129,38.3,126],[88,0,81,134,40.1,130]],"death":[[1124,370,62,88,30.1,87],[1246,370,66,81,31.7,78],[1506,370,56,75,29.2,72],[1878,370,62,64,31.2,63],[1942,370,66,64,31.5,63]],"ih":110},"purple":{"idle":[[210,262,58,106,29.7,104],[270,262,58,106,29.4,105],[910,262,58,105,28.8,102],[970,262,58,105,28.9,102],[1030,262,58,105,28.8,102]],"run":[[1644,262,58,104,27.8,100],[1704,262,58,104,27.6,100],[1090,262,58,105,28.2,100],[1764,262,58,104,28.4,99],[1824,262,60,104,28.8,100],[1886,262,60,104,29.5,100],[1948,262,60,104,28.8,102]],"jump":[[1768,146,64,108,31.3,102],[786,370,68,94,34.6,93],[856,370,60,94,30.6,93],[578,370,62,98,31.6,96]],"atk":[[1834,146,70,108,32.9,105],[146,370,74,102,36.8,99],[136,146,66,114,31.7,111],[1906,146,70,108,34.3,100],[330,262,74,106,36.4,102],[798,146,88,112,49.8,110]],"hit":[[204,146,75,114,34.0,110],[281,146,76,114,35.3,110],[975,0,76,123,36.2,118],[0,0,86,144,41.8,140]],"death":[[1188,370,56,82,26.3,80],[1564,370,58,75,30.0,74],[1689,370,63,72,33.2,69],[0,474,60,63,30.4,60],[204,474,68,58,34.0,57]],"ih":100}};
 const EANIM = {"bat":{"idle":[[1280,270,58,68,30.5,66],[390,270,63,69,33.6,68],[455,270,60,69,32.5,68],[1340,270,62,68,33.4,66]],"run":[[1404,270,64,68,34.3,64],[1470,270,64,68,33.2,64],[1657,342,57,64,29.1,63],[967,412,57,62,29.1,60],[402,342,68,66,33.4,64]],"jump":[[472,342,70,66,37.0,66],[544,342,69,66,32.7,64],[1536,270,76,68,34.5,66],[1716,342,72,64,38.2,63]],"atk":[[65,192,72,75,34.5,72],[1211,0,75,82,36.2,80],[1461,110,72,76,35.2,74],[1026,412,64,62,32.6,60],[615,342,63,66,28.9,64]],"hit":[[684,478,51,58,25.2,58],[1092,412,56,62,27.4,60],[1860,412,60,60,28.9,58]],"death":[[763,540,58,46,29.5,46],[887,540,56,45,28.4,44],[1155,540,51,38,25.7,38],[1363,540,40,27,20.0,26]],"ih":66},"jelly":{"idle":[[1241,478,66,57,33.7,56],[737,478,66,58,33.8,58],[1922,412,66,60,33.6,58],[0,478,68,60,34.7,58]],"run":[[70,478,66,60,34.6,58],[805,478,66,58,34.3,57],[1309,478,63,57,32.6,56],[1374,478,66,57,34.6,56],[1150,412,62,62,30.8,60]],"jump":[[517,270,57,69,26.7,68],[192,412,63,63,31.2,62],[1214,412,62,62,30.7,60],[138,478,62,60,31.1,60]],"atk":[[1442,478,48,57,22.6,56],[500,540,51,50,24.5,48],[680,342,56,66,27.3,64],[738,342,52,66,24.8,64],[613,540,69,48,32.0,46]],"hit":[[202,478,56,60,27.2,58],[260,478,56,60,27.9,58],[1492,478,54,57,26.2,56]],"death":[[1548,478,70,57,33.1,56],[169,540,62,51,29.4,50],[1249,540,58,34,29.3,33],[1542,540,26,14,11.1,12]],"ih":57},"mush":{"idle":[[1876,192,64,70,30.8,68],[576,270,64,69,31.5,68],[1942,192,66,70,32.0,68],[642,270,66,69,32.1,68]],"run":[[792,342,66,66,31.3,63],[860,342,64,66,30.8,63],[257,412,63,63,30.1,62],[322,412,63,63,30.2,62],[926,342,64,66,31.0,63]],"jump":[[1790,342,63,64,30.7,63],[1614,270,63,68,30.8,66],[318,478,63,60,30.7,58],[387,412,64,63,32.1,62]],"atk":[[450,110,374,78,162.3,76]],"hit":[[1278,412,63,62,30.8,60],[1620,478,63,57,30.9,57],[1685,478,63,57,31.0,56]],"death":[[553,540,58,50,28.3,48],[1099,540,54,39,26.2,38],[1309,540,52,34,25.0,33],[1472,540,48,18,21.6,18]],"ih":66},"ghost":{"idle":[[735,0,69,84,35.2,82],[465,0,66,86,34.2,84],[533,0,66,86,34.5,84],[806,0,66,84,34.1,82]],"run":[[0,110,66,80,34.9,78],[1288,0,66,82,33.2,81],[874,0,132,84,66.4,82],[826,110,63,78,32.0,76]],"jump":[[1535,110,72,76,37.6,76],[601,0,68,86,34.0,84],[1609,110,62,76,32.5,75],[891,110,64,78,32.7,78]],"atk":[[68,110,70,80,35.6,78],[1673,110,63,76,32.6,75],[538,192,60,74,31.5,72],[1208,192,58,72,30.0,70],[1898,478,54,54,28.2,52]],"hit":[[671,0,62,86,30.4,84],[600,192,54,74,26.7,74],[957,110,60,78,29.5,76]],"death":[[1679,270,51,68,23.0,68],[1732,270,52,68,26.7,66],[233,540,51,51,23.3,50],[1001,540,44,42,22.4,40]],"ih":82},"slime":{"idle":[[656,192,69,74,34.5,74],[1019,110,68,78,33.6,76],[1089,110,68,78,33.1,78],[1008,0,72,84,35.3,82]],"run":[[710,270,66,69,33.1,69],[1268,192,66,72,33.3,70],[1786,270,66,68,34.2,68],[992,342,66,66,33.4,66],[778,270,64,69,31.5,69]],"jump":[[0,270,66,70,33.1,69],[727,192,66,74,33.4,72],[383,478,62,60,30.2,60],[235,0,105,94,41.5,93]],"atk":[[1854,270,64,68,31.0,66],[1855,342,60,64,29.8,64],[453,412,60,63,29.6,62],[515,412,60,63,30.2,63],[286,540,56,51,26.3,50]],"hit":[[1336,192,64,72,32.3,70],[139,192,68,75,33.4,74],[795,192,68,74,33.4,74]],"death":[[1047,540,50,40,24.6,40],[945,540,54,44,25.2,44],[823,540,62,46,30.5,45],[1437,540,33,21,15.7,21]],"ih":76},"devil":{"idle":[[865,192,70,74,36.7,72],[937,192,66,74,35.2,72],[844,270,57,69,30.2,66],[1920,270,52,68,27.5,64]],"run":[[903,270,66,69,31.7,66],[68,270,60,70,29.3,69],[130,270,60,70,30.4,69],[192,270,60,70,30.7,69],[971,270,58,69,28.7,64]],"jump":[[1614,0,54,81,28.5,78],[1005,192,69,74,31.2,72],[1402,192,68,72,32.0,70],[1917,342,64,64,31.8,63]],"atk":[[140,110,110,80,52.8,78],[1159,110,112,78,57.4,76],[209,192,72,75,33.9,74],[873,478,64,58,34.5,56]],"hit":[[1076,192,56,74,27.4,72],[283,192,54,75,26.6,72],[1472,192,58,72,27.4,70]],"death":[[1954,478,58,54,27.2,51],[110,540,57,52,28.7,51],[0,540,58,54,30.0,52],[1208,540,39,38,17.1,36]],"ih":70},"robot":{"idle":[[1670,0,64,81,32.3,80],[1356,0,60,82,30.7,80],[1736,0,58,81,29.6,78],[1796,0,58,81,29.6,78]],"run":[[1082,0,63,84,31.9,82],[1418,0,62,82,30.4,81],[1856,0,60,81,29.2,80],[1738,110,56,76,28.0,75],[339,192,57,75,29.4,72]],"jump":[[53,0,58,99,27.1,98],[113,0,60,96,29.3,94],[175,0,58,96,29.7,92],[342,0,57,90,28.6,87]],"atk":[[401,0,62,88,28.9,87],[1532,192,52,72,26.1,70],[1974,270,51,68,25.8,68],[1060,342,51,66,25.4,66],[1750,478,87,57,43.3,56]],"hit":[[1031,270,62,69,29.9,69],[0,342,58,68,28.5,66],[1113,342,63,66,32.3,64]],"death":[[60,540,48,54,24.0,54],[1095,270,54,69,26.0,68],[1343,412,86,62,40.0,60]],"ih":78},"flower":{"idle":[[1482,0,62,82,29.2,82],[1273,110,62,78,30.0,78],[398,192,58,75,27.7,74],[1337,110,60,78,28.3,76]],"run":[[1586,192,60,72,28.7,70],[1648,192,63,72,31.2,70],[1151,270,63,69,30.1,68],[1431,412,57,62,27.6,60],[447,478,57,60,27.1,57]],"jump":[[1918,0,64,81,32.1,80],[1546,0,66,82,32.1,80],[252,110,64,80,30.0,78],[60,342,75,68,36.4,66]],"atk":[[254,270,64,70,30.1,70],[137,342,62,68,32.9,68],[1490,412,64,62,34.9,60],[1216,270,62,69,31.4,68]],"hit":[[1178,342,64,66,30.3,64],[201,342,63,68,32.5,66],[577,412,63,63,32.3,62]],"death":[[1522,540,18,16,8.5,16],[1244,342,57,66,27.4,64],[1556,412,58,62,29.6,60],[1839,478,57,56,27.2,56],[684,540,33,48,17.1,48]],"ih":78},"skull":{"idle":[[1796,110,68,76,32.2,74],[318,110,64,80,30.0,76],[1866,110,69,76,34.1,74],[384,110,64,80,33.1,78]],"run":[[1937,110,74,76,38.0,74],[1147,0,62,84,30.9,82],[1399,110,60,78,30.5,74],[0,192,63,76,31.8,74],[1713,192,62,72,30.7,70]],"jump":[[266,342,69,68,36.7,64],[1303,342,52,66,24.9,64],[1357,342,66,66,35.9,64],[1425,342,58,66,32.1,64]],"atk":[[1134,192,72,74,38.3,70],[320,270,68,70,32.3,69],[1616,412,63,62,29.1,58],[506,478,57,60,24.9,58],[1485,342,48,66,22.5,64]],"hit":[[642,412,62,63,30.2,62],[706,412,60,63,31.4,62],[939,478,54,58,26.0,57]],"death":[[344,540,48,51,22.6,51],[394,540,52,51,25.3,51],[719,540,42,48,19.5,46],[1405,540,30,26,14.7,24]],"ih":75},"spiky":{"idle":[[1777,192,69,72,33.3,72],[768,412,68,63,33.3,63],[1535,342,60,66,30.2,64],[0,412,64,64,30.4,63]],"run":[[1597,342,58,66,28.6,64],[66,412,58,64,29.2,63],[1681,412,57,62,28.7,58],[1740,412,56,62,27.5,60],[995,478,58,58,27.1,58]],"jump":[[1798,412,60,62,29.0,60],[565,478,58,60,29.3,58],[838,412,63,63,30.8,62],[448,540,50,51,23.7,50]],"atk":[[458,192,78,75,36.8,74],[126,412,64,64,32.7,63],[1055,478,62,58,29.1,57],[625,478,57,60,29.8,58]],"hit":[[337,342,63,68,31.0,66],[1119,478,60,58,29.1,57],[903,412,62,63,30.0,60]],"death":[[1181,478,58,58,23.3,56],[1848,192,26,72,13.2,70],[0,0,51,108,22.1,108]],"ih":63}};
 const GH = 360, GROUND = 318, BGK = GH / 207;
 const HEROES = [
@@ -103,6 +105,16 @@ const EN = {
   spiky: { a: 'spiky', k: 'e_spiky', h: 46, hp: 4, ai: 'roll', spd: 125, pts: 200, spike: 1 },
   blob: { a: 'jelly', k: 'e_blob', h: 50, hp: 3, ai: 'shooter', spd: 40, pts: 180 }
 };
+const BOSS_NAME = { slime: '왕 슬라임킹', mush: '왕 버섯몬', ghost: '왕 유령둥이', bat: '왕 다크냥', flower: '왕 꽃몬', devil: '왕 악마병사', robot: '왕 로봇몬', jester: '왕 스컬몬', spiky: '왕 가시몬', blob: '왕 젤리징', queen: '마녀 여왕' };
+/* 3개 월드 × 5 스테이지. 스테이지마다 끝에 보스, 5번째는 마녀 여왕 */
+const STG = [
+  { pool: ['slime', 'mush'], boss: 'slime' }, { pool: ['slime', 'mush', 'ghost'], boss: 'mush' }, { pool: ['mush', 'ghost', 'bat'], boss: 'ghost' }, { pool: ['slime', 'ghost', 'bat', 'flower'], boss: 'bat' }, { pool: ['bat', 'ghost', 'flower', 'slime'], boss: 'queen' },
+  { pool: ['blob', 'slime', 'bat', 'flower'], boss: 'blob' }, { pool: ['flower', 'devil', 'mush', 'bat'], boss: 'flower' }, { pool: ['robot', 'devil', 'ghost', 'blob'], boss: 'robot' }, { pool: ['devil', 'robot', 'bat', 'flower'], boss: 'devil' }, { pool: ['devil', 'robot', 'blob', 'bat', 'ghost'], boss: 'queen' },
+  { pool: ['jester', 'spiky', 'bat', 'ghost'], boss: 'jester' }, { pool: ['spiky', 'jester', 'blob', 'devil'], boss: 'spiky' }, { pool: ['jester', 'spiky', 'robot', 'flower', 'blob'], boss: 'slime' }, { pool: ['devil', 'jester', 'spiky', 'robot', 'bat'], boss: 'robot' }, { pool: ['jester', 'spiky', 'blob', 'devil', 'robot', 'bat'], boss: 'queen' }
+];
+const LAST = STG.length;
+const lab = s => `${Math.ceil(s / 5)}-${(s - 1) % 5 + 1}`;
+const WTINT = [null, ['rgba(255,150,90,.16)', 'rgba(170,60,120,.22)'], ['rgba(50,25,120,.38)', 'rgba(20,10,70,.46)']];
 const POOLS = [['slime', 'mush', 'ghost'], ['slime', 'mush', 'bat', 'flower', 'ghost'], ['devil', 'robot', 'bat', 'flower', 'slime', 'ghost'], ['jester', 'spiky', 'blob', 'devil', 'robot', 'bat'], ['bat', 'blob', 'ghost']];
 const ITEMS = { i_star: '별', i_heart: '하트', i_crown: '왕관', i_wing: '날개', i_potion: '물약', i_bag: '주머니', i_chest: '보물상자', i_gem: '보석', i_shield: '방패', i_watch: '시계', i_magnet: '자석', i_badge: '날개 배지' };
 const DECO = ['o_tree', 'o_lamp', 'o_banner', 'o_sign', 'o_bush', 'o_ball1', 'o_ball2', 'o_flowers'];
@@ -156,7 +168,7 @@ function mount(el, api) {
 
   /* ---------- 상태 ---------- */
   const data = () => api.data('aping');
-  let hero = Math.max(0, Math.min(3, data().hero | 0)), unlocked = Math.max(1, Math.min(5, data().lvl || 1)), pickStage = unlocked;
+  let hero = Math.max(0, Math.min(3, data().hero | 0)), unlocked = Math.max(1, Math.min(LAST, data().lvl || 1)), pickStage = unlocked;
   let state = 'menu', t = 0, last = 0, raf = 0, stage = 1, score = 0, stageScore0 = 0, stars = 0;
   let P, enemies, ebul, bul, items, plats, deco, fx, pops, spawns, friends, boss, door, camX = 0, lenX = 2400, arena = 0, gauge = 0;
   let buffs = {}, shootCd = 0, keys = {}, joyX = 0, atkHeld = false, jumpQ = false, bannerT = 0, talkT = 0, seed = 1;
@@ -166,8 +178,8 @@ function mount(el, api) {
   function buildStage(s) {
     seed = 1000 + s * 7919;
     enemies = []; ebul = []; bul = []; items = []; plats = []; deco = []; fx = []; pops = []; spawns = []; friends = []; boss = null; buffs = {}; gauge = Math.min(gauge, 60);
-    const bossSt = s === 5;
-    lenX = bossSt ? 1700 : 2300 + s * 450; arena = bossSt ? 1050 : 0;
+    const bossSt = true, w = Math.ceil(s / 5), si = (s - 1) % 5 + 1;
+    lenX = 1300 + si * 170 + w * 220; arena = lenX;
     // 장식 (뒤쪽)
     for (let x = 140; x < lenX + 400; x += 240 + rnd() * 260) deco.push({ k: DECO[Math.floor(rnd() * DECO.length)], x });
     // 발판과 별
@@ -180,17 +192,17 @@ function mount(el, api) {
     // 땅 위 별 무지개길
     for (let x = 360; x < (bossSt ? arena - 100 : lenX - 200); x += 520 + rnd() * 300) for (let i = 0; i < 5; i++) items.push({ k: 'i_star', x: x + i * 30, y: GROUND - 30 - Math.sin(i / 4 * Math.PI) * 46 });
     // 적 배치
-    const pool = POOLS[s - 1];
-    for (let x = 620; x < (bossSt ? arena - 150 : lenX - 260); x += 230 + rnd() * 230 - s * 14) {
-      const n = 1 + (rnd() < .2 + s * .08 ? 1 : 0);
+    const pool = STG[s - 1].pool;
+    for (let x = 620; x < arena - 150; x += 240 + rnd() * 230 - Math.min(s, 10) * 9) {
+      const n = 1 + (rnd() < .14 + s * .03 ? 1 : 0);
       for (let i = 0; i < n; i++) { const type = pool[Math.floor(rnd() * pool.length)]; spawns.push({ type, x: x + i * 70 }); }
     }
-    door = bossSt ? null : { x: lenX, y: GROUND };
+    door = null;
     P = { x: 200, y: GROUND, vx: 0, vy: 0, on: true, face: 1, inv: 0, hp: 5, jumps: 0, hurtT: -9, shootT: -9, max: 5, runPh: 0, airT: 0, landT: -9, deathT: -9, anim: 'idle' };
     camX = 0;
   }
   function addEnemy(type, x, y) {
-    const d = EN[type], e = { type, d, x, y: y ?? (d.fly ? 150 + rnd() * 70 : GROUND), by: 0, vx: 0, vy: 0, hp: Math.ceil(d.hp * (1 + (stage - 1) * .15)), t0: t, face: -1, flash: -9, cd: 1 + rnd() * 1.5 };
+    const d = EN[type], e = { type, d, x, y: y ?? (d.fly ? 150 + rnd() * 70 : GROUND), by: 0, vx: 0, vy: 0, hp: Math.ceil(d.hp * (1 + (stage - 1) * .07)), t0: t, face: -1, flash: -9, cd: 1 + rnd() * 1.5 };
     e.by = e.y; enemies.push(e); return e;
   }
 
@@ -213,19 +225,20 @@ function mount(el, api) {
   function showMenu(html, dim) { const m = K('menu'); m.className = 'menu' + (dim ? ' dim' : ''); K('card').innerHTML = html; m.hidden = false; K('ctl').style.visibility = 'hidden'; q('.hud').style.visibility = 'hidden'; (K('card').querySelector('[data-focus]') || K('card').querySelector('button'))?.focus({ preventScroll: true }); }
   function hideMenu() { K('menu').hidden = true; K('ctl').style.visibility = ''; q('.hud').style.visibility = ''; }
   function menu() {
-    state = 'menu'; unlocked = Math.max(1, Math.min(5, data().lvl || 1)); pickStage = Math.min(pickStage, unlocked);
+    state = 'menu'; unlocked = Math.max(1, Math.min(LAST, data().lvl || 1)); pickStage = Math.max(1, Math.min(pickStage, unlocked)); const pw = Math.ceil(pickStage / 5);
     K('boss').hidden = true; K('quest').classList.remove('on');
     showMenu(`<div class="ttl">
       <div class="logo" aria-label="캐치 아인핑"><span class="o" aria-hidden="true">캐치 아인핑</span><span class="w" aria-hidden="true">캐치 아인핑</span><span class="f" aria-hidden="true">캐치 아인핑</span></div>
       <p class="tag">아인핑을 골라 사랑왕국의 평화를 지켜 주세요!</p>
       <div class="heroes" role="group" aria-label="아인핑 고르기">${HEROES.map((h, i) => `<button type="button" data-h="${i}" aria-pressed="${i === hero}"><img src="${pic(h.k)}" alt=""><b>${h.n}</b><small>${h.d}</small></button>`).join('')}</div>
-      <div class="row"><div class="stages" role="group" aria-label="스테이지 고르기">${[1, 2, 3, 4, 5].map(s => `<button type="button" data-s="${s}" aria-pressed="${s === pickStage}" ${s > unlocked ? 'disabled' : ''} aria-label="스테이지 1-${s}${s === 5 ? ' 보스' : ''}${s > unlocked ? ' 잠김' : ''}">1-${s}${s === 5 ? '★' : ''}</button>`).join('')}</div>
+      <div class="row"><div class="stages wt" role="group" aria-label="월드 고르기">${[1, 2, 3].map(w => `<button type="button" data-w="${w}" aria-pressed="${w === pw}" ${(w - 1) * 5 + 1 > unlocked ? 'disabled' : ''}>월드 ${w}</button>`).join('')}</div><div class="stages" role="group" aria-label="스테이지 고르기">${[1, 2, 3, 4, 5].map(i => { const s = (pw - 1) * 5 + i; return `<button type="button" data-s="${s}" aria-pressed="${s === pickStage}" ${s > unlocked ? 'disabled' : ''} aria-label="스테이지 ${lab(s)}${i === 5 ? ' 마녀 여왕' : ''}${s > unlocked ? ' 잠김' : ''}">${lab(s)}${i === 5 ? '★' : ''}</button>`; }).join('')}</div>
       <button class="go" type="button" data-a="start" data-focus>모험 시작!</button></div></div>`);
   }
   K('card').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     sfx.tone([880], .03, 'square', .04);
     if (b.dataset.h) { hero = +b.dataset.h; api.save('aping', { hero }); K('card').querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    if (b.dataset.w) { pickStage = Math.min(unlocked, (+b.dataset.w - 1) * 5 + 5); menu(); return; }
     if (b.dataset.s) { pickStage = +b.dataset.s; K('card').querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
     const a = b.dataset.a;
     if (a === 'start') { tryLandscape(); score = 0; P = null; startStage(pickStage); }
@@ -243,12 +256,12 @@ function mount(el, api) {
     hideMenu(); state = 'play'; last = 0; t = 0;
     K('boss').hidden = true; K('quest').classList.remove('on');
     q('.av').src = pic(H().av);
-    hud(); stageBanner(`STAGE 1-${s}`, s === 5 ? '마녀 여왕이 기다리고 있어요' : '사랑왕국을 지나 문까지 가요!');
+    hud(); stageBanner(`STAGE ${lab(s)}`, STG[s - 1].boss === 'queen' ? '끝에서 마녀 여왕이 기다리고 있어요' : `끝까지 가면 ${BOSS_NAME[STG[s - 1].boss]}이 나타나요!`);
     sfx.tone([523, 659, 784], .09, 'triangle', .1);
   }
   function pause() {
     if (state !== 'play') return; state = 'pause';
-    showMenu(`<div class="pan"><h3>잠깐 멈춤</h3><p>STAGE 1-${stage} · 별 점수 ${score.toLocaleString('ko-KR')}</p><div class="row"><button class="go" data-a="resume" data-focus>계속하기</button></div><div class="row"><button class="sub" data-a="mute">${sfx.on ? '소리 끄기' : '소리 켜기'}</button><button class="sub" data-a="menu">처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
+    showMenu(`<div class="pan"><h3>잠깐 멈춤</h3><p>STAGE ${lab(stage)} · 별 점수 ${score.toLocaleString('ko-KR')}</p><div class="row"><button class="go" data-a="resume" data-focus>계속하기</button></div><div class="row"><button class="sub" data-a="mute">${sfx.on ? '소리 끄기' : '소리 켜기'}</button><button class="sub" data-a="menu">처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
   }
   q('[data-a=pause]').addEventListener('click', pause);
   const onVis = () => { if (document.hidden) pause(); };
@@ -318,9 +331,9 @@ function mount(el, api) {
     boss.hp -= d; boss.flash = t; addScore(10);
     if (boss.hp <= 0) {
       boss.dead = true; boss.deadT = t; ebul = []; enemies.forEach(e => hurtEnemy(e, 99, true));
-      for (let i = 0; i < 8; i++) setTimeout(() => { if (!boss) return; fx.push({ k: i % 2 ? 'f_burst' : 'f_bigheart', x: boss.x + (Math.random() - .5) * 140, y: boss.y - 60 - Math.random() * 140, t0: t, life: .6, s: 1.1 }); sfx.noise(.3, .3, 600); }, i * 180);
-      addScore(3000); sfx.tone([523, 659, 784, 1046, 1318, 1568], .1, 'triangle', .14);
-      setTimeout(ending, 2200);
+      for (let i = 0; i < 8; i++) setTimeout(() => { if (!boss) return; fx.push({ k: i % 2 ? 'f_burst' : 'f_bigheart', x: boss.x + (Math.random() - .5) * boss.W, y: boss.y - 30 - Math.random() * boss.H * .7, t0: t, life: .6, s: 1.1 }); sfx.noise(.3, .3, 600); }, i * 180);
+      addScore(boss.kind === 'queen' ? 3000 : 1200); sfx.tone([523, 659, 784, 1046, 1318, 1568], .1, 'triangle', .14);
+      setTimeout(() => { if (state !== 'play') return; if (stage >= LAST) ending(); else clearStage(); }, 2200);
     }
     hud();
   }
@@ -332,15 +345,16 @@ function mount(el, api) {
   }
   function fail() {
     record();
-    showMenu(`<div class="pan"><div class="squad"><img src="${pic(H().k)}" alt="" style="filter:grayscale(.5)"></div><h3>앗, 쓰러졌어요</h3><p>괜찮아요! 다시 힘을 내서 도전해요.<br>STAGE 1-${stage}</p><div class="row"><button class="go" data-a="retry" data-focus>다시 도전</button><button class="sub" data-a="menu">처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
+    showMenu(`<div class="pan"><div class="squad"><img src="${pic(H().k)}" alt="" style="filter:grayscale(.5)"></div><h3>앗, 쓰러졌어요</h3><p>괜찮아요! 다시 힘을 내서 도전해요.<br>STAGE ${lab(stage)}</p><div class="row"><button class="go" data-a="retry" data-focus>다시 도전</button><button class="sub" data-a="menu">처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
   }
   function clearStage() {
-    state = 'clear'; if (stage >= unlocked && stage < 5) unlocked = stage + 1; api.save('aping', { lvl: Math.max(data().lvl || 1, unlocked), hero });
+    if (state !== 'play') return;
+    state = 'clear'; if (stage >= unlocked && stage < LAST) unlocked = stage + 1; api.save('aping', { lvl: Math.max(data().lvl || 1, unlocked), hero });
     sfx.tone([523, 659, 784, 1046], .12, 'triangle', .12);
-    setTimeout(() => showMenu(`<div class="pan"><div class="squad"><img src="${pic(H().k)}" alt=""></div><h3>STAGE 1-${stage} 클리어!</h3><p>별 점수 ${score.toLocaleString('ko-KR')}<br>${stage === 4 ? '이제 마녀 여왕의 성으로 가요!' : '다음 길도 같이 가 봐요!'}</p><div class="row"><button class="go" data-a="next" data-focus>다음 스테이지</button><button class="sub" data-a="menu">처음 화면</button></div></div>`, true), 500);
+    setTimeout(() => showMenu(`<div class="pan"><div class="squad"><img src="${pic(H().k)}" alt=""></div><h3>STAGE ${lab(stage)} 클리어!</h3><p>별 점수 ${score.toLocaleString('ko-KR')}<br>${stage % 5 === 0 ? `마녀 여왕이 도망쳤어요! 월드 ${Math.ceil(stage / 5) + 1}로 쫓아가요!` : STG[stage].boss === 'queen' ? '다음은 마녀 여왕이 기다리는 곳이에요!' : '다음 길도 같이 가 봐요!'}</p><div class="row"><button class="go" data-a="next" data-focus>다음 스테이지</button><button class="sub" data-a="menu">처음 화면</button></div></div>`, true), 500);
   }
   function ending() {
-    state = 'end'; unlocked = 5; api.save('aping', { lvl: 5, hero }); record();
+    state = 'end'; unlocked = LAST; api.save('aping', { lvl: LAST, hero }); record();
     const order = [hero, ...[0, 1, 2, 3].filter(i => i !== hero)];
     showMenu(`<div class="pan"><div class="squad">${order.map((i, n) => `<img src="${pic(HEROES[i].k)}" alt="" style="height:calc(var(--u)*${n ? 17 : 24})">`).join('')}</div><h3 style="font-size:calc(var(--u)*8.4)">사랑왕국에 평화가 찾아왔어요!</h3><p>${H().n}와 친구들이 마녀 여왕을 물리쳤어요.<br>별 점수 ${score.toLocaleString('ko-KR')}</p><div class="row"><button class="go" data-a="menu" data-focus>처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
   }
@@ -380,15 +394,15 @@ function mount(el, api) {
     for (const s of spawns) if (!s.on && s.x < camX + GW + 80) { s.on = true; addEnemy(s.type, s.x); }
     // 보스 등장
     if (arena && !boss && camX >= arena - 1) {
-      boss = { x: arena + GW - 150, y: 280, hp: 70, max: 70, t0: t, cd: 2.2, pat: 0, flash: -9, in: false };
+      boss = makeBoss();
       K('boss').hidden = false; K('quest').classList.add('on'); setTimeout(() => K('quest').classList.remove('on'), 2600);
-      stageBanner('보스 등장!', '마녀 여왕을 물리치고 사랑왕국을 지켜요', 2000); sfx.tone([220, 196, 220, 196], .2, 'square', .07); hud();
+      stageBanner('보스 등장!', boss.kind === 'queen' ? '마녀 여왕을 물리치고 사랑왕국을 지켜요' : `${boss.name}을 물리쳐요!`, 2000); sfx.tone([220, 196, 220, 196], .2, 'square', .07); hud();
     }
     // 내 총알
     for (const b of bul) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       for (const e of enemies) if (!e.dead && Math.abs(b.x - e.x) < e.d.h * .45 && Math.abs(b.y - (e.y - e.d.h / 2)) < e.d.h * .5) { b.dead = true; hurtEnemy(e, b.dmg); break; }
-      if (!b.dead && boss && boss.in && !boss.dead && Math.abs(b.x - boss.x) < 70 && b.y > boss.y - 210 && b.y < boss.y - 10) { b.dead = true; hurtBoss(b.dmg); fx.push({ k: 'f_burst', x: b.x, y: b.y, t0: t, life: .25, s: .35 }); }
+      if (!b.dead && boss && boss.in && !boss.dead && Math.abs(b.x - boss.x) < boss.W * .5 && b.y > boss.y - boss.H && b.y < boss.y - 5) { b.dead = true; hurtBoss(b.dmg); fx.push({ k: 'f_burst', x: b.x, y: b.y, t0: t, life: .25, s: .35 }); }
     }
     bul = bul.filter(b => !b.dead && Math.abs(b.x - P.x) < GW && t - b.t0 < 1.4);
     // 친구들
@@ -425,7 +439,8 @@ function mount(el, api) {
     }
     enemies = enemies.filter(e => !e.dead || (e.dyingT && t - e.dyingT < .6));
     // 보스
-    if (boss && !boss.dead) {
+    if (boss && !boss.dead && boss.kind === 'giant') giantAct(dt, slow, oy);
+    else if (boss && !boss.dead) {
       const a = t - boss.t0, bx = arena + GW * .68;
       if (a < 2.2) { boss.x = bx + (1 - a / 2.2) * 260; boss.y = 290; }
       else { boss.in = true; boss.x = bx + Math.sin(a * .7) * 60; boss.y = 290 - Math.abs(Math.sin(a * .9)) * 30; }
@@ -459,6 +474,50 @@ function mount(el, api) {
     if (door && Math.abs(P.x - door.x) < 40 && state === 'play') clearStage();
     fx = fx.filter(f => t - f.t0 < f.life);
     pops = pops.filter(p => t - p.t0 < .9);
+  }
+  function makeBoss() {
+    const def = STG[stage - 1], w = Math.ceil(stage / 5);
+    if (def.boss === 'queen') { const hp = [60, 85, 110][w - 1]; return { kind: 'queen', name: BOSS_NAME.queen, x: arena + GW - 150, y: 280, hp, max: hp, t0: t, cd: 2.2, pat: 0, flash: -9, in: false, W: 140, H: 210 }; }
+    const d = EN[def.boss], fly = !!d.fly, H = fly ? 118 : d.ai === 'roll' ? 110 : 140, hp = Math.round(20 + stage * 4.5);
+    return { kind: 'giant', type: def.boss, d, name: BOSS_NAME[def.boss], x: arena + GW + 120, y: fly ? 200 : GROUND, by: 190, vy: 0, vx: 0, dir: -1, hp, max: hp, t0: t, cd: 2, pat: 0, flash: -9, in: false, W: H * .8, H, face: -1, hopCd: 1.2, atkT: -9 };
+  }
+  function giantAct(dt, slow, oy) {
+    const a = t - boss.t0, home = arena + GW * .68, ai = boss.d.ai, fly = !!boss.d.fly, hard = boss.hp < boss.max / 2;
+    if (!boss.in) { boss.x += (home - boss.x) * Math.min(1, dt * 2.2); if (a > 1.6) boss.in = true; return; }
+    boss.face = Math.sign(P.x - boss.x) || -1;
+    if (fly) { boss.x = home + Math.sin(a * .8) * GW * .18; boss.y = boss.by + Math.sin(a * 1.7) * 34; }
+    else if (ai === 'hop' || ai === 'jump') {
+      boss.hopCd -= dt * slow;
+      if (boss.y >= GROUND && boss.hopCd <= 0) { boss.vy = ai === 'jump' ? -640 : -500; boss.vx = Math.sign(P.x - boss.x) * 130; boss.hopCd = hard ? 1.2 : 1.7; }
+      boss.vy += 1300 * dt; boss.y += boss.vy * dt * slow; boss.x += boss.vx * dt * slow;
+      if (boss.y >= GROUND) { if (boss.vy > 350) { sfx.noise(.25, .3, 300); for (const dx of [-1, 1]) ebul.push({ x: boss.x + dx * 40, y: GROUND - 12, vx: dx * 190, vy: 0, r: 10, col: '#7ab8ff' }); } boss.y = GROUND; boss.vy = 0; boss.vx = 0; }
+    }
+    else if (ai === 'roll') { boss.x += boss.dir * (hard ? 210 : 160) * dt * slow; if (boss.x < arena + 70) boss.dir = 1; if (boss.x > arena + GW - 70) boss.dir = -1; boss.face = boss.dir; }
+    else if (ai !== 'turret') boss.x += Math.sign(P.x - boss.x) * Math.max(30, (boss.d.spd || 50) * .55) * dt * slow;
+    boss.x = Math.max(arena + 60, Math.min(arena + GW - 60, boss.x));
+    boss.cd -= dt * slow;
+    if (boss.cd <= 0) {
+      const pat = boss.pat++ % 3, cy = boss.y - boss.H * .55; boss.atkT = t;
+      if (pat === 0) { const n = hard ? 5 : 3; for (let i = 0; i < n; i++) { const ang = Math.atan2(P.y - 50 - cy, P.x - boss.x) + (i - (n - 1) / 2) * .2; ebul.push({ x: boss.x, y: cy, vx: Math.cos(ang) * 180, vy: Math.sin(ang) * 180, r: 10, col: '#c050ff' }); } }
+      if (pat === 1) { const pool = STG[stage - 1].pool; for (let i = 0; i < Math.min(hard ? 2 : 1, 3 - enemies.length); i++) addEnemy(pool[Math.floor(Math.random() * pool.length)], boss.x - 70 - i * 50); }
+      if (pat === 2) fx.push({ k: 'f_circle', warn: 1, x: P.x, y: GROUND - 6, t0: t, life: 1.4, s: .9 });
+      boss.cd = hard ? 1.9 : 2.6; sfx.tone([294, 247], .1, 'sawtooth', .05);
+    }
+    // 밟으면 아파요 (가시몬은 빼고), 그냥 부딪히면 내가 아파요
+    const near = Math.abs(P.x - boss.x) < boss.W * .42, top = boss.y - boss.H;
+    if (near && P.y > top && P.y - 90 < boss.y) {
+      if (P.vy > 60 && oy <= top + 18 && !boss.d.spike) { hurtBoss(4); P.vy = -520; P.jumps = 1; fx.push({ k: 'f_burst', x: boss.x, y: top + 10, t0: t, life: .3, s: .6 }); }
+      else hurtPlayer(boss.x);
+    }
+  }
+  function bossPose() {
+    const A = EANIM[boss.d.a], n = k => (A[k] || A.idle).length, ai = boss.d.ai, ph = t - boss.t0;
+    if (boss.dead) return ['death', Math.min(n('death') - 1, Math.floor((t - boss.deadT) * 6))];
+    if (A.hit && t - boss.flash < .2) return ['hit', Math.min(n('hit') - 1, Math.floor((t - boss.flash) * 12))];
+    if (A.atk && boss.type !== 'mush' && t - boss.atkT < .45) return ['atk', Math.min(n('atk') - 1, Math.floor((t - boss.atkT) * 11))];
+    if ((ai === 'hop' || ai === 'jump') && boss.y < GROUND - 1) return ['jump', boss.vy < -160 ? 1 : boss.vy < 160 ? 2 : 3];
+    if (ai === 'turret' || ((ai === 'hop' || ai === 'jump') && boss.y >= GROUND)) return ['idle', Math.floor(ph * 5) % n('idle')];
+    return ['run', Math.floor(ph * (ai === 'roll' ? 12 : 7)) % n('run')];
   }
   function pickup(it) {
     const k = it.k;
@@ -528,6 +587,7 @@ function mount(el, api) {
       const pw = bgA.width, px = camX * sc * dpr; let i = Math.floor(px / pw);
       for (let x = -(px - i * pw); x < cv.width; x += pw, i++) c.drawImage(i % 2 ? bgB : bgA, Math.floor(x), 0);
     } else { c.fillStyle = '#bfe3ff'; c.fillRect(0, 0, cv.width, cv.height); }
+    const wt = state === 'menu' ? null : WTINT[Math.ceil(stage / 5) - 1]; if (wt) { const g = c.createLinearGradient(0, 0, 0, cv.height); g.addColorStop(0, wt[0]); g.addColorStop(1, wt[1]); c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height); }
     c.setTransform(sc * dpr, 0, 0, sc * dpr, -camX * sc * dpr, 0);
     if (state === 'menu') { drawFx(c); return; }
     // 장식
@@ -551,7 +611,14 @@ function mount(el, api) {
       }
     }
     // 보스
-    if (boss) {
+    if (boss && boss.kind === 'giant') {
+      const dying = boss.dead ? Math.min(1, (t - boss.deadT) / 1.8) : 0, [an, fi] = bossPose();
+      c.fillStyle = 'rgba(80,20,140,.22)'; c.beginPath(); c.ellipse(boss.x, GROUND + 2, boss.W * .45, 9, 0, 0, 7); c.fill();
+      const aura = c.createRadialGradient(boss.x, boss.y - boss.H * .5, 10, boss.x, boss.y - boss.H * .5, boss.H * .8); aura.addColorStop(0, 'rgba(255,200,90,.28)'); aura.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = aura; c.globalAlpha = 1 - dying; c.beginPath(); c.arc(boss.x, boss.y - boss.H * .5, boss.H * .8, 0, 7); c.fill(); c.globalAlpha = 1;
+      drawE(c, boss.d.a, an, fi, boss.x, boss.y, boss.H, boss.face > 0, 1 - Math.max(0, dying - .5) * 2);
+      if (boss.flash && t - boss.flash < .07 && !boss.dead) { c.globalCompositeOperation = 'lighter'; drawE(c, boss.d.a, an, fi, boss.x, boss.y, boss.H, boss.face > 0, .45); c.globalCompositeOperation = 'source-over'; }
+      if (!boss.dead) spr(c, 'i_crown', boss.x, boss.y - boss.H - 2 + Math.sin(t * 3) * 3, 30);
+    } else if (boss) {
       const dying = boss.dead ? Math.min(1, (t - boss.deadT) / 1.6) : 0;
       c.save(); c.globalAlpha = 1 - dying;
       c.fillStyle = 'rgba(80,20,140,.25)'; c.beginPath(); c.ellipse(boss.x, GROUND + 2, 80, 10, 0, 0, 7); c.fill();
