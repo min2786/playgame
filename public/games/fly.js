@@ -586,6 +586,7 @@ function mount(el, api, vs) {
     const w = Math.round(GW * R), th = GW * im.naturalHeight / im.naturalWidth, h = Math.round(th * R);
     const a = document.createElement('canvas'); a.width = w; a.height = h; const x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
     const b = document.createElement('canvas'); b.width = w; b.height = h; const y = b.getContext('2d'); y.translate(0, h); y.scale(1, -1); y.drawImage(a, 0, 0);
+    if (BGP.a) { BGP.a.width = 0; BGP.b.width = 0; }
     BGP.key = key; BGP.a = a; BGP.b = b; BGP.th = th; return BGP;
   }
   let tintG = null, tintK = -1;
@@ -782,7 +783,7 @@ function mount(el, api, vs) {
     }
   } else menu();
   raf = requestAnimationFrame(frame);
-  return { pause, destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); clearTimeout(bannerT); if (state === 'play' || state === 'pause') endRun(); } };
+  return { pause, destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); if (BGP.a) { BGP.a.width = 0; BGP.b.width = 0; } cv.width = 0; ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); clearTimeout(bannerT); if (state === 'play' || state === 'pause') endRun(); } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.fly = { mount };

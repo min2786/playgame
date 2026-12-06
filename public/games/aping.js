@@ -169,6 +169,7 @@ function mount(el, api, vs) {
   let bgTheme = -1;
   function buildBg(th0 = Math.max(0, bgTheme)) {
     if (!bgImg || (th0 === bgTheme && bgA && bgA._sc === sc)) return;
+    if (bgA) { bgA.width = 0; bgB.width = 0; }
     bgTheme = th0; const r = BGS[th0], Hb = GROUND / BG_GR, Wb = r[2] * Hb / r[3];
     const th = Math.round(GH * sc * dpr), tw = Math.round(Wb * sc * dpr), hb = Math.round(Hb * sc * dpr); TW = Wb;
     bgA = document.createElement('canvas'); bgA.width = tw; bgA.height = th; bgA._sc = sc; const a = bgA.getContext('2d'); a.imageSmoothingQuality = 'high'; a.drawImage(bgImg, r[0], r[1] + 1, r[2], r[3] - 2, 0, 0, tw, hb);
@@ -792,7 +793,7 @@ function mount(el, api, vs) {
   raf = requestAnimationFrame(frame);
   return {
     pause,
-    destroy() {
+    destroy() { [bgA, bgB, cv].forEach(x => { if (x) { x.width = 0; x.height = 0; } });
       cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(bannerT); clearTimeout(talkT);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', onVis);
       if (!CO && (state === 'play' || state === 'pause')) record();

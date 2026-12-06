@@ -174,7 +174,7 @@ function mount(el, api) {
     root.style.transformOrigin = '0 0'; root.style.transform = rot ? `translateX(${sw}px) rotate(90deg)` : 'none';
     root.style.setProperty('--u', (ih / 100) + 'px');
     sc = ih / GH; GW = iw / sc;
-    cv.width = Math.round(iw * dpr); cv.height = Math.round(ih * dpr);
+    const nw = Math.round(iw * dpr), nh = Math.round(ih * dpr); if (cv.width !== nw || cv.height !== nh) { cv.width = nw; cv.height = nh; }
     // 공격(타자 뒤에서): 존은 가운데 조금 오른쪽, 인우는 왼쪽 앞
     const zx = GW * .57;
     G.A = { zx, z: { x0: zx - 33, x1: zx + 33, y0: 222, y1: 298 }, pit: { x: zx + GW * .03, y: 206 }, rel: { x: zx + GW * .03 + 6, y: 176 }, bat: { x: GW * .31, y: 372 } };
@@ -207,11 +207,13 @@ function mount(el, api) {
     let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     c.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 40; i++) c.fillRect(rnd() * GW, rnd() * 70, 1.2, 1.2);
   }
+  let bgKey = '';
   function paintBg() {
     if (!iw) return;
+    const key = cv.width + 'x' + cv.height + ':' + (loaded === 2 ? 1 : 0); if (key === bgKey && bgA) return; bgKey = key;
     const k = sc * dpr, A = G.A, D = G.D;
     // 공격: 외야 쪽을 바라봄
-    bgA = document.createElement('canvas'); bgA.width = cv.width; bgA.height = cv.height;
+    bgA = bgA || document.createElement('canvas'); bgA.width = cv.width; bgA.height = cv.height;
     let c = bgA.getContext('2d'); c.scale(k, k); sky(c);
     c.fillStyle = '#1e2f66'; c.beginPath(); c.moveTo(0, 168); c.lineTo(0, 92); c.quadraticCurveTo(GW / 2, 60, GW, 92); c.lineTo(GW, 168); c.fill();
     crowd(c, 0, GW, 98, 8, 7, 2.6, 7);
@@ -235,7 +237,7 @@ function mount(el, api) {
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.5; c.strokeRect(A.zx - 150, 318, 110, 60); c.strokeRect(A.zx + 40, 318, 110, 60);
     c.fillStyle = '#fff'; c.beginPath(); c.moveTo(A.zx - 30, 346); c.lineTo(A.zx + 30, 346); c.lineTo(A.zx + 26, 356); c.lineTo(A.zx, 364); c.lineTo(A.zx - 26, 356); c.closePath(); c.fill();
     // 수비: 홈 쪽을 바라봄
-    bgD = document.createElement('canvas'); bgD.width = cv.width; bgD.height = cv.height;
+    bgD = bgD || document.createElement('canvas'); bgD.width = cv.width; bgD.height = cv.height;
     c = bgD.getContext('2d'); c.scale(k, k); sky(c);
     c.fillStyle = '#1e2f66'; c.fillRect(0, 60, GW, 150);
     crowd(c, 0, GW, 70, 13, 7.4, 2.8, 19);
@@ -712,7 +714,8 @@ function mount(el, api) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (scene !== 'game') { c.fillStyle = '#0d1b3d'; c.fillRect(0, 0, cv.width, cv.height); return; }
     let sx = 0; if (shake && t - shake < .18) sx = Math.sin((t - shake) * 80) * 3 * (1 - (t - shake) / .18);
-    const bg = M.half === 'atk' ? bgA : bgD; if (bg) c.drawImage(bg, sx * k, 0);
+    c.fillStyle = '#0d1b3d'; c.fillRect(0, 0, cv.width, cv.height);
+    const bg = M.half === 'atk' ? bgA : bgD; if (bg && bg.width) c.drawImage(bg, 0, 0, bg.width, bg.height, sx * k, 0, cv.width, cv.height);
     c.setTransform(k, 0, 0, k, sx * k, 0);
     if (M.half === 'atk') drawAtk(c); else drawDef(c);
     fx.forEach(f => { const a = (t - f.t0) / f.life; fxd(c, f.k, f.x, f.y, f.s * (.7 + a * .5), 1 - a * a); });
@@ -737,7 +740,7 @@ function mount(el, api) {
 
   const ro = new ResizeObserver(layout); ro.observe(el); layout();
   raf = requestAnimationFrame(frame);
-  return { pause, destroy() { clearTimeout(msg.t); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); document.removeEventListener('visibilitychange', onVis); try { if (document.fullscreenElement) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} } };
+  return { pause, destroy() { [bgA, bgD, cv].forEach(x => { if (x) { x.width = 0; x.height = 0; } }); clearTimeout(msg.t); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); document.removeEventListener('visibilitychange', onVis); try { if (document.fullscreenElement) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {} } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.baseball = { mount };
