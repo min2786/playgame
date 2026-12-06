@@ -123,6 +123,16 @@ const DECO_H = { o_tree: 128, o_tree2: 122, o_lamp: 112, o_banner: 96, o_banner2
 let atlasImg = null, bgImg = null, animImg = null, enemyImg = null;
 const loadP = Promise.all([['assets/ap-atlas.webp?v=21', i => atlasImg = i], ['assets/ap-bg.webp?v=21', i => bgImg = i], ['assets/ap-anim.webp?v=21', i => animImg = i], ['assets/ap-enemy.webp?v=21', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
 
+/* 친구 위치: 받은 위치를 0.12초 늦게 이어 그려서 끊김 없이 */
+function snapPush(m, x, y) { const b = m.buf || (m.buf = []), now = performance.now(); b.push({ at: now, x, y }); if (b.length > 8) b.shift(); }
+function snapAt(m) {
+  const b = m.buf; if (!b || !b.length) return;
+  const rt = performance.now() - 120;
+  if (rt <= b[0].at) { m.x = b[0].x; m.y = b[0].y; return; }
+  for (let i = b.length - 1; i > 0; i--) { const p = b[i - 1], q = b[i]; if (rt >= p.at && rt <= q.at) { const k = (rt - p.at) / Math.max(1, q.at - p.at); m.x = p.x + (q.x - p.x) * k; m.y = p.y + (q.y - p.y) * k; return; } }
+  const q = b[b.length - 1], p = b[b.length - 2] || q, over = Math.min(100, rt - q.at), dt = Math.max(1, q.at - p.at);
+  m.x = q.x + (q.x - p.x) / dt * over; m.y = q.y + (q.y - p.y) / dt * over;
+}
 function mount(el, api, vs) {
   if (!document.getElementById('ap-css')) { const s = document.createElement('style'); s.id = 'ap-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="apg"><canvas></canvas>
@@ -270,7 +280,7 @@ function mount(el, api, vs) {
   let recorded = false;
   function startStage(s) {
     stage = s; stageScore0 = score; recorded = false; buildStage(s); buildBg(THEME[s - 1]); gbul = [];
-    if (CO) { CO.dead = false; CO.pend = {}; P.max = P.hp = [7, 5, 5, 4][CO.dif]; P.inv = 2; Object.values(CO.mates).forEach(m => { m.alive = true; m.x = m.tx = 200; }); }
+    if (CO) { CO.dead = false; CO.pend = {}; P.max = P.hp = [7, 5, 5, 4][CO.dif]; P.inv = 2; Object.values(CO.mates).forEach(m => { m.alive = true; m.x = m.tx = 200; m.buf = []; }); }
     hideMenu(); state = 'play'; last = 0; t = 0;
     K('boss').hidden = true; K('quest').classList.remove('on');
     q('.av').src = pic(H().av);
@@ -706,7 +716,7 @@ function mount(el, api, vs) {
     c.globalAlpha = 1;
   }
   function coopTick(dt) {
-    for (const m of Object.values(CO.mates)) { const k = Math.min(1, dt * 14); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; }
+    for (const m of Object.values(CO.mates)) snapAt(m);
     for (const b of gbul) { b.x += b.vx * dt; b.y += b.vy * dt; for (const e of enemies) if (!e.dead && Math.abs(b.x - e.x) < e.d.h * .5 && b.y > e.y - e.d.h - 10 && b.y < e.y + 8) { b.dead = true; break; } if (!b.dead && boss && !boss.dead && Math.abs(b.x - boss.x) < boss.W * .5 && b.y > boss.y - boss.H && b.y < boss.y - 5) b.dead = true; }
     gbul = gbul.filter(b => !b.dead && t - b.t0 < 1.4);
     if (t - CO.sendT > .08) {
@@ -746,7 +756,7 @@ function mount(el, api, vs) {
     const mate = CO.mates[m.from];
     if (m.e === 'gone') { delete CO.mates[m.from]; CO.n = Math.max(1, CO.n - 1); return; }
     if (!mate) return;
-    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = Math.min(GROUND, +m.y || GROUND); mate.face = m.f < 0 ? -1 : 1; mate.an = String(m.a || 'idle').slice(0, 6); mate.fi = Math.max(0, Math.min(8, m.i | 0)); mate.hero = Math.max(0, Math.min(3, m.h | 0)); if (!mate.alive && m.l) { mate.x = mate.tx; mate.y = mate.ty; } mate.alive = !!m.l; mate.inv = m.v | 0; return; }
+    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = Math.min(GROUND, +m.y || GROUND); mate.face = m.f < 0 ? -1 : 1; mate.an = String(m.a || 'idle').slice(0, 6); mate.fi = Math.max(0, Math.min(8, m.i | 0)); mate.hero = Math.max(0, Math.min(3, m.h | 0)); if (!mate.alive && m.l) mate.buf = []; snapPush(mate, mate.tx, mate.ty); mate.alive = !!m.l; mate.inv = m.v | 0; return; }
     if (m.e === 'b' && state === 'play') { const ang = [0, -Math.PI / 4, -Math.PI / 2][Math.max(0, Math.min(2, m.a | 0))], f = m.f < 0 ? -1 : 1; for (let i = 0; i < (m.n === 3 ? 3 : 1); i++) { const a = ang + (i - (m.n === 3 ? 1 : 0)) * .26; gbul.push({ x: +m.x || 0, y: +m.y || 0, vx: Math.cos(a) * 560 * f, vy: Math.sin(a) * 560, t0: t }); } return; }
     if (m.e === 'h' && Array.isArray(m.l) && state === 'play') {
       for (const [id, d0] of m.l.slice(0, 60)) {

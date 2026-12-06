@@ -128,6 +128,16 @@ const ITEM = { P: 'i_P', B: 'i_B', H: 'i_heart', S: 'i_shield', U: 'i_up', G: 'i
 let atlasImg = null;
 const atlasP = new Promise(res => { const im = new Image(); im.onload = () => { atlasImg = im; res(true); }; im.onerror = () => res(false); im.src = 'assets/fly-atlas2.webp'; });
 const bgCache = {};
+/* 친구 위치: 받은 위치를 0.12초 늦게 이어 그려서 끊김 없이 */
+function snapPush(m, x, y) { const b = m.buf || (m.buf = []), now = performance.now(); b.push({ at: now, x, y }); if (b.length > 8) b.shift(); }
+function snapAt(m) {
+  const b = m.buf; if (!b || !b.length) return;
+  const rt = performance.now() - 120;
+  if (rt <= b[0].at) { m.x = b[0].x; m.y = b[0].y; return; }
+  for (let i = b.length - 1; i > 0; i--) { const p = b[i - 1], q = b[i]; if (rt >= p.at && rt <= q.at) { const k = (rt - p.at) / Math.max(1, q.at - p.at); m.x = p.x + (q.x - p.x) * k; m.y = p.y + (q.y - p.y) * k; return; } }
+  const q = b[b.length - 1], p = b[b.length - 2] || q, over = Math.min(100, rt - q.at), dt = Math.max(1, q.at - p.at);
+  m.x = q.x + (q.x - p.x) / dt * over; m.y = q.y + (q.y - p.y) / dt * over;
+}
 function bgImg(name) { if (!bgCache[name]) { const im = new Image(); im.src = `assets/bg/${name}.webp`; bgCache[name] = im; } return bgCache[name]; }
 
 function mount(el, api, vs) {
@@ -141,7 +151,7 @@ function mount(el, api, vs) {
   const root = el.firstElementChild, q = s => root.querySelector(s), K = k => q(`[data-k="${k}"]`);
   const cv = q('canvas'), ctx = cv.getContext('2d');
   const sfx = api.sfx;
-  let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), sc = 1, ox = 0, oy = 0, R = 1;
+  let W = 0, H = 0, dpr = Math.min(matchMedia('(pointer:coarse)').matches ? 1.5 : 2, window.devicePixelRatio || 1), sc = 1, ox = 0, oy = 0, R = 1;
   const A = {}, SH = {}, CL = [];
 
   /* ---------- 그림 ---------- */
@@ -170,8 +180,13 @@ function mount(el, api, vs) {
     const r = root.getBoundingClientRect(); W = r.width; H = r.height;
     cv.width = W * dpr; cv.height = H * dpr;
     sc = Math.min(W / GW, H / GH); ox = (W - GW * sc) / 2; oy = (H - GH * sc) / 2; R = sc * dpr;
+    if (Math.abs(R - lastR) < .001 && CL.length) return sizeHud(); lastR = R;
     CL.length = 0;
     for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); c.width = Math.ceil(220 * R); c.height = Math.ceil(130 * R); const x = c.getContext('2d'); x.scale(R, R); drawCloud(x, 220, 130, 101 + i * 37); CL.push({ c, w: 220, h: 130 }); }
+    sizeHud();
+  }
+  let lastR = 0;
+  function sizeHud() {
     const top = K('top'), bot = K('bot'), sb = K('stagebar');
     top.style.left = ox + 'px'; top.style.width = GW * sc + 'px'; top.style.top = oy + 'px';
     bot.style.left = ox + 'px'; bot.style.width = GW * sc + 'px'; bot.style.bottom = oy + 'px';
@@ -565,22 +580,31 @@ function mount(el, api, vs) {
 
   function spr(c, s, x, y, k = 1) { c.drawImage(s.c, x - s.w * k / 2, y - s.h * k / 2, s.w * k, s.h * k); }
   function flashSpr(c, s, x, y, k = 1) { c.globalAlpha = .5; c.globalCompositeOperation = 'lighter'; spr(c, s, x, y, k); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
+  const BGP = {};
+  function bgPre(im) {
+    const key = im.src + '|' + R; if (BGP.key === key) return BGP;
+    const w = Math.round(GW * R), th = GW * im.naturalHeight / im.naturalWidth, h = Math.round(th * R);
+    const a = document.createElement('canvas'); a.width = w; a.height = h; const x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h);
+    const b = document.createElement('canvas'); b.width = w; b.height = h; const y = b.getContext('2d'); y.translate(0, h); y.scale(1, -1); y.drawImage(a, 0, 0);
+    BGP.key = key; BGP.a = a; BGP.b = b; BGP.th = th; return BGP;
+  }
+  let tintG = null, tintK = -1;
   function draw() {
     const c = ctx, st = ST();
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#0b1430'; c.fillRect(0, 0, W, H);
-    c.setTransform(R, 0, 0, R, ox * dpr, oy * dpr); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.setTransform(R, 0, 0, R, ox * dpr, oy * dpr); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
     c.save(); c.beginPath(); c.rect(0, 0, GW, GH); c.clip();
     // 배경 (위아래로 뒤집어 이어 붙여 끊김 없이 흐름)
     const im = bgImg(st.bg);
     if (im.complete && im.naturalWidth) {
-      const th = GW * im.naturalHeight / im.naturalWidth, off = (scroll * BGV) % (th * 2);
+      const bp = bgPre(im), th = bp.th, off = (scroll * BGV) % (th * 2);
       for (let k = 0; k < Math.ceil(GH / th) + 3; k++) {
         const ty = GH - th * (k + 1) + off;
         if (ty > GH || ty + th < 0) continue;
-        if (k % 2) { c.save(); c.translate(0, ty + th); c.scale(1, -1); c.drawImage(im, 0, 0, GW, th + .5); c.restore(); } else c.drawImage(im, 0, ty, GW, th + .5);
+        c.drawImage(k % 2 ? bp.b : bp.a, 0, Math.round(ty * R) / R, GW, th + 1 / R);
       }
     } else { c.fillStyle = '#3d7cc9'; c.fillRect(0, 0, GW, GH); }
-    const tn = TINT[st.loop]; if (tn) { const g = c.createLinearGradient(0, 0, 0, GH); g.addColorStop(0, tn[0]); g.addColorStop(1, tn[1]); c.fillStyle = g; c.fillRect(0, 0, GW, GH); }
+    const tn = TINT[st.loop]; if (tn) { if (tintK !== st.loop) { tintK = st.loop; tintG = c.createLinearGradient(0, 0, 0, GH); tintG.addColorStop(0, tn[0]); tintG.addColorStop(1, tn[1]); } c.fillStyle = tintG; c.fillRect(0, 0, GW, GH); }
     // 땅 위 적
     enemies.forEach(e => { if (!e.p || !e.ground || !A[e.type]) return; spr(c, A[e.type], e.p.x, e.p.y); if (e.flash && t - e.flash < .06) flashSpr(c, A[e.type], e.p.x, e.p.y); });
     // 그림자
@@ -645,7 +669,7 @@ function mount(el, api, vs) {
   function coopTick(dt) {
     // 친구 비행기: 받은 위치로 부드럽게, 총알은 보기용
     for (const m of Object.values(CO.mates)) {
-      m.x += (m.tx - m.x) * Math.min(1, dt * 12); m.y += (m.ty - m.y) * Math.min(1, dt * 12);
+      snapAt(m);
       if (!m.alive) continue;
       m.fire -= dt;
       if (m.fire <= 0) { m.fire = .11; const g = (x, vx) => gbul.push({ x, y: m.y - 20, vx, vy: -560 }); g(m.x - 5, 0); g(m.x + 5, 0); if (m.pw >= 2) { g(m.x - 10, -90); g(m.x + 10, 90); } if (m.pw >= 3) { g(m.x - 15, 0); g(m.x + 15, 0); } }
@@ -684,7 +708,7 @@ function mount(el, api, vs) {
     const mate = CO.mates[m.from];
     if (m.e === 'gone') { delete CO.mates[m.from]; return; }
     if (!mate) return;
-    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = +m.y || 0; mate.pw = Math.max(1, Math.min(4, m.w | 0)); mate.pl = Math.max(0, Math.min(PLANES.length - 1, m.l | 0)); mate.alive = !!m.a; mate.inv = m.i | 0; return; }
+    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = +m.y || 0; snapPush(mate, mate.tx, mate.ty); mate.pw = Math.max(1, Math.min(4, m.w | 0)); mate.pl = Math.max(0, Math.min(PLANES.length - 1, m.l | 0)); mate.alive = !!m.a; mate.inv = m.i | 0; return; }
     if (m.e === 'h' && Array.isArray(m.l)) {
       for (const [id, d0] of m.l) {
         const d = Math.max(0, Math.min(999, +d0 || 0));

@@ -1,5 +1,5 @@
 /* 최씨네 게임장 오프라인 캐시: 페이지는 새 버전 먼저, 나머지 파일은 저장본 먼저 */
-const CACHE = 'choi-arcade-v21';
+const CACHE = 'choi-arcade-v22';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'games/tetris.js', 'games/tblock.js', 'games/spot.js', 'games/bomb.js', 'assets/sound/bomb-bgm.mp3', 'assets/sound/bomb-throw.mp3', 'assets/sound/bomb-boom.mp3', 'games/rhythm.js', 'games/fly.js', 'games/mole.js', 'games/aping.js', 'assets/ap-atlas.webp?v=21', 'assets/ap-bg.webp?v=21', 'assets/ap-anim.webp?v=21', 'assets/ap-enemy.webp?v=21', 'assets/aping-card.webp', 'assets/fly-atlas2.webp', 'assets/fly-card.webp', 'assets/bg/01-clouds.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
