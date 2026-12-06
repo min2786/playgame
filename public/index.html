@@ -713,13 +713,13 @@ const VS={ws:null,game:null,timer:0,botT:0,ping:0,
 };
 API.vs=VS;
 /* ================= 같이 하기: 대기실과 방 ================= */
-const MULTI=['mole','rhythm','fly','bomb','spot'];
-const COOP=['fly','bomb'];
+const MULTI=['mole','rhythm','fly','bomb','aping','spot'];
+const COOP=['fly','bomb','aping'];
 const MTITLES=['누구나 환영해요','처음 해 봐요','고수 모여라','가족끼리 놀아요','한 판만 해요','친구 구해요'];
 const BOT_RATE={mole:85,rhythm:190};
-const NOBOT=['spot','fly','bomb'];
+const NOBOT=['spot','fly','bomb','aping'];
 const MDIF=['쉬움','보통','어려움','초고수'];
-const MGDESC={mole:'45초 동안 누가 많이 잡나',rhythm:'같은 곡, 점수 높은 사람이 1등',fly:'다 같이 한 화면에서 보스를 물리쳐요',bomb:'같은 폭탄을 다 같이 막아요. 유리창은 팀이 같이 써요',spot:'먼저 찾는 사람이 점수'};
+const MGDESC={mole:'45초 동안 누가 많이 잡나',rhythm:'같은 곡, 점수 높은 사람이 1등',fly:'다 같이 한 화면에서 보스를 물리쳐요',bomb:'같은 폭탄을 다 같이 막아요. 유리창은 팀이 같이 써요',spot:'먼저 찾는 사람이 점수',aping:'같은 세상에서 같이 달리며 보스를 물리쳐요'};
 const LOCK='<svg class="lockic" viewBox="0 0 20 20" aria-label="비밀번호 방"><rect x="3" y="9" width="14" height="10" rx="2.5" fill="#6a70a0"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="#6a70a0" stroke-width="2.2"/></svg>';
 const CROWN='<svg class="crown" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 19 L5 6 L12 12 L17 3 L22 12 L29 6 L31 19Z" fill="#ffd447" stroke="#c98a00" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const gInfo=id=>{const g=GAMES.find(x=>x.id===id)||{name:id,c:'#888',d:'#555'};return g};

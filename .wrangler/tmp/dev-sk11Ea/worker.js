@@ -227,8 +227,8 @@ var Arena = class extends DurableObject {
     this.leave(ws);
   }
 };
-var MULTI_GAMES = ["mole", "rhythm", "fly", "bomb", "spot"];
-var NO_BOTS = ["spot", "fly", "bomb"];
+var MULTI_GAMES = ["mole", "rhythm", "fly", "bomb", "aping", "spot"];
+var NO_BOTS = ["spot", "fly", "bomb", "aping"];
 var ROOM_TITLES = 6;
 var ROOM_MAX = 5;
 var ROOMS_LIMIT = 60;

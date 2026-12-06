@@ -121,9 +121,9 @@ const DECOS = [['o_tree', 'o_tree2', 'o_bush', 'o_ball1', 'o_ball2', 'o_sign', '
 const ITEMS = { i_star: '별', i_heart: '하트', i_crown: '왕관', i_wing: '날개', i_potion: '물약', i_bag: '금화', i_chest: '보물상자', i_gem: '보석', i_shield: '방패', i_watch: '시계', i_magnet: '자석', i_badge: '날개 배지' };
 const DECO_H = { o_tree: 128, o_tree2: 122, o_lamp: 112, o_banner: 96, o_banner2: 96, o_sign: 74, o_bush: 56, o_ball1: 76, o_ball2: 70, o_bench: 34, o_fence: 50, o_fountain: 88, o_pillar: 96, o_arch: 118, o_ctree: 80, o_crys1: 62, o_crys2: 58, o_portal: 100, o_flowers: 40 };
 let atlasImg = null, bgImg = null, animImg = null, enemyImg = null;
-const loadP = Promise.all([['assets/ap-atlas.webp', i => atlasImg = i], ['assets/ap-bg.webp', i => bgImg = i], ['assets/ap-anim.webp', i => animImg = i], ['assets/ap-enemy.webp', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
+const loadP = Promise.all([['assets/ap-atlas.webp?v=21', i => atlasImg = i], ['assets/ap-bg.webp?v=21', i => bgImg = i], ['assets/ap-anim.webp?v=21', i => animImg = i], ['assets/ap-enemy.webp?v=21', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
 
-function mount(el, api) {
+function mount(el, api, vs) {
   if (!document.getElementById('ap-css')) { const s = document.createElement('style'); s.id = 'ap-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="apg"><canvas></canvas>
     <div class="hud"><div class="me"><img class="av" data-ui="ui_av" alt=""><div><div class="hearts" data-k="hearts" role="img" aria-label="하트"></div><div class="gauge" data-k="gauge" role="img" aria-label="친구 부르기 게이지"><i data-k="gfill" style="width:0"></i></div></div></div>
@@ -176,6 +176,18 @@ function mount(el, api) {
   let hero = Math.max(0, Math.min(3, data().hero | 0)), unlocked = Math.max(1, Math.min(LAST, data().lvl || 1)), pickStage = unlocked;
   let state = 'menu', t = 0, last = 0, raf = 0, stage = 1, score = 0, stageScore0 = 0, stars = 0;
   let P, enemies, ebul, bul, items, plats, deco, fx, pops, spawns, friends, boss, door, camX = 0, lenX = 2400, arena = 0, gauge = 0;
+  /* ---------- 협동: 같은 세상을 각자 돌리고, 피해·처치·위치만 주고받아요 ---------- */
+  const CO = vs && vs.multi ? { mates: {}, n: 1, out: {}, pend: {}, sendT: 0, sT: 0, dead: false, over: false, first: 1, last: 5, dif: Math.max(0, Math.min(3, vs.dif ?? 1)) } : null;
+  if (CO) { (vs.players || []).forEach(p => { if (p.id !== vs.me && !p.bot) CO.mates[p.id] = { id: p.id, name: p.name || '친구', hero: 0, x: 200, y: GROUND, tx: 200, ty: GROUND, face: 1, an: 'idle', fi: 0, alive: true, inv: 0 }; }); CO.n = 1 + Object.keys(CO.mates).length; CO.first = [1, 1, 6, 11][CO.dif]; CO.last = CO.first + 4; }
+  let gbul = [], eid = 0;
+  const coHit = (id, d) => { if (CO && id) CO.out[id] = (CO.out[id] || 0) + d; };
+  /* 적이 노릴 사람: 살아 있는 사람 중 가장 가까운 사람 */
+  function TG(x) {
+    if (!CO) return P;
+    let best = CO.dead ? null : P, bd = best ? Math.abs(P.x - x) : 1e9;
+    for (const m of Object.values(CO.mates)) if (m.alive && Math.abs(m.x - x) < bd) { bd = Math.abs(m.x - x); best = m; }
+    return best || P;
+  }
   let buffs = {}, shootCd = 0, keys = {}, joyX = 0, atkHeld = false, jumpQ = false, bannerT = 0, talkT = 0, seed = 1;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const H = () => HEROES[hero];
@@ -200,14 +212,14 @@ function mount(el, api) {
     const pool = STG[s - 1].pool;
     for (let x = 620; x < arena - 150; x += 240 + rnd() * 230 - Math.min(s, 10) * 9) {
       const n = 1 + (rnd() < .14 + s * .03 ? 1 : 0);
-      for (let i = 0; i < n; i++) { const type = pool[Math.floor(rnd() * pool.length)]; spawns.push({ type, x: x + i * 70 }); }
+      for (let i = 0; i < n; i++) { const type = pool[Math.floor(rnd() * pool.length)]; spawns.push({ type, x: x + i * 70, i: spawns.length }); }
     }
     door = null;
     P = { x: 200, y: GROUND, vx: 0, vy: 0, on: true, face: 1, inv: 0, hp: 5, jumps: 0, hurtT: -9, shootT: -9, max: 5, runPh: 0, airT: 0, landT: -9, deathT: -9, anim: 'idle' };
     camX = 0;
   }
   function addEnemy(type, x, y) {
-    const d = EN[type], e = { type, d, x, y: y ?? (d.fly ? 150 + rnd() * 70 : GROUND), by: 0, vx: 0, vy: 0, hp: Math.ceil(d.hp * (1 + (stage - 1) * .07)), t0: t, face: -1, flash: -9, cd: 1 + rnd() * 1.5 };
+    const d = EN[type], e = { type, d, x, y: y ?? (d.fly ? 150 + rnd() * 70 : GROUND), by: 0, vx: 0, vy: 0, hp: Math.ceil(d.hp * (1 + (stage - 1) * .07) * (CO ? 1 + .3 * (CO.n - 1) : 1)), t0: t, face: -1, flash: -9, cd: 1 + rnd() * 1.5 };
     e.by = e.y; enemies.push(e); return e;
   }
 
@@ -257,7 +269,8 @@ function mount(el, api) {
   function record() { if (score > 0 && !recorded) { recorded = true; api.result('aping', score, { lvl: unlocked, hero }); } }
   let recorded = false;
   function startStage(s) {
-    stage = s; stageScore0 = score; recorded = false; buildStage(s); buildBg(THEME[s - 1]);
+    stage = s; stageScore0 = score; recorded = false; buildStage(s); buildBg(THEME[s - 1]); gbul = [];
+    if (CO) { CO.dead = false; CO.pend = {}; P.max = P.hp = [7, 5, 5, 4][CO.dif]; P.inv = 2; Object.values(CO.mates).forEach(m => { m.alive = true; m.x = m.tx = 200; }); }
     hideMenu(); state = 'play'; last = 0; t = 0;
     K('boss').hidden = true; K('quest').classList.remove('on');
     q('.av').src = pic(H().av);
@@ -269,7 +282,7 @@ function mount(el, api) {
     showMenu(`<div class="pan"><h3>잠깐 멈춤</h3><p>STAGE ${lab(stage)} · 별 점수 ${score.toLocaleString('ko-KR')}</p><div class="row"><button class="go" data-a="resume" data-focus>계속하기</button></div><div class="row"><button class="sub" data-a="mute">${sfx.on ? '소리 끄기' : '소리 켜기'}</button><button class="sub" data-a="menu">처음 화면</button><button class="sub" data-a="quit">그만하기</button></div></div>`, true);
   }
   q('[data-a=pause]').addEventListener('click', pause);
-  const onVis = () => { if (document.hidden) pause(); };
+  const onVis = () => { if (document.hidden && !CO) pause(); };
   document.addEventListener('visibilitychange', onVis);
 
   /* ---------- 조작 ---------- */
@@ -321,10 +334,12 @@ function mount(el, api) {
     const aim = aimNow(), ang = [0, -Math.PI / 4, -Math.PI / 2][aim];
     const mk = (da) => { const a = ang + da, vx = Math.cos(a) * 560 * P.face, vy = Math.sin(a) * 560; bul.push({ k: 'f_heart', x: P.x + P.face * (aim === 2 ? 4 : 26), y: P.y - (aim === 2 ? 62 : aim === 1 ? 50 : 32), vx, vy, dmg: pw, t0: t, face: P.face }); };
     mk(0); if (tri) { mk(-.26); mk(.26); }
+    if (CO) vs.send({ e: 'b', x: Math.round(P.x + P.face * 26), y: Math.round(P.y - (aim === 2 ? 62 : aim === 1 ? 50 : 32)), a: aim, f: P.face, n: tri ? 3 : 1 });
     P.shootT = t; sfx.tone([1046, 1568], .035, 'triangle', .05);
   }
-  function hurtEnemy(e, dmg, fromSkill) {
-    e.hp -= dmg; e.flash = t;
+  function hurtEnemy(e, dmg, fromSkill, remote) {
+    e.hp -= dmg; e.flash = t; if (!remote && dmg > 0) coHit(e.id, dmg);
+    if (e.hp <= 0 && !e.dead && remote) { e.dead = true; e.dyingT = t; fx.push({ k: 'f_burst', x: e.x, y: e.y - e.d.h / 2, t0: t, life: .45, s: .7 }); return; }
     if (e.hp <= 0 && !e.dead) {
       e.dead = true; e.dyingT = t; addScore(e.d.pts); addGauge(fromSkill ? 0 : 10);
       fx.push({ k: 'f_burst', x: e.x, y: e.y - e.d.h / 2, t0: t, life: .45, s: .7 });
@@ -334,21 +349,23 @@ function mount(el, api) {
       sfx.noise(.1, .14, 2400); sfx.tone([784, 1175], .05, 'square', .06); hud();
     } else if (!e.dead) sfx.tone([660], .03, 'square', .04);
   }
-  function hurtBoss(d) {
-    if (!boss || boss.dead || !boss.in) return;
-    boss.hp -= d; boss.flash = t; addScore(10);
+  function hurtBoss(d, remote) {
+    if (!boss || boss.dead || (!boss.in && !remote)) return;
+    boss.hp -= d; boss.flash = t; if (!remote) { addScore(10); coHit('B' + stage, d); }
     if (boss.hp <= 0) {
       boss.dead = true; boss.deadT = t; ebul = []; enemies.forEach(e => hurtEnemy(e, 99, true));
       for (let i = 0; i < 8; i++) setTimeout(() => { if (!boss) return; fx.push({ k: i % 2 ? 'f_burst' : 'f_bigheart', x: boss.x + (Math.random() - .5) * boss.W, y: boss.y - 30 - Math.random() * boss.H * .7, t0: t, life: .6, s: 1.1 }); sfx.noise(.3, .3, 600); }, i * 180);
       addScore(boss.kind === 'queen' ? 3000 : 1200); sfx.tone([523, 659, 784, 1046, 1318, 1568], .1, 'triangle', .14);
-      setTimeout(() => { if (state !== 'play') return; if (stage >= LAST) ending(); else clearStage(); }, 2200);
+      if (CO && !remote) vs.send({ e: 'bk', s: stage });
+      setTimeout(() => { if (state !== 'play') return; if (CO) coClear(); else if (stage >= LAST) ending(); else clearStage(); }, 2200);
     }
     hud();
   }
   function hurtPlayer(src) {
-    if (t < P.inv || t < (buffs.shield || 0) || state !== 'play') return;
+    if (t < P.inv || t < (buffs.shield || 0) || state !== 'play' || (CO && CO.dead)) return;
     P.hp--; P.inv = t + 1.6; P.hurtT = t; P.vy = -280; P.vx = (src != null ? Math.sign(P.x - src) || -1 : -P.face) * 220; P.on = false;
     sfx.tone([330, 220], .1, 'sawtooth', .07); hud();
+    if (P.hp <= 0 && CO) { P.deathT = t; coopDown(); return; }
     if (P.hp <= 0) { P.deathT = t; state = 'over'; sfx.tone([523, 415, 330, 262], .16, 'triangle', .1); setTimeout(fail, 1500); }
   }
   function fail() {
@@ -392,14 +409,16 @@ function mount(el, api) {
     const g = solid(P.x, P.y, oy, P.vy); if (g != null) { P.y = g; P.vy = 0; if (!P.on) { P.on = true; P.jumps = 0; if (t - P.airT > .18) P.landT = t; } } else { if (P.on) P.airT = t; P.on = false; }
     P.runPh += dt * (7 + Math.abs(P.vx) / 15);
     if (P.y > GH + 80) { P.y = GROUND; P.vy = 0; hurtPlayer(); }
-    // 카메라
+    // 카메라 (협동에서 쓰러지면 친구를 따라가요)
+    if (CO && CO.dead) { const m = Object.values(CO.mates).find(x => x.alive); if (m) { P.x = m.x; P.y = GROUND; P.vy = 0; } }
     if (arena && P.x > arena - 40) camX += (Math.min(arena, Math.max(0, P.x - GW * .36)) - camX) * Math.min(1, dt * 4);
     else camX = Math.max(camX, Math.min(P.x - GW * .36, (arena || lenX + 160) - GW * (arena ? 0 : .7)));
     if (arena && (camX > arena - 2 || boss)) camX = arena;
     // 공격
-    shootCd -= dt; if (atkHeld && shootCd <= 0) { shoot(); shootCd = .26; }
+    shootCd -= dt; if (atkHeld && shootCd <= 0 && !(CO && CO.dead)) { shoot(); shootCd = .26; }
     // 적 등장
-    for (const s of spawns) if (!s.on && s.x < camX + GW + 80) { s.on = true; addEnemy(s.type, s.x); }
+    const lead = CO ? Math.max(camX, ...Object.values(CO.mates).filter(m => m.alive).map(m => m.x - GW * .36)) : camX;
+    for (const s of spawns) if (!s.on && s.x < lead + GW + 80) { s.on = true; const e = addEnemy(s.type, s.x); e.id = 'S' + s.i; if (CO && CO.pend[e.id]) { e.hp -= CO.pend[e.id]; delete CO.pend[e.id]; if (e.hp <= 0) hurtEnemy(e, 0, false, true); } }
     // 보스 등장
     if (arena && !boss && camX >= arena - 1) {
       boss = makeBoss();
@@ -425,22 +444,22 @@ function mount(el, api) {
     // 적
     for (const e of enemies) {
       if (e.dead) continue;
-      const d = e.d, a = t - e.t0, toP = Math.sign(P.x - e.x) || -1; e.face = toP;
+      const d = e.d, a = t - e.t0, T = TG(e.x), toP = Math.sign(T.x - e.x) || -1; e.face = toP;
       if (d.ai === 'walk') e.x += toP * d.spd * dt * slow;
       if (d.ai === 'hop') { e.cd -= dt * slow; if (e.y >= GROUND && e.cd <= 0) { e.vy = -380; e.vx = toP * d.spd * 1.4; e.cd = 1.1; } e.vy += 1300 * dt; e.y += e.vy * dt * slow; e.x += e.vx * dt * slow; if (e.y >= GROUND) { e.y = GROUND; e.vy = 0; e.vx = 0; } }
       if (d.ai === 'float') { e.x += toP * d.spd * dt * slow; e.y = e.by + Math.sin(a * 2.2) * 26; }
-      if (d.ai === 'swoop') { const dx = Math.abs(P.x - e.x); e.x += toP * d.spd * dt * slow; e.y += ((dx < 200 ? P.y - 40 : e.by) - e.y) * Math.min(1, dt * (dx < 200 ? 2.4 : 1.2)) * slow; }
+      if (d.ai === 'swoop') { const dx = Math.abs(T.x - e.x); e.x += toP * d.spd * dt * slow; e.y += ((dx < 200 ? T.y - 40 : e.by) - e.y) * Math.min(1, dt * (dx < 200 ? 2.4 : 1.2)) * slow; }
       if (d.ai === 'jump') { e.cd -= dt * slow; if (e.y >= GROUND && e.cd <= 0) { e.vy = -520; e.cd = 1.4; } e.vy += 1300 * dt; e.y += e.vy * dt * slow; e.x += toP * d.spd * dt * slow * (e.y < GROUND ? 1 : .3); if (e.y >= GROUND) { e.y = GROUND; e.vy = 0; } }
       if (d.ai === 'roll') { e.x -= d.spd * dt * slow; e.rotA = (e.rotA || 0) - dt * 6 * slow; }
       if (d.ai === 'turret' || d.ai === 'shooter') {
-        if (d.ai === 'shooter') { e.x += toP * d.spd * dt * slow * (Math.abs(P.x - e.x) > 160 ? 1 : -.4); if (d.fly) e.y = e.by + Math.sin(a * 1.6) * 20; }
+        if (d.ai === 'shooter') { e.x += toP * d.spd * dt * slow * (Math.abs(T.x - e.x) > 160 ? 1 : -.4); if (d.fly) e.y = e.by + Math.sin(a * 1.6) * 20; }
         e.cd -= dt * slow;
-        if (e.cd <= 0 && Math.abs(P.x - e.x) < GW * .8) { e.atkT = t; e.cd = d.ai === 'turret' ? 2.4 : 2.8; const ang = Math.atan2(P.y - 50 - (e.y - d.h / 2), P.x - e.x); ebul.push({ x: e.x, y: e.y - d.h / 2, vx: Math.cos(ang) * 170, vy: Math.sin(ang) * 170, r: 9, col: d.ai === 'turret' ? '#ff6fb5' : '#7a3fc8' }); }
+        if (e.cd <= 0 && Math.abs(T.x - e.x) < GW * .8) { e.atkT = t; e.cd = d.ai === 'turret' ? 2.4 : 2.8; const ang = Math.atan2(T.y - 50 - (e.y - d.h / 2), T.x - e.x); ebul.push({ x: e.x, y: e.y - d.h / 2, vx: Math.cos(ang) * 170, vy: Math.sin(ang) * 170, r: 9, col: d.ai === 'turret' ? '#ff6fb5' : '#7a3fc8' }); }
       }
-      if (e.x < camX - 120) e.dead = true;
+      if (e.x < camX - 120 && (!CO || Object.values(CO.mates).every(m => !m.alive || e.x < m.x - GW))) e.dead = true;
       // 밟기 / 부딪히기
       const ex = Math.abs(P.x - e.x), top = e.y - d.h;
-      if (ex < d.h * .55 && P.y > top && P.y - 80 < e.y) {
+      if (!(CO && CO.dead) && ex < d.h * .55 && P.y > top && P.y - 80 < e.y) {
         if (P.vy > 60 && oy <= top + 14 && !d.spike) { hurtEnemy(e, 3); P.vy = -430; P.jumps = 1; addGauge(4); fx.push({ k: 'f_burst', x: e.x, y: top + 6, t0: t, life: .3, s: .45 }); }
         else if (!(ex > d.h * .45)) hurtPlayer(e.x);
       }
@@ -449,16 +468,16 @@ function mount(el, api) {
     // 보스
     if (boss && !boss.dead && boss.kind === 'giant') giantAct(dt, slow, oy);
     else if (boss && !boss.dead) {
-      const a = t - boss.t0, bx = arena + GW * .68;
+      const T = TG(boss.x), a = t - boss.t0, bx = arena + GW * .68;
       if (a < 2.2) { boss.x = bx + (1 - a / 2.2) * 260; boss.y = 290; }
       else { boss.in = true; boss.x = bx + Math.sin(a * .7) * 60; boss.y = 290 - Math.abs(Math.sin(a * .9)) * 30; }
       if (boss.in) {
         boss.cd -= dt * slow;
         if (boss.cd <= 0) {
           const pat = boss.pat++ % 3, hard = boss.hp < boss.max / 2;
-          if (pat === 0) { const n = hard ? 7 : 5; for (let i = 0; i < n; i++) { const ang = Math.atan2(P.y - 60 - (boss.y - 150), P.x - boss.x) + (i - (n - 1) / 2) * .16; ebul.push({ x: boss.x - 40, y: boss.y - 150, vx: Math.cos(ang) * 190, vy: Math.sin(ang) * 190, r: 11, col: '#8a3fe0' }); } }
+          if (pat === 0) { const n = hard ? 7 : 5; for (let i = 0; i < n; i++) { const ang = Math.atan2(T.y - 60 - (boss.y - 150), T.x - boss.x) + (i - (n - 1) / 2) * .16; ebul.push({ x: boss.x - 40, y: boss.y - 150, vx: Math.cos(ang) * 190, vy: Math.sin(ang) * 190, r: 11, col: '#8a3fe0' }); } }
           if (pat === 1) { for (let i = 0; i < Math.min(hard ? 3 : 2, 4 - enemies.length); i++) { const e = addEnemy(i % 2 ? 'mage' : 'bee', boss.x - 60 - i * 40, i % 2 ? undefined : 120 + i * 50); e.by = e.y; } }
-          if (pat === 2) { for (let i = 0; i < (hard ? 2 : 1); i++) fx.push({ k: 'f_circle', warn: 1, x: P.x + i * 120 * (Math.random() < .5 ? -1 : 1), y: GROUND - 6, t0: t, life: 1.4, s: .9 }); }
+          if (pat === 2) { for (let i = 0; i < (hard ? 2 : 1); i++) fx.push({ k: 'f_circle', warn: 1, x: T.x + i * 120 * (Math.random() < .5 ? -1 : 1), y: GROUND - 6, t0: t, life: 1.4, s: .9 }); }
           boss.cd = hard ? 1.7 : 2.3; sfx.tone([294, 247], .1, 'sawtooth', .05);
         }
         if (Math.abs(P.x - boss.x) < 70 && P.y > boss.y - 200) hurtPlayer(boss.x);
@@ -475,45 +494,49 @@ function mount(el, api) {
       if (it.fall) { it.vy += 900 * dt; it.y += it.vy * dt; if (it.y >= GROUND - 20) { it.y = GROUND - 20; it.vy = 0; it.fall = 0; } }
       const dx = P.x - it.x, dy = (P.y - 46) - it.y, d = Math.hypot(dx, dy);
       if (mag && it.k === 'i_star' && d < 230) { it.x += dx * dt * 6; it.y += dy * dt * 6; }
-      if (d < 38) { it.got = true; pickup(it); }
+      if (d < 38 && !(CO && CO.dead)) { it.got = true; pickup(it); }
     }
     items = items.filter(i => !i.got);
+    if (CO) coopTick(dt);
     // 문
     if (door && Math.abs(P.x - door.x) < 40 && state === 'play') clearStage();
     fx = fx.filter(f => t - f.t0 < f.life);
     pops = pops.filter(p => t - p.t0 < .9);
   }
   function makeBoss() {
+    const b = makeBoss0(); if (CO) { b.hp = b.max = Math.round(b.max * (1 + .6 * (CO.n - 1))); const k = 'B' + stage; if (CO.pend[k]) { b.hp = Math.max(1, b.hp - CO.pend[k]); delete CO.pend[k]; } } return b;
+  }
+  function makeBoss0() {
     const def = STG[stage - 1], w = Math.ceil(stage / 5);
     if (def.boss === 'queen') { const hp = [60, 85, 110][w - 1]; return { kind: 'queen', name: BOSS_NAME.queen, x: arena + GW - 150, y: 280, hp, max: hp, t0: t, cd: 2.2, pat: 0, flash: -9, in: false, W: 140, H: 210 }; }
     const d = EN[def.boss], fly = !!d.fly, H = fly ? 118 : d.ai === 'roll' ? 110 : 140, hp = Math.round(20 + stage * 4.5);
     return { kind: 'giant', type: def.boss, d, name: BOSS_NAME[def.boss], x: arena + GW + 120, y: fly ? 200 : GROUND, by: 190, vy: 0, vx: 0, dir: -1, hp, max: hp, t0: t, cd: 2, pat: 0, flash: -9, in: false, W: H * .8, H, face: -1, hopCd: 1.2, atkT: -9 };
   }
   function giantAct(dt, slow, oy) {
-    const a = t - boss.t0, home = arena + GW * .68, ai = boss.d.ai, fly = !!boss.d.fly, hard = boss.hp < boss.max / 2;
+    const T = TG(boss.x), a = t - boss.t0, home = arena + GW * .68, ai = boss.d.ai, fly = !!boss.d.fly, hard = boss.hp < boss.max / 2;
     if (!boss.in) { boss.x += (home - boss.x) * Math.min(1, dt * 2.2); if (a > 1.6) boss.in = true; return; }
-    boss.face = Math.sign(P.x - boss.x) || -1;
+    boss.face = Math.sign(T.x - boss.x) || -1;
     if (fly) { boss.x = home + Math.sin(a * .8) * GW * .18; boss.y = boss.by + Math.sin(a * 1.7) * 34; }
     else if (ai === 'hop' || ai === 'jump') {
       boss.hopCd -= dt * slow;
-      if (boss.y >= GROUND && boss.hopCd <= 0) { boss.vy = ai === 'jump' ? -640 : -500; boss.vx = Math.sign(P.x - boss.x) * 130; boss.hopCd = hard ? 1.2 : 1.7; }
+      if (boss.y >= GROUND && boss.hopCd <= 0) { boss.vy = ai === 'jump' ? -640 : -500; boss.vx = Math.sign(T.x - boss.x) * 130; boss.hopCd = hard ? 1.2 : 1.7; }
       boss.vy += 1300 * dt; boss.y += boss.vy * dt * slow; boss.x += boss.vx * dt * slow;
       if (boss.y >= GROUND) { if (boss.vy > 350) { sfx.noise(.25, .3, 300); for (const dx of [-1, 1]) ebul.push({ x: boss.x + dx * 40, y: GROUND - 12, vx: dx * 190, vy: 0, r: 10, col: '#7ab8ff' }); } boss.y = GROUND; boss.vy = 0; boss.vx = 0; }
     }
     else if (ai === 'roll') { boss.x += boss.dir * (hard ? 210 : 160) * dt * slow; if (boss.x < arena + 70) boss.dir = 1; if (boss.x > arena + GW - 70) boss.dir = -1; boss.face = boss.dir; }
-    else if (ai !== 'turret') boss.x += Math.sign(P.x - boss.x) * Math.max(30, (boss.d.spd || 50) * .55) * dt * slow;
+    else if (ai !== 'turret') boss.x += Math.sign(T.x - boss.x) * Math.max(30, (boss.d.spd || 50) * .55) * dt * slow;
     boss.x = Math.max(arena + 60, Math.min(arena + GW - 60, boss.x));
     boss.cd -= dt * slow;
     if (boss.cd <= 0) {
       const pat = boss.pat++ % 3, cy = boss.y - boss.H * .55; boss.atkT = t;
-      if (pat === 0) { const n = hard ? 5 : 3; for (let i = 0; i < n; i++) { const ang = Math.atan2(P.y - 50 - cy, P.x - boss.x) + (i - (n - 1) / 2) * .2; ebul.push({ x: boss.x, y: cy, vx: Math.cos(ang) * 180, vy: Math.sin(ang) * 180, r: 10, col: '#c050ff' }); } }
+      if (pat === 0) { const n = hard ? 5 : 3; for (let i = 0; i < n; i++) { const ang = Math.atan2(T.y - 50 - cy, T.x - boss.x) + (i - (n - 1) / 2) * .2; ebul.push({ x: boss.x, y: cy, vx: Math.cos(ang) * 180, vy: Math.sin(ang) * 180, r: 10, col: '#c050ff' }); } }
       if (pat === 1) { const pool = STG[stage - 1].pool; for (let i = 0; i < Math.min(hard ? 2 : 1, 3 - enemies.length); i++) addEnemy(pool[Math.floor(Math.random() * pool.length)], boss.x - 70 - i * 50); }
-      if (pat === 2) fx.push({ k: 'f_circle', warn: 1, x: P.x, y: GROUND - 6, t0: t, life: 1.4, s: .9 });
+      if (pat === 2) fx.push({ k: 'f_circle', warn: 1, x: T.x, y: GROUND - 6, t0: t, life: 1.4, s: .9 });
       boss.cd = hard ? 1.9 : 2.6; sfx.tone([294, 247], .1, 'sawtooth', .05);
     }
     // 밟으면 아파요 (가시몬은 빼고), 그냥 부딪히면 내가 아파요
     const near = Math.abs(P.x - boss.x) < boss.W * .42, top = boss.y - boss.H;
-    if (near && P.y > top && P.y - 90 < boss.y) {
+    if (!(CO && CO.dead) && near && P.y > top && P.y - 90 < boss.y) {
       if (P.vy > 60 && oy <= top + 18 && !boss.d.spike) { hurtBoss(4); P.vy = -520; P.jumps = 1; fx.push({ k: 'f_burst', x: boss.x, y: top + 10, t0: t, life: .3, s: .6 }); }
       else hurtPlayer(boss.x);
     }
@@ -531,7 +554,8 @@ function mount(el, api) {
     const k = it.k;
     if (k === 'i_star') { addScore(10); stars++; addGauge(2); sfx.tone([1318, 1760], .03, 'square', .04); hud(); return; }
     const say = (txt, col) => pop(it.x, it.y - 20, txt, col);
-    if (k === 'i_heart') { if (P.hp < P.max) P.hp++; else addScore(200); say('하트 +1', '#ff5fa8'); }
+    if (k === 'i_heart' && CO && Object.values(CO.mates).some(m => !m.alive)) { vs.send({ e: 'rv' }); say('친구를 살렸어요!', '#ff5fa8'); }
+    else if (k === 'i_heart') { if (P.hp < P.max) P.hp++; else addScore(200); say('하트 +1', '#ff5fa8'); }
     if (k === 'i_crown') { addScore(500); say('+500', '#ffe45c'); }
     if (k === 'i_bag') { addScore(150); say('+150', '#ffe45c'); }
     if (k === 'i_gem') { addScore(250); say('+250', '#9fe3ff'); }
@@ -638,11 +662,22 @@ function mount(el, api) {
       if (boss.flash && t - boss.flash < .07) { c.globalCompositeOperation = 'lighter'; spr(c, 'boss', boss.x, boss.y + 30, 236, false, .45); c.globalCompositeOperation = 'source-over'; }
       c.restore();
     }
+    // 같이 하는 친구들
+    if (CO) {
+      for (const b of gbul) spr(c, 'f_heart', b.x, b.y + 14, 22, b.vx < 0, .8);
+      for (const m of Object.values(CO.mates)) {
+        if (!m.alive || (m.inv && Math.floor(t * 12) % 2 === 0)) continue;
+        const hk = HEROES[m.hero] || HEROES[0];
+        c.fillStyle = 'rgba(60,30,90,.16)'; c.beginPath(); c.ellipse(m.x, GROUND + 2, 24, 5, 0, 0, 7); c.fill();
+        if (animImg && ANIM[hk.a]) drawFrame(c, hk.a, ANIM[hk.a][m.an] ? m.an : 'idle', m.fi, m.x, m.y, 90, m.face < 0, .92);
+        c.font = '15px Jua, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(80,20,90,.8)'; c.strokeText(m.name, m.x, m.y - 100); c.fillStyle = '#fff'; c.fillText(m.name, m.x, m.y - 100);
+      }
+    }
     // 친구와 나
     for (const f of friends) { const hk = HEROES.find(h => h.k === f.k).a; if (t - (f.shootT || -9) < .3) drawFrame(c, hk, 'atk', Math.min(5, Math.floor((t - f.shootT) * 20)), f.x, f.y + 34, 66, false, .95); else drawFrame(c, hk, 'jump', 2, f.x, f.y + 34 + Math.sin(t * 4 + f.n) * 3, 66, false, .95); }
     {
       const h = H(), run = P.on && Math.abs(P.vx) > 20, bob = run ? Math.abs(Math.sin(t * 13)) * 5 : Math.sin(t * 3) * 1.5;
-      const blink = t < P.inv && t - P.hurtT > .42 && Math.floor(t * 14) % 2 === 0;
+      const blink = (CO && CO.dead) || (t < P.inv && t - P.hurtT > .42 && Math.floor(t * 14) % 2 === 0);
       c.fillStyle = 'rgba(60,30,90,.2)'; c.beginPath(); c.ellipse(P.x, (P.on ? P.y : GROUND) + 2, 28, 6, 0, 0, 7); c.fill();
       if (!blink) { const [an, fi] = heroPose(); if (animImg) drawFrame(c, h.a, an, fi, P.x, P.y, 96, P.face < 0); else spr(c, h.k, P.x, P.y - bob, 98, P.face < 0); }
       if (t < (buffs.shield || 0)) { c.strokeStyle = `rgba(150,220,255,${.6 + Math.sin(t * 9) * .2})`; c.lineWidth = 4; c.beginPath(); c.arc(P.x, P.y - 50, 62, 0, 7); c.stroke(); }
@@ -670,6 +705,61 @@ function mount(el, api) {
     }
     c.globalAlpha = 1;
   }
+  function coopTick(dt) {
+    for (const m of Object.values(CO.mates)) { const k = Math.min(1, dt * 14); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; }
+    for (const b of gbul) { b.x += b.vx * dt; b.y += b.vy * dt; for (const e of enemies) if (!e.dead && Math.abs(b.x - e.x) < e.d.h * .5 && b.y > e.y - e.d.h - 10 && b.y < e.y + 8) { b.dead = true; break; } if (!b.dead && boss && !boss.dead && Math.abs(b.x - boss.x) < boss.W * .5 && b.y > boss.y - boss.H && b.y < boss.y - 5) b.dead = true; }
+    gbul = gbul.filter(b => !b.dead && t - b.t0 < 1.4);
+    if (t - CO.sendT > .08) {
+      CO.sendT = t;
+      const l = Object.entries(CO.out); if (l.length) { vs.send({ e: 'h', l }); CO.out = {}; }
+      const [an, fi] = CO.dead ? ['idle', 0] : heroPose();
+      vs.send({ e: 'p', x: Math.round(P.x), y: Math.round(P.y), f: P.face, a: an, i: fi, h: hero, l: CO.dead ? 0 : 1, v: t < P.inv ? 1 : 0 });
+    }
+    if (t - CO.sT > .8) { CO.sT = t; vs.send({ e: 's', v: score }); }
+    if (CO.dead && !Object.values(CO.mates).some(m => m.alive)) coopEnd(false);
+  }
+  function coopDown() {
+    CO.dead = true; P.hp = 0; hud(); sfx.tone([523, 415, 330, 262], .16, 'triangle', .1);
+    if (Object.values(CO.mates).some(m => m.alive)) stageBanner('앗, 쓰러졌어요', '친구가 하트를 먹으면 다시 일어나요', 2600);
+  }
+  function coopRevive() {
+    if (!CO.dead || CO.over || state !== 'play') return;
+    CO.dead = false; P.hp = Math.min(3, P.max); P.inv = t + 2.5; P.vy = 0; hud();
+    stageBanner('다시 출발!', '친구가 살려 줬어요', 1400); sfx.tone([523, 784, 1046], .08, 'triangle', .1);
+  }
+  function coClear() {
+    if (state !== 'play' || CO.over) return;
+    if (stage >= CO.last) { coopEnd(true); return; }
+    state = 'clear'; sfx.tone([523, 659, 784, 1046], .12, 'triangle', .12);
+    stageBanner(`STAGE ${lab(stage)} 클리어!`, '다 같이 다음 곳으로 가요', 2600);
+    setTimeout(() => { if (!CO.over) startStage(stage + 1); }, 3200);
+  }
+  function coopEnd(ok) {
+    if (CO.over) return; CO.over = true; state = ok ? 'end' : 'over';
+    const l = Object.entries(CO.out); if (l.length) vs.send({ e: 'h', l });
+    vs.send({ e: 'end', v: score, ok });
+    sfx.tone(ok ? [523, 659, 784, 1046] : [392, 330, 262, 196], .14, 'triangle', .12);
+    setTimeout(() => showMenu(`<div class="pan"><div class="squad"><img src="${pic(H().k)}" alt=""${ok ? '' : ' style="filter:grayscale(.5)"'}></div><h3>${ok ? '다 같이 해냈어요!' : '모두 쓰러졌어요'}</h3><p>${ok ? '친구들과 마녀 여왕을 물리쳤어요!' : `STAGE ${lab(stage)}까지 갔어요.`}<br>내 별 점수 ${score.toLocaleString('ko-KR')}<br>순위를 모으는 중이에요…</p></div>`), 900);
+  }
+  function coopMsg(m) {
+    if (!CO || CO.over) return;
+    const mate = CO.mates[m.from];
+    if (m.e === 'gone') { delete CO.mates[m.from]; CO.n = Math.max(1, CO.n - 1); return; }
+    if (!mate) return;
+    if (m.e === 'p') { mate.tx = +m.x || 0; mate.ty = Math.min(GROUND, +m.y || GROUND); mate.face = m.f < 0 ? -1 : 1; mate.an = String(m.a || 'idle').slice(0, 6); mate.fi = Math.max(0, Math.min(8, m.i | 0)); mate.hero = Math.max(0, Math.min(3, m.h | 0)); if (!mate.alive && m.l) { mate.x = mate.tx; mate.y = mate.ty; } mate.alive = !!m.l; mate.inv = m.v | 0; return; }
+    if (m.e === 'b' && state === 'play') { const ang = [0, -Math.PI / 4, -Math.PI / 2][Math.max(0, Math.min(2, m.a | 0))], f = m.f < 0 ? -1 : 1; for (let i = 0; i < (m.n === 3 ? 3 : 1); i++) { const a = ang + (i - (m.n === 3 ? 1 : 0)) * .26; gbul.push({ x: +m.x || 0, y: +m.y || 0, vx: Math.cos(a) * 560 * f, vy: Math.sin(a) * 560, t0: t }); } return; }
+    if (m.e === 'h' && Array.isArray(m.l) && state === 'play') {
+      for (const [id, d0] of m.l.slice(0, 60)) {
+        const d = Math.max(0, Math.min(99, +d0 || 0)), k = String(id);
+        if (k === 'B' + stage) { if (boss && !boss.dead) hurtBoss(d, true); else if (!boss) CO.pend[k] = (CO.pend[k] || 0) + d; continue; }
+        const e = enemies.find(x => x.id === k);
+        if (e) { if (!e.dead) hurtEnemy(e, d, false, true); } else if (/^S\d+$/.test(k)) CO.pend[k] = (CO.pend[k] || 0) + d;
+      }
+      return;
+    }
+    if (m.e === 'bk' && (m.s | 0) === stage && state === 'play') { if (boss && !boss.dead) hurtBoss(boss.hp + 1, true); else if (!boss) setTimeout(() => coClear(), 600); return; }
+    if (m.e === 'rv') { coopRevive(); return; }
+  }
   function frame(ts) {
     raf = requestAnimationFrame(frame);
     const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
@@ -685,7 +775,9 @@ function mount(el, api) {
   loadP.then(() => {
     layout();
     root.querySelectorAll('[data-ui]').forEach(im => { im.src = pic(im.dataset.ui); });
-    q('.av').src = pic(H().av); menu();
+    q('.av').src = pic(H().av);
+    if (CO) { vs.on(coopMsg); q('[data-a=pause]').hidden = true; score = 0; tryLandscape(); startStage(CO.first); stageBanner('다 같이 출발!', `${CO.n}명 협동 · ${['쉬움', '보통', '어려움', '초고수'][CO.dif]}`, 2200); }
+    else menu();
   });
   raf = requestAnimationFrame(frame);
   return {
@@ -693,7 +785,7 @@ function mount(el, api) {
     destroy() {
       cancelAnimationFrame(raf); ro.disconnect(); clearTimeout(bannerT); clearTimeout(talkT);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); document.removeEventListener('visibilitychange', onVis);
-      if (state === 'play' || state === 'pause') record();
+      if (!CO && (state === 'play' || state === 'pause')) record();
       try { if (document.fullscreenElement) document.exitFullscreen(); if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     }
   };
