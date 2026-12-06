@@ -30,6 +30,14 @@ const CSS = `
 const SHIELD = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="${on ? '#9fe3ff' : 'none'}" stroke="${on ? '#fff' : '#ff8a80'}" stroke-width="2"/>${on ? '<path d="M7 8l4-3M8 13l7-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' : '<path d="M5 6l6 6-3 5M12 12l7-4M12 12l3 8" stroke="#ff8a80" stroke-width="1.6" fill="none" stroke-linecap="round"/>'}</svg>`;
 const BOOM_SVG = `<svg class="boom" viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="70" width="52" height="46" rx="14" fill="#e23d2e"/><rect x="44" y="70" width="8" height="30" fill="#ffd447"/><rect x="68" y="70" width="8" height="30" fill="#ffd447"/><circle cx="60" cy="48" r="30" fill="#f2c9a0"/><path d="M28 44 Q60 4 92 44 Z" fill="#ffd447"/><rect x="24" y="40" width="72" height="8" rx="4" fill="#f2b705"/><circle cx="49" cy="52" r="3.5" fill="#2a1c10"/><circle cx="71" cy="52" r="3.5" fill="#2a1c10"/><path d="M42 46 l12 -3 M66 43 l12 3" stroke="#2a1c10" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#e0a57a"/><path d="M36 66 Q48 58 60 66 Q72 58 84 66 Q80 76 70 70 Q64 68 60 72 Q56 68 50 70 Q40 76 36 66Z" fill="#2a1c10"/><path d="M52 75 Q60 82 68 75" stroke="#2a1c10" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 
+const SND = {};
+const BGM_LEN = 32; // 원래 음악 길이(초): mp3 앞뒤 여백을 빼고 이만큼만 이어서 반복
+function loadSnd(ac) {
+  if (SND.p || !ac) return SND.p;
+  const one = (k, u) => fetch(u).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => ac.decodeAudioData(b, res, rej))).then(buf => { SND[k] = buf; }).catch(() => {});
+  SND.p = Promise.all([one('bgm', 'assets/sound/bomb-bgm.mp3'), one('throw', 'assets/sound/bomb-throw.mp3'), one('boom', 'assets/sound/bomb-boom.mp3')]);
+  return SND.p;
+}
 function mount(el, api, vs) {
   if (!document.getElementById('bm-css')) { const s = document.createElement('style'); s.id = 'bm-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="bm"><div class="shake"><canvas></canvas><canvas></canvas></div><div class="flash"></div>
@@ -40,6 +48,27 @@ function mount(el, api, vs) {
   const [cv, ccv] = root.querySelectorAll('canvas'); const ctx = cv.getContext('2d'), cctx = ccv.getContext('2d');
   const shakeEl = q('.shake'), flash = q('.flash');
   const sfx = api.sfx;
+  let bgm = null;
+  try { loadSnd(sfx.ctx()); } catch (e) {}
+  function play(k, vol) {
+    if (!sfx.on || !SND[k]) return false;
+    try { const ac = sfx.ctx(), src = ac.createBufferSource(), g = ac.createGain(); src.buffer = SND[k]; g.gain.value = vol; src.connect(g); g.connect(ac.destination); src.start(); return true; } catch (e) { return false; }
+  }
+  function bgmOn() {
+    if (bgm || !SND.bgm || !sfx.on) return;
+    try {
+      const ac = sfx.ctx(), b = SND.bgm, src = ac.createBufferSource(), g = ac.createGain();
+      const extra = Math.max(0, b.duration - BGM_LEN), lead = Math.min(extra, .026);
+      src.buffer = b; src.loop = true; if (extra > .005) { src.loopStart = lead; src.loopEnd = lead + BGM_LEN; }
+      g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.38, ac.currentTime + .6);
+      src.connect(g); g.connect(ac.destination); src.start(0, lead);
+      bgm = { src, g };
+    } catch (e) {}
+  }
+  function bgmOff() {
+    if (!bgm) return; const b = bgm; bgm = null;
+    try { const ac = sfx.ctx(); b.g.gain.cancelScheduledValues(ac.currentTime); b.g.gain.setValueAtTime(b.g.gain.value, ac.currentTime); b.g.gain.linearRampToValueAtTime(0, ac.currentTime + .3); b.src.stop(ac.currentTime + .35); } catch (e) {}
+  }
   let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), S = 1, bg = null;
 
   const data = () => api.data('bomb');
@@ -263,7 +292,7 @@ function mount(el, api, vs) {
     const type = Math.random() < cfg.iron ? 'iron' : 'normal';
     bombs.push({ x0: from.hx, y0: from.hy, tx: W * (.14 + Math.random() * .72), ty: H * (.45 + Math.random() * .42), t0: tNow, dur: cfg.dur * (type === 'iron' ? 1.12 : 1) * (.9 + Math.random() * .2), type, hp: type === 'iron' ? 2 : 1, zig: Math.random() < cfg.zig ? (Math.random() < .5 ? -1 : 1) : 0, seed: Math.floor(Math.random() * 1e9) + 1 });
     thrown++;
-    sfx.noise(.22, .1, 1400);
+    if (!play('throw', .75)) sfx.noise(.22, .1, 1400);
   }
   function bombPos(b) {
     const p = Math.min(1, (tNow - b.t0) / b.dur);
@@ -298,7 +327,7 @@ function mount(el, api, vs) {
   function hit(b, o) {
     bombs.splice(bombs.indexOf(b), 1);
     shields--;
-    sfx.noise(.7, .5, 380); sfx.noise(.25, .25, 5000, .7, .05);
+    if (!play('boom', .95)) { sfx.noise(.7, .5, 380); sfx.noise(.25, .25, 5000, .7, .05); }
     shakeEl.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-10px,6px)' }, { transform: 'translate(8px,-6px)' }, { transform: 'translate(-6px,4px)' }, { transform: 'translate(0,0)' }], { duration: 380 });
     flash.style.transition = 'none'; flash.style.opacity = '.45'; requestAnimationFrame(() => { flash.style.transition = 'opacity .45s'; flash.style.opacity = '0'; });
     for (let i = 0; i < 26; i++) { const a = Math.random() * 7, v = (120 + Math.random() * 260) * S; parts.push({ x: o.x, y: o.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: tNow, col: ['#ff3b2f', '#ff9f1c', '#ffd447', '#555'][i % 4], big: true }); }
@@ -342,7 +371,7 @@ function mount(el, api, vs) {
     while (CO.ei < CO.ev.length && CO.ev[CO.ei].t <= tNow) {
       const e = CO.ev[CO.ei];
       if (e.k === 'lv') { L = e.L; cfg = P(L); hud(); banner(`${L}단계`, `${e.cnt}개가 날아와요! 다 같이 막아요`, 1600); sfx.tone([392, 523], .1, 'triangle', .1); }
-      if (e.k === 'b') { lastFired = throwAnim; bombs.push({ id: e.id, x0: hand.hx, y0: hand.hy, tx: W * e.tx, ty: H * e.ty, t0: e.t, dur: e.dur, type: e.type, hp: e.type === 'iron' ? 2 : 1, zig: e.zig, seed: e.seed }); thrown++; sfx.noise(.22, .1, 1400); }
+      if (e.k === 'b') { lastFired = throwAnim; bombs.push({ id: e.id, x0: hand.hx, y0: hand.hy, tx: W * e.tx, ty: H * e.ty, t0: e.t, dur: e.dur, type: e.type, hp: e.type === 'iron' ? 2 : 1, zig: e.zig, seed: e.seed }); thrown++; if (!play('throw', .75)) sfx.noise(.22, .1, 1400); }
       if (e.k === 'h') hearts.push({ id: e.id, x: W * e.x, y: H + 30, r: 20 * S, t0: e.t, sway: e.t * 7 % 7 });
       if (e.k === 'end') { if (!bombs.length) { coopEnd(true); return; } break; }
       CO.ei++;
@@ -374,6 +403,8 @@ function mount(el, api, vs) {
     const dt = last ? Math.min(.05, (ts - last) / 1000) : 0; last = ts;
     if (state === 'play' && CO) tNow = (Date.now() - vs.startAt) / 1000;
     else if (state === 'play' && !document.hidden) tNow += dt; else if (state !== 'play') tNow += dt * .3;
+    const wantBgm = (state === 'play' || state === 'clear') && sfx.on && !document.hidden;
+    if (wantBgm && !bgm) bgmOn(); else if (!wantBgm && bgm) bgmOff();
     if (!W) return;
     const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.drawImage(bg, 0, 0, W, H);
@@ -425,7 +456,7 @@ function mount(el, api, vs) {
     banner('다 같이 막아요!', `${CO.n}명 협동 · ${CO.start}~${CO.start + 4}단계`, 1800);
   } else menu();
   raf = requestAnimationFrame(frame);
-  return { pause, destroy() { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); clearTimeout(bannerT); if (!CO && (state === 'play' || state === 'pause')) finishRun(); } };
+  return { pause, onMute(on) { if (!on) bgmOff(); }, destroy() { bgmOff(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); clearTimeout(bannerT); if (!CO && (state === 'play' || state === 'pause')) finishRun(); } };
 }
 window.ChoiGames = window.ChoiGames || {};
 window.ChoiGames.bomb = { mount };
