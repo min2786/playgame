@@ -1,4 +1,4 @@
-/* 최씨네 게임장 · 틀린그림찾기 (10 스테이지 × 3그림) */
+/* SID · 틀린그림찾기 리뉴얼 (17 스테이지 × 3그림) */
 (() => {
 const CSS = `
 .sp{position:absolute;inset:0;overflow-y:auto;background:#ffe7a3;color:#4a2c12;font:18px/1.4 Jua,sans-serif;-webkit-overflow-scrolling:touch}
@@ -137,10 +137,19 @@ const TH=[
   bg:P=>`<defs>${LG(P+'s','#0f5788','#03182b')}${LG(P+'g','#66706f','#2b3537')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/>${rays(.035)}<path d="M0 258 Q120 238 240 255 T480 250 T600 254 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(50,13,'#bfe6ff',1.4)},
  {n:'겨울밤 축제',col:'#3b4580',H:240,sc:1,ground:['house','house','pine','pine','snowman','lamp','lamp','gift','cat'],air:[],sky:['moon','spark','spark','cloud'],airY:[0,0],
   bg:P=>`<defs>${LG(P+'s','#0e1738','#3d4378')}${LG(P+'g','#dce5f3','#93a4c2')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/>${flakes(30,33,'#fff',1.1).replace(/cy="(\d+)"/g,(m,y)=>`cy="${Math.round(y*.5)}"`)}<polygon points="0,236 110,160 200,226 300,150 420,228 520,172 600,232" fill="#2b3462"/><path d="M0 242 Q200 228 400 240 T600 238 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(70,8,'#fff')+`<rect width="600" height="400" fill="#16205c" opacity=".14"/>`}
+
+  {n:'달콤 캔디마을',level:1,col:'#f3a4c9',H:230,sc:1.08,ground:['house','gift','cup','apple','flower','mushroom'],air:['butterfly','bird'],sky:['cloud','sun'],airY:[80,220],bg:P=>`<defs>${LG(P+'s','#ffd9ed','#fff4cb')}${LG(P+'g','#f6b7d5','#f5d78c')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><path d="M0 245 Q140 210 280 242 T600 230 V400 H0Z" fill="${U(P+'g')}"/><g fill="#fff" opacity=".8"><circle cx="90" cy="100" r="35"/><circle cx="125" cy="92" r="25"/><circle cx="480" cy="120" r="32"/></g>`,fx:''},
+  {n:'반짝 우주여행',level:1,col:'#7773c9',H:245,sc:1.02,ground:['building','rock','gift','lamp','starfish'],air:['bird','butterfly'],sky:['moon','spark','spark'],airY:[70,240],bg:P=>`<defs>${LG(P+'s','#171b54','#6953a3')}${LG(P+'g','#33336f','#171a45')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/>${flakes(70,42,'#fff',1.8)}<circle cx="470" cy="85" r="48" fill="#f6e6a8" opacity=".9"/><path d="M0 270 Q140 220 280 265 T600 250 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(24,71,'#fff',1.5)},
+  {n:'꼬마 농장',level:1,col:'#8ebc63',H:230,sc:1.08,ground:['house','tree','bush','cat','apple','flower','pine'],air:['bird','butterfly'],sky:['cloud','sun'],airY:[80,220],bg:P=>`<defs>${LG(P+'s','#9bd7f4','#e8f7ff')}${LG(P+'g','#a8d875','#5eaa4d')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><path d="M0 225 Q120 190 250 220 T600 210 V400 H0Z" fill="#9fcf7c"/><path d="M0 300 Q180 270 360 305 T600 285 V400 H0Z" fill="${U(P+'g')}"/>`,fx:''},
+  {n:'공룡 정글',level:1,col:'#65a96c',H:235,sc:1,ground:['tree','pine','bush','mushroom','rock','flower'],air:['butterfly','bird'],sky:['cloud'],airY:[90,235],bg:P=>`<defs>${LG(P+'s','#9bd8ce','#e8f5c9')}${LG(P+'g','#5f9d59','#285d42')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><path d="M0 215 Q120 180 260 220 T600 205 V400 H0Z" fill="#8ab66b"/><path d="M0 265 Q150 240 300 270 T600 250 V400 H0Z" fill="${U(P+'g')}"/><g fill="#4d8b58" opacity=".6"><circle cx="40" cy="100" r="70"/><circle cx="560" cy="100" r="80"/></g>`,fx:P=>flakes(12,83,'#f4ffe0',2)},
+  {n:'장난감 방',level:2,col:'#e6a5a6',H:215,sc:1.55,ground:['gift','ball','cup','book','candle','cat','vase'],air:['butterfly'],sky:[],airY:[70,160],bg:P=>`<defs>${LG(P+'s','#fbe7d8','#f6d6e8')}${LG(P+'g','#d8a9a0','#b97e85')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><rect y="235" width="600" height="165" fill="${U(P+'g')}"/><rect x="55" y="42" width="160" height="125" rx="12" fill="#bde4f5" stroke="#fff" stroke-width="12"/><path d="M0 235 H600" stroke="#fff" stroke-width="8"/>`,fx:''},
+  {n:'무지개 정원',level:2,col:'#8d9ed8',H:230,sc:1.03,ground:['flower','flower','mushroom','bush','tree','house','rock'],air:['butterfly','bird','butterfly'],sky:['cloud','sun'],airY:[70,220],bg:P=>`<defs>${LG(P+'s','#8bd6f3','#f9e5fa')}${LG(P+'g','#b4df8b','#6aaf6a')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><path d="M150 215 A150 150 0 0 1 450 215" fill="none" stroke="#ff9db8" stroke-width="18"/><path d="M170 215 A130 130 0 0 1 430 215" fill="none" stroke="#ffd66e" stroke-width="16"/><path d="M0 235 Q150 210 300 238 T600 225 V400 H0Z" fill="${U(P+'g')}"/>`,fx:''},
+  {n:'얼음 궁전',level:2,col:'#8ccce8',H:235,sc:1.02,ground:['pine','snowman','house','gift','lamp','rock'],air:['bird'],sky:['moon','spark','cloud'],airY:[75,220],bg:P=>`<defs>${LG(P+'s','#b8e5f7','#e9f7ff')}${LG(P+'g','#eaf8ff','#9bcde5')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><polygon points="170,245 300,55 430,245" fill="#fff" opacity=".72"/><polygon points="235,245 300,115 365,245" fill="#c5e8f7"/><path d="M0 250 Q160 220 300 250 T600 238 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(55,91,'#fff',2)}
+
 ];
-const AGE=['6–7세','7세','초등 1학년','초등 2학년','초등 3학년','초등 4학년','초등 5–6학년','중학교 1학년','중학교 2학년','중학교 3학년'];
-const DIF={n:[5,5,6,6,7,7,8,8,9,10],objs:[9,11,13,15,18,21,24,27,30,34],sc:[1.35,1.28,1.2,1.12,1.04,.96,.9,.83,.77,.72],hit:[1.4,1.35,1.25,1.15,1.1,1.05,1,.95,.92,.88],time:[0,0,0,240,210,180,160,140,120,100],hints:[99,99,5,4,3,3,2,2,1,1],pen:[0,0,0,0,5,5,8,8,10,10],hue:[160,150,130,110,90,70,55,45,35,28],rs:[.45,.45,.45,.4,.35,.3,.25,.2,.17,.14],mv:[40,40,40,40,40,34,28,22,17,13],rot:[0,0,0,0,0,0,0,14,12,10],sep:[1.15,1.1,1.05,1,.95,.9,.85,.8,.75,.7],
- types:[['remove','remove','color'],['remove','color','swap'],['remove','color','swap','detail'],['remove','color','swap','detail','resize'],['remove','color','detail','resize','move','swap'],['remove','color','detail','resize','move','flip'],['remove','color','detail','resize','move','flip'],['remove','color','detail','detail','resize','move','flip','rotate'],['color','detail','detail','resize','move','flip','rotate','remove'],['color','detail','detail','detail','resize','move','flip','rotate']]};
+const AGE=Array(17).fill('6~9세');
+const LEVELS=[...Array(10).fill(1),...Array(5).fill(2),3,3];
+const DIF={n:LEVELS.map(v=>v===1?5:v===2?7:9),objs:LEVELS.map(v=>v===1?10:v===2?15:20),sc:LEVELS.map(v=>v===1?1.3:v===2?1.04:.88),hit:LEVELS.map(v=>v===1?1.35:v===2?1.1:.94),time:Array(17).fill(0),hints:Array(17).fill(99),pen:Array(17).fill(0),hue:LEVELS.map(v=>v===1?145:v===2?82:38),rs:LEVELS.map(v=>v===1?.42:v===2?.28:.16),mv:LEVELS.map(v=>v===1?38:v===2?24:14),rot:LEVELS.map(v=>v===1?0:v===2?8:13),sep:LEVELS.map(v=>v===1?1.1:v===2?.92:.78),types:LEVELS.map(v=>v===1?['remove','color','swap']:v===2?['remove','color','swap','detail','resize']:['remove','color','detail','resize','move','flip','rotate'])};
 
 /* ---------- 퍼즐 만들기 ---------- */
 function geo(o){const k=K[o.k];o.cx=o.x;o.cy=o.y-k.hh*o.s/2;o.rad=Math.max(k.r,k.hh/2)*o.s*.85}
@@ -203,14 +212,14 @@ function scene(list,P,T,lite){
 
 
 /* ---------- 게임장 연결 ---------- */
-AGE.splice(0, 10, '6세', '7세', '초등 1학년', '초등 2학년', '초등 3학년', '초등 4학년', '초등 5학년', '초등 6학년', '도전! 고수', '도전! 달인');
+
 
 function mount(el, api, vs) {
   if (!document.getElementById('sp-css')) { const s = document.createElement('style'); s.id = 'sp-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="sp">
   <div class="screen" data-v="map">
     <div class="top"><h1>틀린그림 대모험</h1><div class="total" data-k="total"></div></div>
-    <p class="lead">스테이지마다 그림 3개! 모두 풀면 다음 스테이지가 열리고 점점 어려워져요.</p>
+    <p class="lead">총 17개 스테이지 · 스테이지마다 다른 그림 3개를 시간 제한 없이 즐겨요!</p>
     <div class="grid" data-k="grid"></div>
   </div>
   <div class="screen" data-v="game" hidden>
@@ -234,7 +243,7 @@ function mount(el, api, vs) {
   const tone = (f, d, t) => sfx.tone(f, d, t);
 
   const d0 = api.data('spot');
-  const save = { u: d0.unl || 0, st: Array.isArray(d0.st) && d0.st.length === 10 ? d0.st.map(r => r.slice()) : Array.from({ length: 10 }, () => [0, 0, 0]) };
+  const save = { u: Math.min(16, d0.unl || 0), st: Array.from({ length: 17 }, (_, i) => Array.isArray(d0.st?.[i]) ? d0.st[i].slice(0,3).concat([0,0,0]).slice(0,3) : [0,0,0]) };
   const totalStars = () => save.st.flat().reduce((a, b) => a + b, 0);
   const store = () => api.save('spot', { unl: save.u, st: save.st.map(r => r.slice()), best: Math.max(api.data('spot').best || 0, totalStars()) });
   const open = s => s <= save.u;
@@ -243,10 +252,10 @@ function mount(el, api, vs) {
   let thumbs = null;
   function renderMap() {
     if (!thumbs) thumbs = TH.map((T, i) => scene(build(i, 0).A, 'T' + i, T, true));
-    K('total').innerHTML = `<b>★</b> ${totalStars()} / 90`;
+    K('total').innerHTML = `<b>★</b> ${totalStars()} / 153`;
     K('grid').innerHTML = TH.map((T, i) => {
       const lk = !open(i), st = save.st[i], sum = st.reduce((a, b) => a + b, 0);
-      return `<button class="card${lk ? ' lock' : ''}${i === save.u ? ' cur' : ''}" data-s="${i}" ${lk ? 'disabled aria-disabled="true"' : ''} aria-label="스테이지 ${i + 1} ${T.n} ${AGE[i]}${lk ? ' 잠김' : ''}"><div class="${lk ? 'lk' : ''}"><svg class="th" viewBox="0 0 600 400" aria-hidden="true">${thumbs[i]}</svg></div><div class="info"><div class="row"><span class="num">스테이지 ${i + 1}</span><span class="mini">${st.map(v => starI(v > 0)).join('')}</span></div><span class="nm">${T.n}</span><div class="row"><span class="age">${AGE[i]}</span><span class="num">★ ${sum}/9</span></div></div></button>`;
+      return `<button class="card${lk ? ' lock' : ''}${i === save.u ? ' cur' : ''}" data-s="${i}" ${lk ? 'disabled aria-disabled="true"' : ''} aria-label="스테이지 ${i + 1} ${T.n} ${AGE[i]}${lk ? ' 잠김' : ''}"><div class="${lk ? 'lk' : ''}"><svg class="th" viewBox="0 0 600 400" aria-hidden="true">${thumbs[i]}</svg></div><div class="info"><div class="row"><span class="num">스테이지 ${i + 1}</span><span class="mini">${st.map(v => starI(v > 0)).join('')}</span></div><span class="nm">${T.n}</span><div class="row"><span class="age">${AGE[i]}</span><span class="difficulty">${'★'.repeat(T.level)}<b>${'☆'.repeat(3-T.level)}</b></span></div></div></button>`;
     }).join('');
   }
   const show = v => { root.querySelectorAll('.screen').forEach(x => x.hidden = x.dataset.v !== v); root.scrollTop = 0; };
@@ -255,13 +264,12 @@ function mount(el, api, vs) {
   let G = null, tick = null;
   function start(s, g) {
     const p = build(s, g), T = TH[s];
-    G = { s, g, diffs: p.diffs, hints: DIF.hints[s], used: 0, wrong: 0, time: DIF.time[s], max: DIF.time[s], done: false };
+    G = { s, g, diffs: p.diffs, hints: DIF.hints[s], used: 0, wrong: 0, time: 0, max: 0, done: false };
     SA.innerHTML = scene(p.A, 'L', T); SB.innerHTML = scene(p.B, 'R', T);
-    K('gt').textContent = `스테이지 ${s + 1} · ${T.n} · 그림 ${g + 1}/3`; K('gage').textContent = AGE[s];
-    say(`다른 곳 ${G.diffs.length}군데를 찾아보세요!` + (G.max ? ' 시간 안에 찾아야 해요.' : ''));
+    K('gt').textContent = `스테이지 ${s + 1} · ${T.n} · 그림 ${g + 1}/3`; K('gage').textContent = `난이도 ${'★'.repeat(T.level)}`;
+    say(`다른 곳 ${G.diffs.length}군데를 찾아보세요! 천천히 찾아도 괜찮아요.`);
     show('game'); drawStars(); hintBtn(); clearInterval(tick);
-    K('timer').hidden = !G.max;
-    if (G.max) { showTime(); tick = setInterval(() => { if (!G || G.done || document.hidden || K('over').classList.contains('on')) return; G.time--; showTime(); if (G.time <= 0) timeUp(); }, 1000); }
+    K('timer').hidden = true; clearInterval(tick);
   }
   const say = t => { K('say').textContent = t; };
   function showTime() { const t = Math.max(0, G.time); K('tt').textContent = `남은 시간 ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; K('tb').style.transform = `scaleX(${t / G.max})`; K('timer').classList.toggle('low', t <= 20); }
@@ -285,16 +293,14 @@ function mount(el, api, vs) {
       G.wrong++;
       mark(svg, `<g class="miss"><line x1="${p.x - 11}" y1="${p.y - 11}" x2="${p.x + 11}" y2="${p.y + 11}"/><line x1="${p.x + 11}" y1="${p.y - 11}" x2="${p.x - 11}" y2="${p.y + 11}"/></g>`);
       tone([220], .12, 'triangle');
-      const pen = DIF.pen[G.s];
-      if (pen && G.max) { G.time = Math.max(0, G.time - pen); showTime(); say(`거기는 똑같아요. 시간 ${pen}초가 줄었어요!`); if (G.time <= 0) timeUp(); }
-      else say('음… 거기는 똑같아요. 다시 찾아볼까요?');
+      say('음… 거기는 똑같아요. 다시 찾아볼까요?');
       setTimeout(() => svg.querySelector('.miss')?.remove(), 750);
     }
   }
   SA.addEventListener('click', tap); SB.addEventListener('click', tap);
   q('[data-a=hint]').addEventListener('click', () => {
     if (!G || G.done || G.hints <= 0) return; const d = G.diffs.find(x => !x.found); if (!d) return;
-    if (G.hints < 99) G.hints--; G.used++; hintBtn();
+    if (G.hints < 169) G.hints--; G.used++; hintBtn();
     [SA, SB].forEach(v => { v.querySelectorAll('.hintc').forEach(n => n.remove()); mark(v, `<circle class="hintc" cx="${d.x}" cy="${d.y}" r="${d.r}"/>`); });
     tone([520], .1); say('반짝이는 곳을 잘 보세요!');
     setTimeout(() => [SA, SB].forEach(v => v.querySelectorAll('.hintc').forEach(n => n.remove())), 1900);
@@ -308,19 +314,19 @@ function mount(el, api, vs) {
     const { s, g } = G, st = G.used === 0 && G.wrong <= 2 ? 3 : G.used <= 1 && G.wrong <= 5 ? 2 : 1;
     save.st[s][g] = Math.max(save.st[s][g], st);
     const stageDone = save.st[s].every(v => v > 0);
-    if (stageDone && save.u <= s && s < 9) save.u = s + 1;
+    if (stageDone && save.u <= s && s < 16) save.u = s + 1;
     store();
     api.result('spot', totalStars(), { unl: save.u, st: save.st.map(r => r.slice()) });
     const big = `<div class="big">${[1, 2, 3].map(k => starI(k <= st)).join('')}</div>`;
     if (g < 2) {
       tone([523, 659, 784], .13); confetti(25);
       overlay(`${big}<h2>그림 ${g + 1}/3 성공!</h2><p>${st === 3 ? '힌트 없이 척척 찾았어요!' : st === 2 ? '아주 잘했어요!' : '끝까지 해냈어요!'}</p><div class="acts"><button class="btn go" data-a2="next">다음 그림</button><button class="btn" data-a2="retry">다시 해서 별 더 받기</button><button class="btn" data-a2="map">스테이지 지도</button></div>`);
-    } else if (s < 9) {
+    } else if (s < 16) {
       tone([523, 659, 784, 1046], .14); confetti(50);
-      overlay(`${big}<h2>스테이지 ${s + 1} 클리어!</h2><p>레벨 업! 다음 스테이지 「${TH[s + 1].n}」은<br><b>${AGE[s + 1]}</b> 수준이에요.</p><div class="acts"><button class="btn go" data-a2="stage">다음 스테이지</button><button class="btn" data-a2="map">스테이지 지도</button></div>`);
+      overlay(`${big}<h2>스테이지 ${s + 1} 클리어!</h2><p>다음은 「${TH[s + 1].n}」 스테이지예요!</p><div class="acts"><button class="btn go" data-a2="stage">다음 스테이지</button><button class="btn" data-a2="map">스테이지 지도</button></div>`);
     } else {
       tone([523, 659, 784, 1046, 1318], .15); confetti(90);
-      overlay(`${big}<h2>대모험 완주!</h2><p>달인 단계까지 모두 해냈어요.<br>정말 대단해요!</p><div class="acts"><button class="btn go" data-a2="map">스테이지 지도</button></div>`);
+      overlay(`${big}<h2>대모험 완주!</h2><p>17개 스테이지를 모두 완주했어요.<br>정말 대단해요!</p><div class="acts"><button class="btn go" data-a2="map">스테이지 지도</button></div>`);
     }
   }
   function timeUp() {
