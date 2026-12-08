@@ -445,7 +445,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 
 <script src="games/tblock.js"></script>
 <script src="games/tetris.js"></script>
-<script src="games/spot.js?v=20261208-fixsyntax2"></script>
+<script src="games/spot.js?v=20261208-storybookui1"></script>
 <script src="games/bomb.js"></script>
 <script src="games/rhythm.js"></script>
 <script src="games/fly.js"></script>
@@ -540,7 +540,7 @@ const Store={profiles:{},cur:null,
 const GAMES=[
  {id:'tetris',name:'테트리스',c:'#12B5A6',d:'#0B7F75',desc:'떨어지는 블록을 돌리고 맞춰 줄을 없애요. 손가락으로 쓱쓱!',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true">${[[60,120,'#ffd23f'],[90,120,'#ffd23f'],[60,150,'#ffd23f'],[90,150,'#ffd23f'],[150,60,'#ff5d73'],[150,90,'#ff5d73'],[180,90,'#ff5d73'],[180,120,'#ff5d73'],[210,150,'#4cd4a0'],[240,150,'#4cd4a0'],[270,150,'#4cd4a0'],[240,120,'#4cd4a0'],[120,150,'#b07cff'],[150,150,'#b07cff'],[180,150,'#b07cff'],[120,120,'#b07cff']].map(([x,y,c])=>`<rect x="${x}" y="${y-30}" width="28" height="28" rx="5" fill="${c}"/><rect x="${x+3}" y="${y-27}" width="22" height="6" rx="3" fill="#fff" opacity=".35"/>`).join('')}<rect x="40" y="152" width="250" height="6" rx="3" fill="#1f4fa8"/></svg>`},
- {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'두 그림에서 다른 곳을 찾아요. 10개 스테이지 대모험!',
+ {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'동화 속 그림에서 다른 곳을 찾아요. 17개 스테이지 대모험!',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect x="34" y="40" width="116" height="100" rx="12" fill="#bfe7ff"/><rect x="170" y="40" width="116" height="100" rx="12" fill="#bfe7ff"/><rect x="34" y="106" width="116" height="34" fill="#7cc35a"/><rect x="170" y="106" width="116" height="34" fill="#7cc35a"/><circle cx="62" cy="66" r="12" fill="#ffd23f"/><polygon points="90,108 110,82 130,108" fill="#e23d2e"/><polygon points="226,108 246,82 266,108" fill="#2f8fdc"/><rect x="96" y="92" width="28" height="16" fill="#fff6e0"/><rect x="232" y="92" width="28" height="16" fill="#fff6e0"/><circle cx="244" cy="100" r="30" fill="none" stroke="#fff" stroke-width="8"/><line x1="265" y1="121" x2="292" y2="150" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>`},
  {id:'bomb',name:'폭탄을 막아라',c:'#7B3FE4',d:'#5323A8',desc:'엉클붐 아저씨가 던지는 폭탄을 터지기 전에 콕! 눌러요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect y="140" width="320" height="60" fill="#3f3880"/><rect x="40" y="96" width="60" height="50" fill="#463f8f"/><rect x="230" y="80" width="70" height="66" fill="#463f8f"/><circle cx="96" cy="70" r="22" fill="#f2c9a0"/><path d="M72 64 Q96 40 120 64" fill="#e23d2e"/><path d="M82 76 Q96 70 110 76 Q104 82 96 78 Q88 82 82 76Z" fill="#3b2414"/><rect x="78" y="90" width="36" height="40" rx="10" fill="#e23d2e"/><circle cx="196" cy="110" r="30" fill="#24203a"/><circle cx="186" cy="100" r="8" fill="#fff" opacity=".25"/><rect x="190" y="74" width="12" height="10" fill="#555"/><path d="M196 74 Q204 60 214 58" stroke="#c9a77c" stroke-width="3" fill="none"/><circle cx="216" cy="56" r="8" fill="#ffd23f"/><circle cx="216" cy="56" r="4" fill="#fff"/><path d="M250 30 L262 52 M266 26 L270 48 M282 34 L276 54" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/></svg>`},
