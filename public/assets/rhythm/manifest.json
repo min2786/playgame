@@ -11,7 +11,10 @@
       "bpm": 118,
       "audio": "audio/ode_to_joy.mp3",
       "duration_seconds": 32.54,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/ode_to_joy.json",
+      "composer": "Ludwig van Beethoven",
+      "lead": "brass"
     },
     {
       "id": "canon_in_d",
@@ -19,7 +22,10 @@
       "bpm": 104,
       "audio": "audio/canon_in_d.mp3",
       "duration_seconds": 36.92,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/canon_in_d.json",
+      "composer": "Johann Pachelbel",
+      "lead": "strings"
     },
     {
       "id": "fur_elise",
@@ -27,7 +33,10 @@
       "bpm": 126,
       "audio": "audio/fur_elise.mp3",
       "duration_seconds": 30.48,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/fur_elise.json",
+      "composer": "Ludwig van Beethoven",
+      "lead": "piano"
     },
     {
       "id": "turkish_march",
@@ -35,7 +44,10 @@
       "bpm": 132,
       "audio": "audio/turkish_march.mp3",
       "duration_seconds": 29.09,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/turkish_march.json",
+      "composer": "Wolfgang Amadeus Mozart",
+      "lead": "piano"
     },
     {
       "id": "moonlight",
@@ -43,7 +55,10 @@
       "bpm": 92,
       "audio": "audio/moonlight.mp3",
       "duration_seconds": 41.74,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/moonlight.json",
+      "composer": "Ludwig van Beethoven",
+      "lead": "piano"
     },
     {
       "id": "eine_kleine",
@@ -51,7 +66,10 @@
       "bpm": 124,
       "audio": "audio/eine_kleine.mp3",
       "duration_seconds": 30.97,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/eine_kleine.json",
+      "composer": "Wolfgang Amadeus Mozart",
+      "lead": "strings"
     },
     {
       "id": "spring",
@@ -59,7 +77,10 @@
       "bpm": 140,
       "audio": "audio/spring.mp3",
       "duration_seconds": 27.43,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/spring.json",
+      "composer": "Antonio Vivaldi",
+      "lead": "violin"
     },
     {
       "id": "hallelujah",
@@ -67,7 +88,10 @@
       "bpm": 112,
       "audio": "audio/hallelujah.mp3",
       "duration_seconds": 34.29,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/hallelujah.json",
+      "composer": "George Frideric Handel",
+      "lead": "choir"
     },
     {
       "id": "william_tell",
@@ -75,7 +99,10 @@
       "bpm": 148,
       "audio": "audio/william_tell.mp3",
       "duration_seconds": 25.95,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/william_tell.json",
+      "composer": "Gioachino Rossini",
+      "lead": "brass"
     },
     {
       "id": "swan_lake",
@@ -83,7 +110,10 @@
       "bpm": 100,
       "audio": "audio/swan_lake.mp3",
       "duration_seconds": 38.4,
-      "arrangement": "piano lead + string pad + bass + upbeat drums"
+      "arrangement": "piano lead + string pad + bass + upbeat drums",
+      "chart": "charts/swan_lake.json",
+      "composer": "Pyotr Ilyich Tchaikovsky",
+      "lead": "strings"
     }
   ]
 }
