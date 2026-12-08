@@ -105,7 +105,7 @@ const composerKo = {
   'Pyotr Ilyich Tchaikovsky':'차이콥스키'
 };
 const levelForBpm = bpm => bpm < 105 ? '쉬움' : bpm < 130 ? '보통' : '어려움';
-async function loadRhythmAssets() {
+async function loadRhythmAssets(audioContext) {
   if (assetLoadPromise) return assetLoadPromise;
   assetLoadPromise = (async () => {
     const base = '/assets/rhythm/';
@@ -113,7 +113,7 @@ async function loadRhythmAssets() {
     const loaded = await Promise.all(manifest.songs.map(async (meta, index) => {
       const chart = await fetch(base + meta.chart).then(r => { if (!r.ok) throw new Error('chart '+meta.id); return r.json(); });
       const audioBytes = await fetch(base + meta.audio).then(r => { if (!r.ok) throw new Error('audio '+meta.id); return r.arrayBuffer(); });
-      const audioBuffer = await ac.decodeAudioData(audioBytes);
+      const audioBuffer = await audioContext.decodeAudioData(audioBytes);
       assetAudio[meta.id] = audioBuffer;
       const notes = chart.notes.map(n => ({ beat: n.t * meta.bpm / 60, pitch: n.note, lane: n.lane, d: n.duration, ts: n.t, dur: n.duration }));
       const duration = audioBuffer.duration;
@@ -135,20 +135,20 @@ async function loadRhythmAssets() {
     await Promise.all(instruments.map(async inst => {
       keyAudio[inst] = await Promise.all([1,2,3,4].map(async lane => {
         const bytes = await fetch(base + 'sfx/' + inst + '/key_' + lane + '.wav').then(r => { if (!r.ok) throw new Error('key sample'); return r.arrayBuffer(); });
-        return ac.decodeAudioData(bytes);
+        return audioContext.decodeAudioData(bytes);
       }));
     }));
     return loaded.length;
   })().catch(err => { assetLoadError = err; console.error('[Rhythm & Blues] asset loading failed', err); throw err; });
   return assetLoadPromise;
 }
-function playKeySample(song, lane) {
+function playKeySample(song, lane, audioContext, output) {
   const buffers = keyAudio[song.lead];
-  if (!buffers || !buffers[lane] || !master || !ac) return;
+  if (!buffers || !buffers[lane] || !output || !audioContext) return;
   try {
-    const source = ac.createBufferSource(), gain = ac.createGain();
+    const source = audioContext.createBufferSource(), gain = audioContext.createGain();
     source.buffer = buffers[lane]; gain.gain.value = .72;
-    source.connect(gain).connect(master); source.start();
+    source.connect(gain).connect(output); source.start();
   } catch (e) {}
 }
 
@@ -218,7 +218,7 @@ function mount(el, api, vs) {
     if (b.dataset.s) return start(SONGS.find(s => s.id === b.dataset.s));
     const a = b.dataset.a;
     if (a === 'retry') start(cur.song);
-    else if (a === 'songs') { if (assetLoadPromise && !assetLoadError) menu(); else { assetLoadPromise = null; loadRhythmAssets().then(menu).catch(() => {}); } }
+    else if (a === 'songs') { if (assetLoadPromise && !assetLoadError) menu(); else { assetLoadPromise = null; loadRhythmAssets(ac).then(menu).catch(() => {}); } }
     else if (a === 'quit') api.exit();
     else if (a === 'resume') resume();
     else if (a === 'stop') { stopAudio(); menu(); }
@@ -260,7 +260,7 @@ function mount(el, api, vs) {
   function press(lane) {
     if (state !== 'play' || !cur) return;
     cur.press[lane] = performance.now();
-    if (cur.song.asset) playKeySample(cur.song, lane);
+    if (cur.song.asset) playKeySample(cur.song, lane, ac, master);
     const t = now(), f = cur.song.wf;
     let best = null;
     for (const n of cur.notes) { if (n.judged || n.lane !== lane) continue; const d = Math.abs(n.t - t); if (d <= JUDGE[3].w * f && (!best || d < Math.abs(best.t - t))) best = n; if (n.t - t > .3) break; }
@@ -419,7 +419,7 @@ function mount(el, api, vs) {
   } else {
     K('box').innerHTML = '<h3>Rhythm & Blues</h3><p class="lead">10곡의 클래식 사운드를 준비하고 있어요…</p>';
     K('menu').hidden = false;
-    loadRhythmAssets().then(() => { if (!vs && state === 'menu') menu(); }).catch(() => {
+    loadRhythmAssets(ac).then(() => { if (!vs && state === 'menu') menu(); }).catch(() => {
       K('box').innerHTML = '<div class="card"><h3>에셋을 불러오지 못했어요</h3><p>네트워크 연결을 확인하고 다시 시도해 주세요.</p><button class="go" data-a="songs">다시 시도</button></div>';
     });
   }
