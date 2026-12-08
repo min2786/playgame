@@ -1,6 +1,6 @@
 /* SID · 틀린그림찾기 리뉴얼 (17 스테이지 × 3그림) */
 (() => {
-const CSS = `
+let CSS = `
 .sp{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(145deg,#f4efff 0%,#fff3fa 55%,#edf7ff 100%);color:#44365f;font:18px/1.4 Jua,sans-serif;-webkit-overflow-scrolling:touch}
 .sp *{box-sizing:border-box;min-width:0}
 .sp .screen{max-width:1180px;margin:0 auto;padding:16px max(4vw,12px) 32px}
