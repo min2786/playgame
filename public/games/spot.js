@@ -1,28 +1,28 @@
 /* SID · 틀린그림찾기 리뉴얼 (17 스테이지 × 3그림) */
 (() => {
 const CSS = `
-.sp{position:absolute;inset:0;overflow-y:auto;background:#ffe7a3;color:#4a2c12;font:18px/1.4 Jua,sans-serif;-webkit-overflow-scrolling:touch}
+.sp{position:absolute;inset:0;overflow-y:auto;background:linear-gradient(145deg,#f4efff 0%,#fff3fa 55%,#edf7ff 100%);color:#44365f;font:18px/1.4 Jua,sans-serif;-webkit-overflow-scrolling:touch}
 .sp *{box-sizing:border-box;min-width:0}
 .sp .screen{max-width:1180px;margin:0 auto;padding:16px max(4vw,12px) 32px}
 .sp .screen[hidden]{display:none}
 .sp h1{margin:0;font-size:clamp(28px,6vw,42px);line-height:1.05;font-weight:400}
 .sp .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
-.sp .total{background:#fff8e6;border-radius:999px;padding:6px 16px;font-size:20px;white-space:nowrap}
+.sp .total{background:#fff;border:1px solid #e5dcfa;border-radius:999px;padding:6px 16px;font-size:20px;white-space:nowrap;box-shadow:0 3px 12px #7460a51a}
 .sp .total b{color:#e39b00;font-weight:400}
-.sp .lead{margin:8px 0 16px;font-size:17px;color:#8a6a4a}
+.sp .lead{margin:8px 0 16px;font-size:17px;color:#817493}
 .sp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-.sp .card{font:inherit;color:inherit;text-align:left;border:0;padding:0;background:#fff8e6;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.13);display:flex;flex-direction:column}
+.sp .card{font:inherit;color:inherit;text-align:left;border:1px solid #e8def8;padding:0;background:#fff;border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 5px 18px #64518c18;display:flex;flex-direction:column}
 .sp .card svg{display:block;width:100%;height:auto;aspect-ratio:3/2}
 .sp .card .info{padding:8px 12px 12px;display:grid;gap:2px}
 .sp .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sp .num{font-size:15px;color:#8a6a4a}
 .sp .nm{font-size:21px}
-.sp .age{font-size:15px;background:#2f8fdc;color:#fff;border-radius:999px;padding:1px 10px;white-space:nowrap;justify-self:start}
+.sp .age{font-size:14px;background:#eee8ff;color:#7154a8;border-radius:999px;padding:2px 10px;white-space:nowrap;justify-self:start}.sp .difficulty{font-size:14px;color:#e3a52e;white-space:nowrap}.sp .difficulty b{color:#8c70c2;font-weight:400}
 .sp .mini{display:flex;gap:2px}.sp .mini svg{width:20px;height:20px;aspect-ratio:auto}
 .sp .card.lock{cursor:not-allowed}.sp .card.lock svg.th{filter:grayscale(1) brightness(.7)}
 .sp .lk{position:relative}.sp .lk::after{content:"잠김";position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px}
-.sp .card.cur{outline:4px solid #ff3d7f;outline-offset:-4px}
-.sp .btn{font:inherit;font-size:18px;border:0;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;background:#fff8e6;color:#4a2c12;box-shadow:0 3px 0 rgba(0,0,0,.15);white-space:nowrap}
+.sp .card.cur{outline:3px solid #b69be9;outline-offset:-3px}
+.sp .btn{font:inherit;font-size:18px;border:1px solid #e5dcfa;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;background:#fff;color:#554471;box-shadow:0 3px 10px #64518c18;white-space:nowrap}
 .sp .btn:disabled{opacity:.45;cursor:default}
 .sp .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
 .sp .ttl{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:21px}
@@ -32,20 +32,20 @@ const CSS = `
 .sp .timer.low{color:#e53935}.sp .timer.low i{background:#e53935}
 .sp .say{font-size:19px;margin:0 0 10px;min-height:1.4em}
 .sp .pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.sp .pic{position:relative;background:#fff;border-radius:18px;padding:5px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.sp .pic{position:relative;background:#fff;border:1px solid #e7def8;border-radius:20px;padding:6px;box-shadow:0 5px 18px #64518c18}
 .sp .pic svg{display:block;width:100%;height:auto;border-radius:13px;cursor:crosshair;touch-action:manipulation}
-.sp .tag{position:absolute;top:-10px;left:14px;background:#ff3d7f;color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;z-index:1}
-.sp .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:#fff8e6;border-radius:20px;padding:10px 14px}
+.sp .tag{position:absolute;top:-10px;left:14px;background:#a98be2;color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;z-index:1}
+.sp .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;background:#fff;border:1px solid #e7def8;border-radius:20px;padding:10px 14px;box-shadow:0 4px 14px #64518c12}
 .sp .stars{display:flex;flex-wrap:wrap;gap:4px}.sp .stars svg{width:32px;height:32px}
-.sp .btn.hint{background:#ffd23f}
+.sp .btn.hint{background:linear-gradient(135deg,#b99df0,#9271d8);border:0;color:#fff;box-shadow:0 3px 10px #9271d833}
 .sp .over{position:absolute;inset:0;display:none;place-items:center;background:rgba(30,15,50,.6);padding:20px;z-index:5}
 .sp .over.on{display:grid;position:fixed}
-.sp .win{background:#fff8e6;border-radius:28px;padding:26px 22px;text-align:center;max-width:380px;width:100%}
+.sp .win{background:#fff;border:1px solid #e7def8;border-radius:28px;padding:26px 22px;text-align:center;max-width:380px;width:100%;box-shadow:0 12px 40px #30234b33}
 .sp .win h2{font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1.1;margin:6px 0}
 .sp .win p{margin:0 0 16px}
 .sp .win .big{display:flex;justify-content:center;gap:6px;margin:4px 0 8px}.sp .win .big svg{width:56px;height:56px}
 .sp .win .acts{display:grid;gap:10px}
-.sp .win .go{background:#ff3d7f;color:#fff;font-size:21px;min-height:52px}
+.sp .win .go{background:linear-gradient(135deg,#b99df0,#9271d8);border:0;color:#fff;font-size:21px;min-height:52px}
 .sp .found.opp{stroke:#2f8fdc}
 .sp .vsscore{display:flex;gap:8px;align-items:center;font-size:20px}
 .sp .vsscore b{font-weight:400;background:#ff3d7f;color:#fff;border-radius:999px;padding:2px 12px}
@@ -147,6 +147,7 @@ const TH=[
   {n:'얼음 궁전',level:2,col:'#8ccce8',H:235,sc:1.02,ground:['pine','snowman','house','gift','lamp','rock'],air:['bird'],sky:['moon','spark','cloud'],airY:[75,220],bg:P=>`<defs>${LG(P+'s','#b8e5f7','#e9f7ff')}${LG(P+'g','#eaf8ff','#9bcde5')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><polygon points="170,245 300,55 430,245" fill="#fff" opacity=".72"/><polygon points="235,245 300,115 365,245" fill="#c5e8f7"/><path d="M0 250 Q160 220 300 250 T600 238 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(55,91,'#fff',2)}
 
 ];
+TH.forEach((T,i)=>{T.level=i<10?1:i<15?2:3;});
 const AGE=Array(17).fill('6~9세');
 const LEVELS=[...Array(10).fill(1),...Array(5).fill(2),3,3];
 const DIF={n:LEVELS.map(v=>v===1?5:v===2?7:9),objs:LEVELS.map(v=>v===1?10:v===2?15:20),sc:LEVELS.map(v=>v===1?1.3:v===2?1.04:.88),hit:LEVELS.map(v=>v===1?1.35:v===2?1.1:.94),time:Array(17).fill(0),hints:Array(17).fill(99),pen:Array(17).fill(0),hue:LEVELS.map(v=>v===1?145:v===2?82:38),rs:LEVELS.map(v=>v===1?.42:v===2?.28:.16),mv:LEVELS.map(v=>v===1?38:v===2?24:14),rot:LEVELS.map(v=>v===1?0:v===2?8:13),sep:LEVELS.map(v=>v===1?1.1:v===2?.92:.78),types:LEVELS.map(v=>v===1?['remove','color','swap']:v===2?['remove','color','swap','detail','resize']:['remove','color','detail','resize','move','flip','rotate'])};
@@ -219,7 +220,7 @@ function mount(el, api, vs) {
   el.innerHTML = `<div class="sp">
   <div class="screen" data-v="map">
     <div class="top"><h1>틀린그림 대모험</h1><div class="total" data-k="total"></div></div>
-    <p class="lead">총 17개 스테이지 · 스테이지마다 다른 그림 3개를 시간 제한 없이 즐겨요!</p>
+    <p class="lead">총 17개 스테이지 · 각 스테이지마다 다른 그림 3개를 시간 제한 없이 즐겨요!</p>
     <div class="grid" data-k="grid"></div>
   </div>
   <div class="screen" data-v="game" hidden>
