@@ -154,7 +154,9 @@ const TH=[
   {n:'얼음 궁전',level:2,col:'#8ccce8',H:235,sc:1.02,ground:['pine','snowman','house','gift','lamp','rock','snowfox'],air:['bird'],sky:['moon','spark','cloud'],airY:[75,220],bg:P=>`<defs>${LG(P+'s','#b8e5f7','#e9f7ff')}${LG(P+'g','#eaf8ff','#9bcde5')}</defs><rect width="600" height="400" fill="${U(P+'s')}"/><polygon points="170,245 300,55 430,245" fill="#fff" opacity=".72"/><polygon points="235,245 300,115 365,245" fill="#c5e8f7"/><path d="M0 250 Q160 220 300 250 T600 238 V400 H0Z" fill="${U(P+'g')}"/>`,fx:P=>flakes(55,91,'#fff',2)}
 
 ];
-TH.forEach((T,i)=>{T.level=i<10?1:i<15?2:3;});
+/* Stage-specific original mascot cast: one hero per world */
+const HEROES=['fairy','bunny','dino','snowfox','unicorn','astronaut','robot','fairy','bunny','snowfox','unicorn','astronaut','dino','robot','snowfox','unicorn','fairy'];
+TH.forEach((T,i)=>{T.level=i<10?1:i<15?2:3;T.hero=HEROES[i];});
 const AGE=Array(17).fill('6~9세');
 const LEVELS=[...Array(10).fill(1),...Array(5).fill(2),3,3];
 const DIF={n:LEVELS.map(v=>v===1?5:v===2?7:9),objs:LEVELS.map(v=>v===1?10:v===2?15:20),sc:LEVELS.map(v=>v===1?1.3:v===2?1.04:.88),hit:LEVELS.map(v=>v===1?1.35:v===2?1.1:.94),time:Array(17).fill(0),hints:Array(17).fill(9999),pen:Array(17).fill(0),hue:LEVELS.map(v=>v===1?145:v===2?82:38),rs:LEVELS.map(v=>v===1?.42:v===2?.28:.16),mv:LEVELS.map(v=>v===1?38:v===2?24:14),rot:LEVELS.map(v=>v===1?0:v===2?8:13),sep:LEVELS.map(v=>v===1?1.1:v===2?.92:.78),types:LEVELS.map(v=>v===1?['remove','color','swap']:v===2?['remove','color','swap','detail','resize']:['remove','color','detail','resize','move','flip','rotate'])};
@@ -215,7 +217,7 @@ function build(s,g){
 const draw=(o,P)=>{if(o.hide)return'';const k=K[o.k];const sh=o.L==='ground'?`<ellipse cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" rx="${(k.r*o.s*.95).toFixed(1)}" ry="${(k.r*o.s*.2).toFixed(1)}" fill="#000" opacity=".26" filter="url(#${P}sh)"/>`:'';return sh+`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.r}) scale(${(o.f*o.s).toFixed(3)} ${o.s.toFixed(3)})">${k.d(o,P+'o'+o.id)}</g>`};
 function scene(list,P,T,lite){
   const defs=`<defs><filter id="${P}sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${lite?'':`<filter id="${P}gn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`}<radialGradient id="${P}vg" cx="50%" cy="48%" r="72%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient></defs>`;
-  return defs+T.bg(P)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
+  const hero={id:'hero'+P,k:T.hero||'fairy',x:78,y:390,s:1.08,f:1,r:0,h:([330,275,125,205,300,205,190][TH.indexOf(T)]||320),v:false,L:'ground'};\n  return defs+T.bg(P)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+draw(hero,P)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
 }
 
 
