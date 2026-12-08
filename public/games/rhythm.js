@@ -131,13 +131,7 @@ async function loadRhythmAssets(audioContext) {
       };
     }));
     SONGS.splice(0, SONGS.length, ...loaded);
-    const instruments = [...new Set(loaded.map(s => s.lead))];
-    await Promise.all(instruments.map(async inst => {
-      keyAudio[inst] = await Promise.all([1,2,3,4].map(async lane => {
-        const bytes = await fetch(base + 'sfx/' + inst + '/key_' + lane + '.wav').then(r => { if (!r.ok) throw new Error('key sample'); return r.arrayBuffer(); });
-        return audioContext.decodeAudioData(bytes);
-      }));
-    }));
+    // Optional key samples are not bundled; gameplay uses the note-hit SFX fallback.
     return loaded.length;
   })().catch(err => { assetLoadError = err; console.error('[Rhythm & Blues] asset loading failed', err); throw err; });
   return assetLoadPromise;
