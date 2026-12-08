@@ -205,7 +205,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .adm .mp{display:flex;align-items:center;gap:10px;font-size:16px;flex-wrap:wrap}
 .adm .mp .step{display:flex;align-items:center;gap:8px}.adm .mp .step button{width:44px;height:44px;border-radius:12px;border:0;background:#EEF1FF;font-size:22px;color:#1d2a7a;box-shadow:0 3px 0 #c3cbf2;cursor:pointer}
 .adm .mp b{font-weight:400;font-size:22px;min-width:30px;text-align:center}
-.adm .mrep{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#EEF1FF;color:#1d2a7a;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}.adm .mrep+.mdel{margin-left:6px}.adm .mp:has(.mrep) .mdel{margin-left:6px}.adm .mdel{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#FDE4E1;color:#c0281b;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}
+.bdg{font-style:normal;font-size:12px;background:#fff;border-radius:99px;padding:1px 8px;color:#1d2a7a;margin-top:2px}.bdg.ad{background:#1d2a7a;color:#fff}.adm .mrep.rp{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;min-height:56px;font-size:18px}.adm .mrep.rp small{margin-left:auto;font-size:14px}.adm .mrep{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#EEF1FF;color:#1d2a7a;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}.adm .mrep+.mdel{margin-left:6px}.adm .mp:has(.mrep) .mdel{margin-left:6px}.adm .mdel{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#FDE4E1;color:#c0281b;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}
 .adm .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid #d8dcf3;background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:18px;color:#2a1c10;cursor:pointer;margin-bottom:8px;min-height:52px}
 .adm .opt[aria-pressed=true]{border-color:#2E4BD6;background:#E6EBFF}
 .adm .opt small{display:block;font-size:13px;color:#7a5f45}
@@ -350,6 +350,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
       <p class="sub" id="whoSub">내 회원증을 누르면 하던 곳부터 이어서 할 수 있어요.</p>
       <div class="fam" id="fam"></div>
       <div class="plist" id="plist"></div>
+      <button type="button" class="btn" id="whoMng" style="margin:10px auto 0;display:block">관리자·공부방 모드 정하기</button>
       <div class="join">
         <div class="idcard" aria-live="polite"><span class="h">최씨네 게임장 회원증</span><span class="pic" id="idPic"></span><span class="nm" id="idName">이름</span><span class="no">새 회원</span></div>
         <form id="newForm" autocomplete="off">
@@ -583,8 +584,8 @@ function renderWho(){
   const ks=Object.keys(Store.profiles);
   $('whoTitle').textContent=ks.length?'누가 놀까요?':'어서 오세요! 회원증을 만들어요';
   $('whoSub').textContent=ks.length?'내 회원증을 누르면 하던 곳부터 이어서 할 수 있어요. 새 친구는 아래에서 만들어요.':'이름과 캐릭터를 정하면 점수와 진행이 저장돼요.';
-  $('plist').innerHTML=ks.map(k=>{const p=Store.profiles[k];const t=Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0);return `<button class="pcard${k===Store.cur?' on':''}" data-k="${esc(k)}">${avSvg(p.av)}<span>${esc(p.name)}</span><small>${fmtTime(t)} 놀았어요</small></button>`}).join('');
-  $('plist').hidden=!ks.length;
+  $('plist').innerHTML=ks.map(k=>{const p=Store.profiles[k];const t=Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0);return `<button class="pcard${k===Store.cur?' on':''}" data-k="${esc(k)}">${avSvg(p.av)}<span>${esc(p.name)}</span><small>${fmtTime(t)} 놀았어요</small>${(p.admin?'<em class="bdg ad">관리자</em>':'')+(p.study&&p.study.mode?`<em class="bdg">${MODE_NAME[p.study.mode][0]}</em>`:'')}</button>`}).join('');
+  $('plist').hidden=!ks.length;$('whoMng').hidden=!ks.length;
   $('whoBack').hidden=!Store.me();
   renderFam();
   idPreview();
@@ -619,6 +620,7 @@ function renderRec(){
 }
 
 $('pname').addEventListener('input',idPreview);
+$('whoMng').onclick=()=>Adm.open(()=>renderWho());
 $('whoBack').onclick=()=>{render();show('home')};
 $('plist').onclick=e=>{const b=e.target.closest('.pcard');if(!b)return;Store.cur=b.dataset.k;Store.saveLocal();Sfx.tone([523,784]);render();show('home')};
 $('avs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickAv=b.dataset.a;renderAvs()};
@@ -659,7 +661,7 @@ function renderHome(){
   const p=Store.me(),h=$('home');
   if(!p){h.innerHTML='';return}
   const m=Pts.on()?MODE_NAME[Pts.st().mode]:null;
-  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
+  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button>${p.admin?'<button class="hsm rep" id="hRep">학습 리포트</button>':''}</div></div>
 <div class="hq">어디로 갈까요?</div>
 <button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>문제를 풀어 포인트를 모아요</span></span></button>
 <button class="hbig game" id="hGame"><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'}</span></span></button></div>`;
@@ -667,15 +669,16 @@ function renderHome(){
 $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='hWho')openWho();
   else if(b.id==='hRec'){recBack='home';openRec()}
+  else if(b.id==='hRep')Adm.open(null,'report');
   else if(b.id==='hStudy')Study.open();
   else if(b.id==='hGame'){render();show('hub')}};
 const stOf=k=>{const p=Store.profiles[k];if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}};
 const Adm={cb:null,ph:null,
   hash:p=>btoa('choi:'+p),
   admins(){return Object.keys(Store.profiles).filter(k=>Store.profiles[k].admin)},
-  open(cb){
-    if(!Store.me()){openWho();return}
-    this.cb=cb||null;this.ph=null;const ad=this.admins();
+  open(cb,then){
+    if(!Store.me()){modal('회원증을 먼저 골라요','관리자 회원증을 골라서 들어와 주세요.',[{label:'알겠어요',primary:true}]);return}
+    this.cb=cb||null;this.then=then||null;this.from=null;this.ph=null;const ad=this.admins();
     if(ad.length&&!Store.me().admin){modal('관리자만 열 수 있어요','관리자로 정해진 회원으로 바꿔서 들어와 주세요.',[{label:'알겠어요',primary:true}]);return}
     this.pin(ad.length?'enter':'make');$('adm').hidden=false;
   },
@@ -689,10 +692,18 @@ const Adm={cb:null,ph:null,
     const inp=$('admPin'),go=()=>{const v=inp.value.trim();if(!/^[0-9]{4}$/.test(v)){$('admErr').textContent='숫자 4자리를 넣어 주세요.';return}
       const h=this.hash(v);
       if(mk){this.ph=h;if(kind==='change')this.admins().forEach(k=>{Store.profiles[k].apin=h;Store.touch(k)});this.panel()}
-      else if(Store.me()&&Store.me().apin===h){this.ph=h;this.panel()}else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
+      else if(Store.me()&&Store.me().apin===h){this.ph=h;this.then==='report'?this.repPick():this.panel()}else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
     $('admX').onclick=()=>{$('adm').hidden=true;this.ph=null;render();renderHome();if(this.cb)this.cb()};$('admOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
   },
-  back(){if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
+  back(){if(this.from==='home'){this.from=null;this.ph=null;show('home');renderHome();return}if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
+  repPick(){
+    const ks=Object.keys(Store.profiles).filter(k=>stOf(k).mode),b=$('admBox');
+    const go=k=>{this.from='home';$('adm').hidden=true;Study.openReport(k)};
+    if(ks.length===1){go(ks[0]);return}
+    b.innerHTML=`<h3>누구의 학습 리포트를 볼까요?</h3>${ks.length?'':'<p style="font-size:15px;color:#7a5f45">공부방 모드가 켜진 아이가 없어요. 가족 계정 바꾸기에서 인우·아인이 모드를 골라 주세요.</p>'}<div class="mrows">${ks.map(k=>{const p=Store.profiles[k];return `<button type="button" class="mrep rp" data-k="${esc(k)}"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b><small>${MODE_NAME[stOf(k).mode][0]}</small></button>`}).join('')}</div><div class="acts"><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
+    $('admDone').onclick=()=>{$('adm').hidden=true;this.ph=null};
+    b.querySelectorAll('.rp').forEach(x=>x.onclick=()=>go(x.dataset.k))
+  },
   panel(){
     const b=$('admBox'),ks=Object.keys(Store.profiles),ad=this.admins(),first=!ad.length;
     const row=k=>{const p=Store.profiles[k],s=stOf(k),isAd=!!p.admin,me=k===Store.cur;
