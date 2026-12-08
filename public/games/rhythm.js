@@ -97,6 +97,60 @@ function compile(song) {
 const starSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 25,15 38,15 27.5,23 31.5,36 20,28 8.5,36 12.5,23 2,15 15,15" fill="${on ? '#ffd23f' : 'none'}" stroke="${on ? '#f59e0b' : '#c9c3d8'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const SONG_DATA = {};
 const songData = s => SONG_DATA[s.id] || (SONG_DATA[s.id] = compile(s));
+let assetAudio = {}, keyAudio = {}, assetLoadPromise = null, assetLoadError = null;
+const composerKo = {
+  'Ludwig van Beethoven':'베토벤','Johann Pachelbel':'파헬벨',
+  'Wolfgang Amadeus Mozart':'모차르트','Antonio Vivaldi':'비발디',
+  'George Frideric Handel':'헨델','Gioachino Rossini':'로시니',
+  'Pyotr Ilyich Tchaikovsky':'차이콥스키'
+};
+const levelForBpm = bpm => bpm < 105 ? '쉬움' : bpm < 130 ? '보통' : '어려움';
+async function loadRhythmAssets() {
+  if (assetLoadPromise) return assetLoadPromise;
+  assetLoadPromise = (async () => {
+    const base = '/assets/rhythm/';
+    const manifest = await fetch(base + 'manifest.json').then(r => { if (!r.ok) throw new Error('manifest'); return r.json(); });
+    const loaded = await Promise.all(manifest.songs.map(async (meta, index) => {
+      const chart = await fetch(base + meta.chart).then(r => { if (!r.ok) throw new Error('chart '+meta.id); return r.json(); });
+      const audioBytes = await fetch(base + meta.audio).then(r => { if (!r.ok) throw new Error('audio '+meta.id); return r.arrayBuffer(); });
+      const audioBuffer = await ac.decodeAudioData(audioBytes);
+      assetAudio[meta.id] = audioBuffer;
+      const notes = chart.notes.map(n => ({ beat: n.t * meta.bpm / 60, pitch: n.note, lane: n.lane, d: n.duration, ts: n.t, dur: n.duration }));
+      const duration = audioBuffer.duration;
+      const countIn = COUNT * 60 / meta.bpm;
+      SONG_DATA[meta.id] = {
+        notes, chords: [], endBeat: duration * meta.bpm / 60,
+        len: countIn + duration,
+        tAt: beat => beat * 60 / meta.bpm
+      };
+      return {
+        id: meta.id, name: meta.title, by: composerKo[meta.composer] || meta.composer,
+        lv: levelForBpm(meta.bpm), col: ['#9b5cff','#5bb3ff','#ff70bd','#4cd4a0'][index % 4],
+        bpm: meta.bpm, bar: 4, fall: 1.65, wf: 1, acc: 'asset',
+        lead: meta.lead, style: meta.style, cover: meta.cover, audio: meta.audio, asset: true
+      };
+    }));
+    SONGS.splice(0, SONGS.length, ...loaded);
+    const instruments = [...new Set(loaded.map(s => s.lead))];
+    await Promise.all(instruments.map(async inst => {
+      keyAudio[inst] = await Promise.all([1,2,3,4].map(async lane => {
+        const bytes = await fetch(base + 'sfx/' + inst + '/key_' + lane + '.wav').then(r => { if (!r.ok) throw new Error('key sample'); return r.arrayBuffer(); });
+        return ac.decodeAudioData(bytes);
+      }));
+    }));
+    return loaded.length;
+  })().catch(err => { assetLoadError = err; console.error('[Rhythm & Blues] asset loading failed', err); throw err; });
+  return assetLoadPromise;
+}
+function playKeySample(song, lane) {
+  const buffers = keyAudio[song.lead];
+  if (!buffers || !buffers[lane] || !master || !ac) return;
+  try {
+    const source = ac.createBufferSource(), gain = ac.createGain();
+    source.buffer = buffers[lane]; gain.gain.value = .72;
+    source.connect(gain).connect(master); source.start();
+  } catch (e) {}
+}
 
 function mount(el, api, vs) {
   if (!document.getElementById('rb-css')) { const s = document.createElement('style'); s.id = 'rb-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -154,9 +208,9 @@ function mount(el, api, vs) {
   function menu() {
     state = 'menu'; hudEl.hidden = true;
     const songs = data().songs || {};
-    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">유명한 클래식 곡에 맞춰 내려오는 음표가<br>노란 줄에 닿을 때 그 줄을 톡! 눌러요.</p>
-      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col}">${s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${Math.round(songData(s).len)}초${s.speedUp ? ' · 점점 빨라져요' : ''}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
-      <p class="help">컴퓨터에서는 D F J K 키로도 칠 수 있어요.</p>`;
+    K('box').innerHTML = `<h3>Rhythm & Blues</h3><p class="lead">클래식 명곡 10곡 · 오케스트라 사운드<br>메인 악기 소리와 함께 리듬을 연주해요.</p>
+      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col};${s.cover ? "background-image:url('/assets/rhythm/"+s.cover+"');background-size:cover;background-position:center" : ""}">${s.cover ? "" : s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${s.bpm} BPM · ${s.lead || '클래식'}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
+      <p class="help">컴퓨터에서는 D F J K 키 또는 방향키로 연주할 수 있어요.</p>`;
     K('menu').hidden = false;
   }
   K('box').addEventListener('click', e => {
@@ -164,7 +218,7 @@ function mount(el, api, vs) {
     if (b.dataset.s) return start(SONGS.find(s => s.id === b.dataset.s));
     const a = b.dataset.a;
     if (a === 'retry') start(cur.song);
-    else if (a === 'songs') menu();
+    else if (a === 'songs') { if (assetLoadPromise && !assetLoadError) menu(); else { assetLoadPromise = null; loadRhythmAssets().then(menu).catch(() => {}); } }
     else if (a === 'quit') api.exit();
     else if (a === 'resume') resume();
     else if (a === 'stop') { stopAudio(); menu(); }
@@ -179,9 +233,17 @@ function mount(el, api, vs) {
     const sd = songData(song);
     const notes = sd.notes.map(n => ({ ...n, hit: false, judged: false }));
     const t0 = ac.currentTime + .8, b = 60 / song.bpm;
-    notes.forEach(n => n.t = t0 + n.ts);
-    scheduleSong(song, t0, sd);
-    cur = { song, sd, notes, t0, b, end: t0 + sd.len + 1.4, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
+    const countIn = song.asset ? COUNT * b : 0;
+    notes.forEach(n => n.t = t0 + countIn + n.ts);
+    if (song.asset) {
+      const buffer = assetAudio[song.id];
+      if (!buffer) { api.modal('음원을 불러오는 중이에요', '잠시 후 다시 곡을 선택해 주세요.', [{ label: '확인', primary: true }]); return; }
+      const source = ac.createBufferSource(); source.buffer = buffer; source.connect(master); source.start(t0 + countIn);
+      cur = { song, sd, notes, t0, b, end: t0 + countIn + buffer.duration + 1.4, audioSource: source, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
+    } else {
+      scheduleSong(song, t0, sd);
+      cur = { song, sd, notes, t0, b, end: t0 + sd.len + 1.4, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
+    }
     K('song').textContent = song.name; K('score').textContent = '0';
     K('menu').hidden = true; hudEl.hidden = false; state = 'play';
   }
@@ -198,6 +260,7 @@ function mount(el, api, vs) {
   function press(lane) {
     if (state !== 'play' || !cur) return;
     cur.press[lane] = performance.now();
+    if (cur.song.asset) playKeySample(cur.song, lane);
     const t = now(), f = cur.song.wf;
     let best = null;
     for (const n of cur.notes) { if (n.judged || n.lane !== lane) continue; const d = Math.abs(n.t - t); if (d <= JUDGE[3].w * f && (!best || d < Math.abs(best.t - t))) best = n; if (n.t - t > .3) break; }
@@ -353,7 +416,13 @@ function mount(el, api, vs) {
     oppUi();
     if (vs.multi) { const d = vs.dif ?? 1, pick = d === 0 ? SONGS[0] : d === 1 ? SONGS[1 + vs.seed % 2] : SONGS[3]; start(d === 3 ? Object.assign({}, pick, { fall: pick.fall * .8, wf: .85 }) : pick); }
     else start(SONGS[vs.seed % SONGS.length]);
-  } else menu();
+  } else {
+    K('box').innerHTML = '<h3>Rhythm & Blues</h3><p class="lead">10곡의 클래식 사운드를 준비하고 있어요…</p>';
+    K('menu').hidden = false;
+    loadRhythmAssets().then(() => { if (!vs && state === 'menu') menu(); }).catch(() => {
+      K('box').innerHTML = '<div class="card"><h3>에셋을 불러오지 못했어요</h3><p>네트워크 연결을 확인하고 다시 시도해 주세요.</p><button class="go" data-a="songs">다시 시도</button></div>';
+    });
+  }
   raf = requestAnimationFrame(frame);
   return {
     pause,
