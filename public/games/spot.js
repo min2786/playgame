@@ -157,6 +157,29 @@ const TH=[
 /* Stage-specific original mascot cast: one hero per world */
 const HEROES=['fairy','bunny','dino','snowfox','unicorn','astronaut','robot','fairy','bunny','snowfox','unicorn','astronaut','dino','robot','snowfox','unicorn','fairy'];
 TH.forEach((T,i)=>{T.level=i<10?1:i<15?2:3;T.hero=HEROES[i];});
+
+/* ---------- 오리지널 동화풍 월드 일러스트 레이어 ---------- */
+function worldArt(P,T){
+ const i=TH.indexOf(T), dots=(n,seed,color,top=0,bottom=400)=>{const r=rng(seed);let z='';for(let k=0;k<n;k++){const x=r()*600,y=top+r()*(bottom-top),q=1+r()*3;z+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${q.toFixed(1)}" fill="${color}" opacity="${(.22+r()*.42).toFixed(2)}"/>`;}return z;};
+ const puff=(x,y,sc=1,c='#fff')=>`<g transform="translate(${x} ${y}) scale(${sc})" fill="${c}" opacity=".92"><circle cx="-22" cy="0" r="15"/><circle cx="-7" cy="-10" r="20"/><circle cx="12" cy="-7" r="17"/><circle cx="27" cy="2" r="12"/><rect x="-25" y="-2" width="55" height="14" rx="7"/></g>`;
+ const flower=(x,y,c='#ff91bd',sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-9" rx="5" ry="10" transform="rotate(${a})" fill="${c}"/>`).join('')}<circle r="5" fill="#ffd85a"/></g>`;
+ const pine=(x,y,sc=1,c='#3f986b')=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 0V-66" stroke="#805b43" stroke-width="8"/><path d="M0 -104L-30 -58H-14L-38 -28H38L14 -58H30Z" fill="${c}" stroke="#fff" stroke-opacity=".28" stroke-width="2"/></g>`;
+ const star=(x,y,r=9,c='#ffe16a')=>`<path d="M${x} ${y-r} Q${x+3} ${y-3} ${x+r} ${y} Q${x+3} ${y+3} ${x} ${y+r} Q${x-3} ${y+3} ${x-r} ${y} Q${x-3} ${y-3} ${x} ${y-r}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+ let z='';
+ if(i===0||i===15){z=puff(105,70,.9)+puff(500,95,.65)+dots(55,101,'#fff',0,390)+[35,560].map((x,k)=>`<g><path d="M${x} 400 Q${x-10} 330 ${x+8} 270" stroke="#8a633d" stroke-width="13" fill="none"/><circle cx="${x+8}" cy="275" r="47" fill="#79bd76" opacity=".65"/>${flower(x+35,360,k?'#ffdf70':'#ff92c0',1.1)}</g>`).join('')+Array.from({length:12},(_,k)=>flower(35+k*48,390-(k%3)*14,k%2?'#fff':'#ffb2d0',.55)).join('');}
+ else if(i===1||i===8){z=dots(80,212,'#c8f4ff',0,390)+Array.from({length:12},(_,k)=>`<g><circle cx="${(k*53+25)%600}" cy="${(k*79+25)%300}" r="${8+k%4*3}" fill="none" stroke="#d7f8ff" stroke-width="2" opacity=".5"/><circle cx="${(k*53+25)%600-3}" cy="${(k*79+25)%300-3}" r="2" fill="#fff" opacity=".8"/></g>`).join('')+`<path d="M0 370Q150 340 300 370T600 360" stroke="#fff" stroke-width="4" opacity=".24" fill="none"/>`;}
+ else if(i===2||i===13){z=[0,1,2,3,4].map(k=>pine(k*145-15,400,.8+(k%2)*.3,k%2?'#5caa63':'#367e55')).join('')+dots(32,303,'#ffe6a0',30,300)+Array.from({length:10},(_,k)=>star(30+k*59,80+(k%3)*35,5,'#ffe9a1')).join('');}
+ else if(i===3||i===9||i===16){z=[0,1,2,3,4,5].map(k=>pine(k*125-5,400,.75+(k%2)*.15,'#7198b6')).join('')+puff(120,75,.8)+puff(470,90,.7)+dots(70,404,'#fff',0,390);}
+ else if(i===4||i===14){z=`<path d="M0 32H600 M0 45H600" stroke="#c78b64" stroke-width="5" opacity=".4"/><path d="M30 0V80 M570 0V80" stroke="#a77b55" stroke-width="5"/>`+Array.from({length:8},(_,k)=>`<path d="M${45+k*74} 0v${35+k%3*10}" stroke="#a77b55" stroke-width="2"/><circle cx="${45+k*74}" cy="${40+k%3*10}" r="9" fill="${['#ffb5ce','#ffe08a','#b5a2ed'][k%3]}" stroke="#fff" stroke-width="2"/>`).join('')+dots(22,414,'#fff4d5',70,190);}
+ else if(i===5){z=puff(100,65,.9)+puff(420,90,.7)+`<path d="M0 230Q140 210 280 230T600 225" stroke="#fff" stroke-width="4" opacity=".45" fill="none"/>`+Array.from({length:7},(_,k)=>star(35+k*88,60+(k%2)*40,6,'#fff3bc')).join('');}
+ else if(i===6){z=`<circle cx="500" cy="70" r="42" fill="#ffe2a0" opacity=".85"/><circle cx="516" cy="58" r="38" fill="#f5a06f"/>`+puff(90,90,.7,'#f8d3c5')+dots(45,616,'#fff2c8',0,390);}
+ else if(i===7){z=`<path d="M0 230L0 130 80 170 140 100 210 170 280 90 350 170 430 110 510 175 600 120V260Z" fill="#333c7b" opacity=".35"/>`+dots(100,717,'#fff',0,245)+Array.from({length:7},(_,k)=>`<rect x="${k*90+15}" y="${170+k%3*18}" width="46" height="90" rx="8" fill="#5262a0" opacity=".65"/>`).join('');}
+ else if(i===10){z=Array.from({length:8},(_,k)=>`<path d="M${k*85-30} 0q35 30 0 60t0 60" stroke="${['#ff9ac7','#ffd66e','#a9e5a4'][k%3]}" stroke-width="5" opacity=".28" fill="none"/>`).join('')+dots(35,1010,'#fff',0,390);}
+ else if(i===11){z=`<ellipse cx="300" cy="205" rx="240" ry="150" fill="none" stroke="#c4a7ff" stroke-width="2" opacity=".18"/><ellipse cx="300" cy="205" rx="190" ry="118" fill="none" stroke="#fff" stroke-width="2" opacity=".2"/>`+dots(100,1111,'#fff',0,390)+Array.from({length:8},(_,k)=>star(35+k*76,45+(k%3)*45,7,k%2?'#ffe57d':'#d6c1ff')).join('');}
+ else if(i===12){z=`<path d="M0 180Q150 145 300 180T600 175" stroke="#fff4c9" stroke-width="5" fill="none" opacity=".6"/>`+puff(110,70,.65)+puff(480,80,.75)+Array.from({length:9},(_,k)=>`<path d="M${30+k*68} 380v-30" stroke="#438b42" stroke-width="3"/><ellipse cx="${30+k*68}" cy="345" rx="13" ry="8" fill="#e6bf65"/>`).join('');}
+ return z;
+}
+
 const AGE=Array(17).fill('6~9세');
 const LEVELS=[...Array(10).fill(1),...Array(5).fill(2),3,3];
 const DIF={n:LEVELS.map(v=>v===1?5:v===2?7:9),objs:LEVELS.map(v=>v===1?10:v===2?15:20),sc:LEVELS.map(v=>v===1?1.3:v===2?1.04:.88),hit:LEVELS.map(v=>v===1?1.35:v===2?1.1:.94),time:Array(17).fill(0),hints:Array(17).fill(9999),pen:Array(17).fill(0),hue:LEVELS.map(v=>v===1?145:v===2?82:38),rs:LEVELS.map(v=>v===1?.42:v===2?.28:.16),mv:LEVELS.map(v=>v===1?38:v===2?24:14),rot:LEVELS.map(v=>v===1?0:v===2?8:13),sep:LEVELS.map(v=>v===1?1.1:v===2?.92:.78),types:LEVELS.map(v=>v===1?['remove','color','swap']:v===2?['remove','color','swap','detail','resize']:['remove','color','detail','resize','move','flip','rotate'])};
@@ -218,7 +241,7 @@ const draw=(o,P)=>{if(o.hide)return'';const k=K[o.k];const sh=o.L==='ground'?`<e
 function scene(list,P,T,lite){
   const defs=`<defs><filter id="${P}sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${lite?'':`<filter id="${P}gn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`}<radialGradient id="${P}vg" cx="50%" cy="48%" r="72%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient></defs>`;
   const hero={id:'hero'+P,k:T.hero||'fairy',x:78,y:390,s:1.08,f:1,r:0,h:([330,275,125,205,300,205,190][TH.indexOf(T)]||320),v:false,L:'ground'};
-  return defs+T.bg(P)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+draw(hero,P)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
+  return defs+T.bg(P)+worldArt(P,T)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+draw(hero,P)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
 }
 
 
