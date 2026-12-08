@@ -330,6 +330,7 @@ function mount(el, api, vs) {
     if (d) {
       d.found = true;
       [SA, SB].forEach(v => { v.querySelectorAll('.hintc').forEach(n => n.remove()); mark(v, `<circle class="found" cx="${d.x}" cy="${d.y}" r="${d.r * .85}"/>`); });
+      [SA, SB].forEach(v => mark(v, '<image href="/assets/spot-extra/touch-effects/touch-effects-02.png" x="' + (d.x-27) + '" y="' + (d.y-27) + '" width="54" height="54" class="sp-hitfx"/>'));
       tone([660, 880]); drawStars();
       const left = G.diffs.filter(x => !x.found).length;
       say(left ? ['딩동댕!', '잘 찾았어요!', '눈썰미 최고!', '멋져요!'][left % 4] + ` 이제 ${left}개 남았어요.` : '와, 다 찾았어요!');
@@ -337,6 +338,7 @@ function mount(el, api, vs) {
     } else if (!G.diffs.some(x => x.found && Math.hypot(x.x - p.x, x.y - p.y) <= x.r)) {
       G.wrong++;
       mark(svg, `<g class="miss"><line x1="${p.x - 11}" y1="${p.y - 11}" x2="${p.x + 11}" y2="${p.y + 11}"/><line x1="${p.x + 11}" y1="${p.y - 11}" x2="${p.x - 11}" y2="${p.y + 11}"/></g>`);
+      mark(svg, '<image href="/assets/spot-extra/touch-effects/touch-effects-09.png" x="' + (p.x-19) + '" y="' + (p.y-19) + '" width="38" height="38" class="sp-hitfx"/>');
       tone([220], .12, 'triangle');
       say('음… 거기는 똑같아요. 다시 찾아볼까요?');
       setTimeout(() => svg.querySelector('.miss')?.remove(), 750);
