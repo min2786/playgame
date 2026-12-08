@@ -264,7 +264,11 @@ const SPRITE_OBJECTS={
   vase:{file:'objects/objects-19.png',w:56,h:70},
   book:{file:'objects/objects-13.png',w:68,h:50},
   candle:{file:'objects/objects-06.png',w:46,h:72},
-  ball:{file:'objects/objects-21.png',w:54,h:54}
+  ball:{file:'objects/objects-21.png',w:54,h:54},
+  umbrella:{file:'decor/decor-01.png',w:92,h:106},
+  building:{file:'decor/decor-17.png',w:96,h:116},
+  moon:{file:'extras/extras-09.png',w:62,h:62},
+  spark:{file:'extras/extras-06.png',w:58,h:58}
 };
 
 const drawBuddy=(o,P,T)=>{
