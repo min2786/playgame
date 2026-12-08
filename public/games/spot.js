@@ -217,7 +217,8 @@ function build(s,g){
 const draw=(o,P)=>{if(o.hide)return'';const k=K[o.k];const sh=o.L==='ground'?`<ellipse cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" rx="${(k.r*o.s*.95).toFixed(1)}" ry="${(k.r*o.s*.2).toFixed(1)}" fill="#000" opacity=".26" filter="url(#${P}sh)"/>`:'';return sh+`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.r}) scale(${(o.f*o.s).toFixed(3)} ${o.s.toFixed(3)})">${k.d(o,P+'o'+o.id)}</g>`};
 function scene(list,P,T,lite){
   const defs=`<defs><filter id="${P}sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${lite?'':`<filter id="${P}gn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`}<radialGradient id="${P}vg" cx="50%" cy="48%" r="72%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient></defs>`;
-  const hero={id:'hero'+P,k:T.hero||'fairy',x:78,y:390,s:1.08,f:1,r:0,h:([330,275,125,205,300,205,190][TH.indexOf(T)]||320),v:false,L:'ground'};\n  return defs+T.bg(P)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+draw(hero,P)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
+  const hero={id:'hero'+P,k:T.hero||'fairy',x:78,y:390,s:1.08,f:1,r:0,h:([330,275,125,205,300,205,190][TH.indexOf(T)]||320),v:false,L:'ground'};
+  return defs+T.bg(P)+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+draw(hero,P)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".1"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
 }
 
 
