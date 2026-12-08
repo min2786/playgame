@@ -266,6 +266,12 @@ const SPRITE_OBJECTS={
   candle:{file:'objects/objects-06.png',w:46,h:72},
   ball:{file:'objects/objects-21.png',w:54,h:54}
 };
+
+const drawBuddy=(o,P,T)=>{
+  const buddies={fairy:'unicorn',bunny:'fairy',dino:'bunny',snowfox:'unicorn',unicorn:'bunny',astronaut:'robot',robot:'snowfox',elf:'bunny'};
+  const name=buddies[T.hero]||'bunny',x=480,y=390,w=104,h=116;
+  return '<ellipse cx="'+x+'" cy="'+(y-1)+'" rx="34" ry="8" fill="#000" opacity=".16" filter="url(#'+P+'sh)"/><image href="/assets/spot-sprites/'+name+'.png" x="'+(x-w/2)+'" y="'+(y-h)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>';
+};
 const draw=(o,P)=>{
   if(o.hide)return '';
   const k=K[o.k],sp=SPRITE_OBJECTS[o.k];
@@ -285,7 +291,7 @@ function scene(list,P,T,lite){
   const bgFile=WORLD_BACKGROUNDS[TH.indexOf(T)]||WORLD_BACKGROUNDS[0];
   const deco=['decor-01','decor-05','decor-10','decor-14','decor-17'][TH.indexOf(T)%5];
   const decorLayer=`<image href="/assets/spot-extra/decor/${deco}.png" x="10" y="318" width="62" height="62" preserveAspectRatio="xMidYMid meet" opacity=".94"/><image href="/assets/spot-extra/decor/${['decor-03','decor-08','decor-12','decor-16','decor-19'][TH.indexOf(T)%5]}.png" x="528" y="318" width="62" height="62" preserveAspectRatio="xMidYMid meet" opacity=".94"/><image href="/assets/spot-extra/background-overlays/${['background-overlays-08','background-overlays-11','background-overlays-15','background-overlays-19','background-overlays-23'][TH.indexOf(T)%5]}.png" x="268" y="12" width="64" height="54" preserveAspectRatio="xMidYMid meet" opacity=".8"/>`;
-  return defs+`<image href="/assets/spot-worlds/${bgFile}.webp" x="0" y="0" width="600" height="400" preserveAspectRatio="xMidYMid slice"/>`+decorLayer+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+drawHero(hero,P,T)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".035"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
+  return defs+`<image href="/assets/spot-worlds/${bgFile}.webp" x="0" y="0" width="600" height="400" preserveAspectRatio="xMidYMid slice"/>`+decorLayer+[...list].sort((a,b)=>a.ord-b.ord).map(o=>draw(o,P)).join('')+drawBuddy(hero,P,T)+drawHero(hero,P,T)+(T.fx?T.fx(P):'')+(lite?'':`<rect width="600" height="400" filter="url(#${P}gn)" opacity=".035"/>`)+`<rect width="600" height="400" fill="url(#${P}vg)"/><g class="marks"></g>`;
 }
 
 
