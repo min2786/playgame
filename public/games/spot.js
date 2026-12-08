@@ -191,7 +191,7 @@ function geo(o){const k=K[o.k];o.cx=o.x;o.cy=o.y-k.hh*o.s/2;o.rad=Math.max(k.r,k
 function build(s,g){
   const R=rng(s*1009+g*131+7),rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],T=TH[s],d=k=>DIF[k][s];
   let id=0;const objs=[];
-  const mk=(k,x,y,sc)=>{const o={id:id++,k,x,y,s:sc,h:rr(K[k].h[0],K[k].h[1]),v:false,f:1,r:0,seed:Math.floor(R()*1e6),wi:Math.floor(R()*40)};geo(o);return o};
+  const mk=(k,x,y,sc)=>{const o={id:id++,k,x,y,s:sc,h:rr(K[k].h[0],K[k].h[1]),v:false,tint:false,f:1,r:0,seed:Math.floor(R()*1e6),wi:Math.floor(R()*40)};geo(o);return o};
   const fits=o=>o.x-K[o.k].r*o.s>4&&o.x+K[o.k].r*o.s<596&&objs.every(q=>Math.hypot(q.cx-o.cx,q.cy-o.cy)>(q.rad+o.rad)*.55*d('sep'));
   const place=layer=>{
     const pool=layer==='ground'?T.ground:layer==='air'?T.air:T.sky;
@@ -221,7 +221,7 @@ function build(s,g){
     let x=o.cx,y=o.cy,r=hr(o.rad),apply;
     const sgn=R()<.5?-1:1;
     if(t==='remove')apply=c=>{c.hide=true};
-    else if(t==='color'){if(!k.col)continue;apply=c=>{c.h=o.h+sgn*d('hue')}}
+    else if(t==='color'){if(!k.col)continue;apply=c=>{c.h=o.h+sgn*d('hue');c.tint=true}}
     else if(t==='flip'){if(!k.flip)continue;apply=c=>{c.f=-1}}
     else if(t==='rotate'){if(o.L==='sky')continue;apply=c=>{c.r=sgn*d('rot')}}
     else if(t==='resize'){const f=sgn<0?1-d('rs')*.8:1+d('rs');r=hr(o.rad*Math.max(1,f));apply=c=>{c.s=o.s*f}}
@@ -240,12 +240,44 @@ function build(s,g){
 
 /* ---------- 그리기 ---------- */
 const HERO_SPRITES={fairy:'fairy',bunny:'bunny',dino:'baby-dino',snowfox:'snow-fox',unicorn:'unicorn',astronaut:'astronaut',robot:'robot',elf:'forest-elf'};
+
 const drawHero=(o,P,T)=>{
   const name=HERO_SPRITES[T.hero]||'fairy';
-  const x=o.x-54,y=o.y-132,w=108,h=132;
-  return `<ellipse cx="${o.x}" cy="${o.y-2}" rx="35" ry="8" fill="#000" opacity=".22" filter="url(#${P}sh)"/><image href="/assets/spot-sprites/${name}.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
+  const x=o.x-92,y=o.y-224,w=184,h=224;
+  const art=name==='fairy'
+    ? '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 432 432" preserveAspectRatio="xMidYMax meet"><image href="/assets/spot-sprites/characters-source-atlas.png" x="0" y="0" width="1728" height="864"/></svg>'
+    : '<image href="/assets/spot-sprites/'+name+'.png" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>';
+  return '<ellipse cx="'+o.x+'" cy="'+(o.y-2)+'" rx="58" ry="12" fill="#000" opacity=".2" filter="url(#'+P+'sh)"/>'+art;
 };
-const draw=(o,P)=>{if(o.hide)return'';const k=K[o.k];const sh=o.L==='ground'?`<ellipse cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" rx="${(k.r*o.s*.95).toFixed(1)}" ry="${(k.r*o.s*.2).toFixed(1)}" fill="#000" opacity=".26" filter="url(#${P}sh)"/>`:'';return sh+`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${o.r}) scale(${(o.f*o.s).toFixed(3)} ${o.s.toFixed(3)})">${k.d(o,P+'o'+o.id)}</g>`};
+const SPRITE_OBJECTS={
+  bush:{file:'objects/objects-35.png',w:72,h:58},
+  flower:{file:'objects/objects-11.png',w:48,h:72},
+  mushroom:{file:'objects/objects-36.png',w:48,h:52},
+  rock:{file:'objects/objects-32.png',w:68,h:48},
+  house:{file:'decor/decor-16.png',w:106,h:104},
+  snowman:{file:'decor/decor-03.png',w:62,h:92},
+  gift:{file:'objects/objects-15.png',w:60,h:52},
+  lamp:{file:'decor/decor-09.png',w:42,h:92},
+  car:{file:'objects/objects-23.png',w:82,h:62},
+  cup:{file:'objects/objects-10.png',w:46,h:64},
+  apple:{file:'objects/objects-17.png',w:70,h:62},
+  vase:{file:'objects/objects-19.png',w:56,h:70},
+  book:{file:'objects/objects-13.png',w:68,h:50},
+  candle:{file:'objects/objects-06.png',w:46,h:72},
+  ball:{file:'objects/objects-21.png',w:54,h:54}
+};
+const draw=(o,P)=>{
+  if(o.hide)return '';
+  const k=K[o.k],sp=SPRITE_OBJECTS[o.k];
+  const sh=o.L==='ground'?'<ellipse cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" rx="'+(k.r*o.s*.95).toFixed(1)+'" ry="'+(k.r*o.s*.2).toFixed(1)+'" fill="#000" opacity=".22" filter="url(#'+P+'sh)"/>':'';
+  const transform='translate('+o.x.toFixed(1)+' '+o.y.toFixed(1)+') rotate('+o.r+') scale('+(o.f*o.s).toFixed(3)+' '+o.s.toFixed(3)+')';
+  if(!sp)return sh+'<g transform="'+transform+'">'+k.d(o,P+'o'+o.id)+'</g>';
+  const tint=o.tint?' filter="hue-rotate('+o.h+'deg) saturate(1.12)"':'';
+  const img='<image href="/assets/spot-extra/'+sp.file+'" x="'+(-sp.w/2)+'" y="'+(-sp.h)+'" width="'+sp.w+'" height="'+sp.h+'" preserveAspectRatio="xMidYMax meet"'+tint+'/>';
+  const detail=o.v?'<path d="M0 -'+(sp.h+3)+' l5 9 10 2 -10 2 -5 9 -2 -9 -9 -2 9 -2Z" fill="#ffe16a" stroke="#fff" stroke-width="1.5"/>':'';
+  return sh+'<g transform="'+transform+'">'+img+detail+'</g>';
+};
+
 function scene(list,P,T,lite){
   const defs=`<defs><filter id="${P}sh" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>${lite?'':`<filter id="${P}gn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`}<radialGradient id="${P}vg" cx="50%" cy="48%" r="72%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient></defs>`;
   const hero={id:'hero'+P,k:T.hero||'fairy',x:78,y:390,s:1.08,f:1,r:0,h:([330,275,125,205,300,205,190][TH.indexOf(T)]||320),v:false,L:'ground'};
