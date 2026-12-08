@@ -2,7 +2,7 @@
 import { DurableObject } from "cloudflare:workers";
 const DAY = 86400000;
 const SESSION_DAYS = 180;
-const MAX_PROFILE_BYTES = 60000;
+const MAX_PROFILE_BYTES = 150000;
 const MAX_PROFILES = 12;
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {

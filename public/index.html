@@ -188,6 +188,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lob .sub{margin:6px 0 16px}
 .lobtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.ptchip{display:inline-flex;align-items:center;gap:4px;font-style:normal;background:#FFD447;color:#3b2414;border-radius:999px;padding:2px 11px 2px 6px;font-size:17px;box-shadow:0 3px 0 #c99b12;margin-top:4px;white-space:nowrap}
+.ptchip svg{width:18px;height:18px}
+.ptchip strong{font-weight:400}
+.pbar .ptchip{margin:0 0 0 8px;font-size:15px}
+.adm .dlg{max-width:400px}
+.adm .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid #d8dcf3;background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:18px;color:#2a1c10;cursor:pointer;margin-bottom:8px;min-height:52px}
+.adm .opt[aria-pressed=true]{border-color:#2E4BD6;background:#E6EBFF}
+.adm .opt small{display:block;font-size:13px;color:#7a5f45}
+.adm .prow{display:flex;align-items:center;justify-content:space-between;background:#F4F6FF;border-radius:14px;padding:8px 12px;margin:4px 0 10px;font-size:18px}
+.adm .prow .step{display:flex;align-items:center;gap:10px}
+.adm .prow b{font-weight:400;font-size:24px;min-width:34px;text-align:center}
+.adm .pin{width:140px;height:52px;box-sizing:border-box;border:3px solid #d8dcf3;border-radius:14px;font:inherit;font-size:26px;text-align:center;letter-spacing:6px;margin:0 0 6px}
+.adm .err{min-height:22px;margin:0 0 8px;color:#c0281b;font-size:15px}
 .chip{border:2px solid #d8dcf3;background:#fff;color:#2a2f6a;border-radius:999px;min-height:40px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true],.chip[aria-checked=true]{background:#2E4BD6;border-color:#2E4BD6;color:#fff}
 .rooms{display:grid;gap:10px}
@@ -294,6 +307,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 @media(max-width:640px){.row-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px}.cab .marq{font-size:18px;padding:8px 4px 6px}.cab .body{padding:8px 8px 0}.cab .scr{border-width:4px;border-radius:10px}.cab .panel{margin:10px -8px 0;padding:8px 10px;width:calc(100% + 16px)}.cab .stick{display:none}.cab .go{font-size:16px}.cab .plate b{font-size:17px}.cab .plate small{font-size:12.5px}.join{grid-template-columns:minmax(0,1fr)}.idcard{max-width:340px}.join .row .btn{flex:1}.panel2{padding:18px;margin:14px auto}.pbar .me span{display:none}.member .acts{width:100%}.member .acts .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="study.css">
 </head>
 <body>
 <div id="hub" class="view">
@@ -312,6 +326,9 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
     <p class="foot" id="saveNote"></p>
   </div>
 </div>
+
+<div id="home" class="view" hidden></div>
+<div id="study" class="view" hidden></div>
 
 <div id="who" class="view" hidden>
   <div class="wrap">
@@ -409,6 +426,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 </div>
 
 <div class="vsintro" id="vsIntro" hidden><div><div class="game" id="vsIGame"></div><div class="row2"><div class="pl" id="vsIMe"></div><div class="vs">VS</div><div class="pl" id="vsIOpp"></div></div><div class="cnt" id="vsICnt"></div></div></div>
+<div class="modal adm" id="adm" hidden><div class="dlg" id="admBox" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
 <script src="games/tblock.js"></script>
@@ -420,6 +438,8 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/mole.js"></script>
 <script src="games/baseball.js"></script>
 <script src="games/aping.js"></script>
+<script src="study-bank.js"></script>
+<script src="study.js"></script>
 <script>
 {
 /* ================= 공용 도구 ================= */
@@ -534,13 +554,13 @@ const progressText=(id,g)=>{
 };
 
 /* ================= 화면 ================= */
-function show(v){['hub','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+function show(v){['hub','home','study','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 function render(){
   const p=Store.me();
   const tot=p?Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0):0;
-  $('member').innerHTML=p?`<span class="av">${avSvg(p.av)}</span><span class="id"><small>최씨네 게임장 회원</small><b>${esc(p.name)}</b><span>지금까지 ${fmtTime(tot)} 놀았어요</span></span><span class="acts"><button class="btn" id="whoBtn">회원 바꾸기</button><button class="btn" id="recBtn">내 기록</button></span>`
+  $('member').innerHTML=p?`<span class="av">${avSvg(p.av)}</span><span class="id"><small>최씨네 게임장 회원</small><b>${esc(p.name)}</b><span>지금까지 ${fmtTime(tot)} 놀았어요</span>${ptChip()}</span><span class="acts"><button class="btn" id="homeBtn">처음 화면</button><button class="btn" id="whoBtn">회원 바꾸기</button><button class="btn" id="recBtn">내 기록</button></span>`
     :`<span class="av">${avSvg('chick')}</span><span class="id"><small>처음 왔나요?</small><b>회원증을 만들어요</b><span>점수와 진행이 저장돼요</span></span><span class="acts"><button class="btn pri" id="whoBtn">회원증 만들기</button></span>`;
-  $('whoBtn').onclick=openWho;const rb=$('recBtn');if(rb)rb.onclick=openRec;
+  $('whoBtn').onclick=openWho;const rb=$('recBtn');if(rb)rb.onclick=()=>{recBack='hub';openRec()};const hb=$('homeBtn');if(hb)hb.onclick=()=>{renderHome();show('home')};renderHome();
   $('games').innerHTML=GAMES.map(G=>{const g=Object.assign({},G,(G.soon||window.ChoiGames?.[G.id])?{}:{soon:true});const d=p?.games?.[g.id]||{};const pr=progressText(g.id,d);
     return `<button class="cab" data-g="${g.id}" ${g.soon?'disabled aria-disabled="true"':''} style="--c:${g.c};--d:${g.d}" aria-label="${g.name}${g.soon?' 준비 중':' 하기'}">${g.soon?'<span class="tape"><span>준비 중</span></span>':''}<span class="marq">${g.name}</span><span class="body"><span class="scr">${g.art}</span><span class="panel"><span class="stick"></span><span class="go">${g.soon?'곧 열려요':'시작'}</span></span></span><span class="plate">${g.soon?`<b>&nbsp;</b><small>${g.desc}</small>`:`<b>최고점 ${fmtNum(d.best)}</b><small>${d.time?fmtTime(d.time)+' 놀았어요':'아직 안 해 봤어요'}${pr?'<br>'+esc(pr):''}</small>`}</span></button>`}).join('');
   {const v=p?.games?.vs;$('vsSub').textContent=v&&(v.w||v.l||v.d)?`지금까지 ${v.w||0}승 ${v.l||0}패${v.d?' '+v.d+'무':''}. 상대는 자동으로 찾아 줘요.`:'다른 친구와 실시간으로 겨뤄요. 상대는 자동으로 찾아 줘요.'}
@@ -586,14 +606,14 @@ function renderRec(){
 }
 
 $('pname').addEventListener('input',idPreview);
-$('whoBack').onclick=()=>{render();show('hub')};
-$('plist').onclick=e=>{const b=e.target.closest('.pcard');if(!b)return;Store.cur=b.dataset.k;Store.saveLocal();Sfx.tone([523,784]);render();show('hub')};
+$('whoBack').onclick=()=>{render();show('home')};
+$('plist').onclick=e=>{const b=e.target.closest('.pcard');if(!b)return;Store.cur=b.dataset.k;Store.saveLocal();Sfx.tone([523,784]);render();show('home')};
 $('avs').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickAv=b.dataset.a;renderAvs()};
 $('newForm').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();
   if(!n){$('perr').textContent='이름을 적어 주세요.';return}
   if(Object.values(Store.profiles).some(p=>p.name===n)){$('perr').textContent='같은 이름이 벌써 있어요. 다른 이름을 적어 주세요.';return}
-  Store.create(n,pickAv);$('pname').value='';Sfx.tone([523,659,784]);render();show('hub')};
-$('recBack').onclick=()=>{render();show('hub')};
+  Store.create(n,pickAv);$('pname').value='';Sfx.tone([523,659,784]);render();show('home')};
+let recBack='home';$('recBack').onclick=()=>{render();show(recBack)};
 $('delBtn').onclick=()=>{const p=Store.me();if(!p)return;modal('회원증을 지울까요?',`${p.name}의 점수와 진행이 모두 지워져요.\n지운 기록은 되돌릴 수 없어요.`,[{label:'지우기',primary:true,onClick:()=>{Store.remove(Store.cur);render();openWho()}},{label:'그만두기'}])};
 $('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return;if(!Store.me()){openWho();return}openGame(b.dataset.g)};
 
@@ -610,6 +630,54 @@ function flushTime(){
   if(playAcc>=1){const g=Store.game(running.id);g.time=(g.time||0)+Math.round(playAcc);playAcc=0;Store.touch(Store.cur)}
 }
 document.addEventListener('visibilitychange',()=>{if(!running)return;if(document.hidden){flushTime();playT0=0;running.inst?.pause?.()}else playT0=performance.now()});
+/* ================= 포인트와 관리자 ================= */
+const MODE_NAME={inwoo:['인우 모드','초등 1~2학년 · 국어 영어 수학'],ain:['아인이 모드','6~7살 · 국어 수학']};
+const Pts={
+  st(){const p=Store.me();if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}},
+  on(){const s=this.st();return !!(s&&s.mode)},
+  n(){const s=this.st();return s?s.pts||0:0},
+  add(d,why){const s=this.st();if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(Store.cur);this.draw()},
+  charge(why){if(!this.on())return true;if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
+  draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.n());document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.n()+' P')},
+  empty(){modal('포인트가 없어요','게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기',primary:true,onClick:()=>{if(running)closeGame();Study.open()}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
+};
+const ptChip=()=>Pts.on()?`<em class="ptchip" aria-label="내 포인트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg><strong class="ptv">${Pts.n()}</strong>P</em>`:'';
+function renderHome(){
+  const p=Store.me(),h=$('home');
+  if(!p){h.innerHTML='';return}
+  const m=Pts.on()?MODE_NAME[Pts.st().mode]:null;
+  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
+<div class="hq">어디로 갈까요?</div>
+<button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>문제를 풀어 포인트를 모아요</span></span></button>
+<button class="hbig game" id="hGame"><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'}</span></span></button></div>`;
+}
+$('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='hWho')openWho();
+  else if(b.id==='hRec'){recBack='home';openRec()}
+  else if(b.id==='hStudy')Study.open();
+  else if(b.id==='hGame'){render();show('hub')}};
+const Adm={cb:null,
+  hash:p=>btoa('choi:'+p),
+  open(cb){if(!Store.me()){openWho();return}this.cb=cb||null;const s=Pts.st();this.pin(s.pin?'enter':'make');$('adm').hidden=false},
+  close(){$('adm').hidden=true;render();renderHome();if(this.cb)this.cb()},
+  pin(kind){
+    const s=Pts.st(),b=$('admBox'),mk=kind==='make'||kind==='change';
+    b.innerHTML=`<h3>${mk?'관리자 비밀번호 만들기':'관리자 비밀번호'}</h3><p>${mk?'부모님만 아는 숫자 4자리를 정해요.':'숫자 4자리를 넣어요.'}</p><input id="admPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="관리자 비밀번호"><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admX" type="button">닫기</button><button class="btn pri" id="admOk" type="button">확인</button></div>`;
+    const inp=$('admPin'),go=()=>{const v=inp.value.trim();if(!/^[0-9]{4}$/.test(v)){$('admErr').textContent='숫자 4자리를 넣어 주세요.';return}
+      if(mk){s.pin=this.hash(v);Store.touch(Store.cur);this.panel()}else if(this.hash(v)===s.pin)this.panel();else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
+    $('admX').onclick=()=>this.close();$('admOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
+  },
+  panel(){
+    const s=Pts.st(),b=$('admBox'),opt=(k,t,d)=>`<button class="opt" type="button" data-m="${k}" aria-pressed="${(s.mode||'off')===k}"><span><b style="font-weight:400">${t}</b><small>${d}</small></span></button>`;
+    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45">아이에게 맞는 모드를 골라 주세요.</p>${opt('inwoo','인우 모드','초등 1~2학년 · 국어 영어 수학')}${opt('ain','아인이 모드','6~7살 · 국어 수학')}${opt('off','끄기 (자유롭게 놀기)','포인트 없이 게임을 해요')}
+<div class="prow"><span>포인트 직접 주기</span><span class="step"><button type="button" id="admM" aria-label="1 빼기">−</button><b id="admN">${s.pts||0}</b><button type="button" id="admP" aria-label="1 더하기">+</button></span></div>
+<div class="acts" style="margin-bottom:8px"><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button></div><div class="acts"><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
+    b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const m=o.dataset.m;s.mode=m==='off'?null:m;Store.touch(Store.cur);this.panel();Sfx.tone([523,659],.08,'triangle',.1)});
+    $('admM').onclick=()=>{Pts.add(-1,'관리자');$('admN').textContent=Pts.n()};$('admP').onclick=()=>{Pts.add(1,'관리자');$('admN').textContent=Pts.n()};
+    $('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
+  }
+};
+Study.init({$,esc,Sfx,modal,Store,Pts,Adm,show,render,avSvg,ptChip});
 const API={
   sfx:Sfx,modal,closeModal,esc,
   data:id=>Store.game(id),
@@ -622,6 +690,7 @@ const API={
 function openGame(id,vs){
   const g=GAMES.find(x=>x.id===id);const mod=window.ChoiGames[id];
   if(!mod){modal('잠깐만요','게임을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.',[{label:'알겠어요',primary:true}]);return}
+  if(!Pts.charge(g.name+' 시작')){try{vs&&vs.close&&vs.close()}catch(e){}Pts.empty();return}
   Sfx.ctx();
   $('playTitle').textContent=vs?(vs.multi?g.name+' 다같이':g.name+' 대전'):g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
   show('play');
@@ -642,6 +711,15 @@ function closeGame(){
   if(mv){show('lobby');Multi.mode(Multi.room?'room':'list')}else show('hub');
 }
 $('playBack').onclick=()=>closeGame();
+/* 포인트가 켜져 있으면 '다시 하기'도 1포인트 */
+document.addEventListener('click',e=>{
+  if(!running||!Pts.on())return;const b=e.target.closest('button');if(!b)return;
+  if(!$('stage').contains(b)&&!$('modal').contains(b))return;
+  const t=(b.textContent||'').trim();
+  if(b.dataset.a==='retry'||t==='다시 하기'){
+    if(!Pts.charge('다시 하기')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();Pts.empty()}
+  }
+},true);
 
 /* ================= 1:1 대전 ================= */
 const VS_GAMES=[
@@ -927,7 +1005,7 @@ $('bulbs').innerHTML=Array.from({length:22},(_,i)=>{const t=i/22;let x,y;if(t<.5
 Store.loadLocal();Cloud.load();
 if(!Store.me())Store.cur=null;
 render();
-if(!Object.keys(Store.profiles).length)openWho();else show('hub');
+if(!Object.keys(Store.profiles).length)openWho();else{renderHome();show('home')}
 window.addEventListener('pagehide',()=>{flushTime();Cloud.flushAll()});
 window.addEventListener('online',()=>Cloud.sync().then(()=>{if(!running){render();if(!$('who').hidden)renderWho()}}).catch(()=>{}));
 if(Cloud.token)Cloud.sync().then(()=>{if(!Store.me())Store.cur=null;if(running)return;render();if(!$('who').hidden)renderWho();else if(!Store.me()&&Object.keys(Store.profiles).length)openWho()}).catch(()=>{});
