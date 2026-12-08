@@ -192,7 +192,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ptchip svg{width:18px;height:18px}
 .ptchip strong{font-weight:400}
 .pbar .ptchip{margin:0 0 0 8px;font-size:15px}
-.adm .dlg{max-width:400px}
+.adm .dlg{max-width:460px;max-height:90vh;overflow:auto;text-align:left}
+.adm .dlg h3,.adm .dlg>p{text-align:center}
+.adm .mrow{background:#F4F6FF;border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.adm .mh{display:flex;align-items:center;gap:8px;font-size:19px}
+.adm .mh b{font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm .mh small{font-size:12px;color:#4f5fa8;background:#E6EBFF;border-radius:99px;padding:1px 8px}
+.adm .mav{width:36px;height:36px;flex:none;display:grid;place-items:center}.adm .mav svg{width:34px;height:34px}
+.adm .adb,.adm .mo{min-height:44px;border:3px solid #d8dcf3;border-radius:12px;background:#fff;font:inherit;font-size:15px;color:#2a1c10;padding:0 10px;cursor:pointer}
+.adm [aria-pressed=true]{border-color:#2E4BD6;background:#E6EBFF;color:#1d2a7a}
+.adm .mm{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.adm .mm .mo{flex:1}
+.adm .mp{display:flex;align-items:center;gap:10px;font-size:16px;flex-wrap:wrap}
+.adm .mp .step{display:flex;align-items:center;gap:8px}.adm .mp .step button{width:44px;height:44px;border-radius:12px;border:0;background:#EEF1FF;font-size:22px;color:#1d2a7a;box-shadow:0 3px 0 #c3cbf2;cursor:pointer}
+.adm .mp b{font-weight:400;font-size:22px;min-width:30px;text-align:center}
+.adm .mrep{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#EEF1FF;color:#1d2a7a;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}.adm .mrep+.mdel{margin-left:6px}.adm .mp:has(.mrep) .mdel{margin-left:6px}.adm .mdel{margin-left:auto;min-height:44px;border:0;border-radius:12px;background:#FDE4E1;color:#c0281b;font:inherit;font-size:15px;padding:0 12px;cursor:pointer}
 .adm .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:3px solid #d8dcf3;background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:18px;color:#2a1c10;cursor:pointer;margin-bottom:8px;min-height:52px}
 .adm .opt[aria-pressed=true]{border-color:#2E4BD6;background:#E6EBFF}
 .adm .opt small{display:block;font-size:13px;color:#7a5f45}
@@ -614,7 +627,7 @@ $('newForm').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();
   if(Object.values(Store.profiles).some(p=>p.name===n)){$('perr').textContent='같은 이름이 벌써 있어요. 다른 이름을 적어 주세요.';return}
   Store.create(n,pickAv);$('pname').value='';Sfx.tone([523,659,784]);render();show('home')};
 let recBack='home';$('recBack').onclick=()=>{render();show(recBack)};
-$('delBtn').onclick=()=>{const p=Store.me();if(!p)return;modal('회원증을 지울까요?',`${p.name}의 점수와 진행이 모두 지워져요.\n지운 기록은 되돌릴 수 없어요.`,[{label:'지우기',primary:true,onClick:()=>{Store.remove(Store.cur);render();openWho()}},{label:'그만두기'}])};
+$('delBtn').onclick=()=>{const p=Store.me();if(!p)return;const ad=Adm.admins();if(ad.length&&!p.admin){modal('관리자만 지울 수 있어요','관리자로 정해진 회원으로 바꿔서 지워 주세요.',[{label:'알겠어요',primary:true}]);return}if(p.admin&&ad.length<2){modal('지울 수 없어요','마지막 관리자는 지울 수 없어요. 다른 관리자를 먼저 정해 주세요.',[{label:'알겠어요',primary:true}]);return}modal('회원증을 지울까요?',`${p.name}의 점수와 진행이 모두 지워져요.\n지운 기록은 되돌릴 수 없어요.`,[{label:'지우기',primary:true,onClick:()=>{Store.remove(Store.cur);render();openWho()}},{label:'그만두기'}])};
 $('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return;if(!Store.me()){openWho();return}openGame(b.dataset.g)};
 
 /* ================= 게임 실행 ================= */
@@ -636,7 +649,7 @@ const Pts={
   st(){const p=Store.me();if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}},
   on(){const s=this.st();return !!(s&&s.mode)},
   n(){const s=this.st();return s?s.pts||0:0},
-  add(d,why){const s=this.st();if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(Store.cur);this.draw()},
+  add(d,why,k){const s=k?stOf(k):this.st();if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k||Store.cur);this.draw()},
   charge(why){if(!this.on())return true;if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
   draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.n());document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.n()+' P')},
   empty(){modal('포인트가 없어요','게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기',primary:true,onClick:()=>{if(running)closeGame();Study.open()}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
@@ -656,28 +669,51 @@ $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else if(b.id==='hRec'){recBack='home';openRec()}
   else if(b.id==='hStudy')Study.open();
   else if(b.id==='hGame'){render();show('hub')}};
-const Adm={cb:null,
+const stOf=k=>{const p=Store.profiles[k];if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}};
+const Adm={cb:null,ph:null,
   hash:p=>btoa('choi:'+p),
-  open(cb){if(!Store.me()){openWho();return}this.cb=cb||null;const s=Pts.st();this.pin(s.pin?'enter':'make');$('adm').hidden=false},
-  close(){$('adm').hidden=true;render();renderHome();if(this.cb)this.cb()},
-  pin(kind){
-    const s=Pts.st(),b=$('admBox'),mk=kind==='make'||kind==='change';
-    b.innerHTML=`<h3>${mk?'관리자 비밀번호 만들기':'관리자 비밀번호'}</h3><p>${mk?'부모님만 아는 숫자 4자리를 정해요.':'숫자 4자리를 넣어요.'}</p><input id="admPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="관리자 비밀번호"><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admX" type="button">닫기</button><button class="btn pri" id="admOk" type="button">확인</button></div>`;
-    const inp=$('admPin'),go=()=>{const v=inp.value.trim();if(!/^[0-9]{4}$/.test(v)){$('admErr').textContent='숫자 4자리를 넣어 주세요.';return}
-      if(mk){s.pin=this.hash(v);Store.touch(Store.cur);this.panel()}else if(this.hash(v)===s.pin)this.panel();else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
-    $('admX').onclick=()=>this.close();$('admOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
+  admins(){return Object.keys(Store.profiles).filter(k=>Store.profiles[k].admin)},
+  open(cb){
+    if(!Store.me()){openWho();return}
+    this.cb=cb||null;this.ph=null;const ad=this.admins();
+    if(ad.length&&!Store.me().admin){modal('관리자만 열 수 있어요','관리자로 정해진 회원으로 바꿔서 들어와 주세요.',[{label:'알겠어요',primary:true}]);return}
+    this.pin(ad.length?'enter':'make');$('adm').hidden=false;
   },
+  close(){
+    if(!this.admins().length&&this.ph){const e=$('admErr');if(e)e.textContent='관리자를 한 명 이상 골라 주세요.';return}
+    $('adm').hidden=true;render();renderHome();if(this.cb)this.cb();
+  },
+  pin(kind){
+    const b=$('admBox'),mk=kind==='make'||kind==='change';
+    b.innerHTML=`<h3>${mk?'관리자 비밀번호 만들기':'관리자 비밀번호'}</h3><p>${mk?'관리자만 아는 숫자 4자리를 정해요.':'숫자 4자리를 넣어요.'}</p><input id="admPin" class="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="관리자 비밀번호"><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admX" type="button">닫기</button><button class="btn pri" id="admOk" type="button">확인</button></div>`;
+    const inp=$('admPin'),go=()=>{const v=inp.value.trim();if(!/^[0-9]{4}$/.test(v)){$('admErr').textContent='숫자 4자리를 넣어 주세요.';return}
+      const h=this.hash(v);
+      if(mk){this.ph=h;if(kind==='change')this.admins().forEach(k=>{Store.profiles[k].apin=h;Store.touch(k)});this.panel()}
+      else if(Store.me()&&Store.me().apin===h){this.ph=h;this.panel()}else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
+    $('admX').onclick=()=>{$('adm').hidden=true;this.ph=null;render();renderHome();if(this.cb)this.cb()};$('admOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
+  },
+  back(){if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
   panel(){
-    const s=Pts.st(),b=$('admBox'),opt=(k,t,d)=>`<button class="opt" type="button" data-m="${k}" aria-pressed="${(s.mode||'off')===k}"><span><b style="font-weight:400">${t}</b><small>${d}</small></span></button>`;
-    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45">아이에게 맞는 모드를 골라 주세요.</p>${opt('inwoo','인우 모드','초등 1~2학년 · 국어 영어 수학')}${opt('ain','아인이 모드','6~7살 · 국어 수학')}${opt('off','끄기 (자유롭게 놀기)','포인트 없이 게임을 해요')}
-<div class="prow"><span>포인트 직접 주기</span><span class="step"><button type="button" id="admM" aria-label="1 빼기">−</button><b id="admN">${s.pts||0}</b><button type="button" id="admP" aria-label="1 더하기">+</button></span></div>
-<div class="acts" style="margin-bottom:8px"><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button></div><div class="acts"><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
-    b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const m=o.dataset.m;s.mode=m==='off'?null:m;Store.touch(Store.cur);this.panel();Sfx.tone([523,659],.08,'triangle',.1)});
-    $('admM').onclick=()=>{Pts.add(-1,'관리자');$('admN').textContent=Pts.n()};$('admP').onclick=()=>{Pts.add(1,'관리자');$('admN').textContent=Pts.n()};
+    const b=$('admBox'),ks=Object.keys(Store.profiles),ad=this.admins(),first=!ad.length;
+    const row=k=>{const p=Store.profiles[k],s=stOf(k),isAd=!!p.admin,me=k===Store.cur;
+      const mo=(m,t)=>`<button type="button" class="mo" data-t="mode" data-m="${m}" aria-pressed="${(s.mode||'off')===m}">${t}</button>`;
+      return `<div class="mrow" data-k="${esc(k)}"><div class="mh"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b>${me?'<small>지금 나</small>':''}<button type="button" class="adb" data-t="admin" aria-pressed="${isAd}">관리자</button></div>
+<div class="mm">${mo('inwoo','인우 모드')}${mo('ain','아인이 모드')}${mo('off','끄기')}</div>
+<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${s.pts||0}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mrep" data-t="rep">학습 리포트</button><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
+    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
     $('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
+    b.querySelectorAll('.mrow').forEach(r=>r.onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=r.dataset.k,p=Store.profiles[k],s=stOf(k),w=t.dataset.t;
+      if(w==='mode'){const m=t.dataset.m;s.mode=m==='off'?null:m;Store.touch(k)}
+      else if(w==='rep'){$('adm').hidden=true;Study.openReport(k);return}
+      else if(w==='p'){Pts.add(1,'관리자',k)}else if(w==='m'){Pts.add(-1,'관리자',k)}
+      else if(w==='admin'){if(p.admin){if(this.admins().length<2){$('admErr').textContent='관리자는 한 명 이상 있어야 해요.';return}p.admin=false;delete p.apin}else{p.admin=true;p.apin=this.ph}Store.touch(k)}
+      else if(w==='del'){
+        if(p.admin&&this.admins().length<2){$('admErr').textContent='마지막 관리자는 지울 수 없어요.';return}
+        modal('회원을 지울까요?',`${p.name}의 점수, 진행, 포인트가 모두 지워져요.\n지운 기록은 되돌릴 수 없어요.`,[{label:'지우기',primary:true,onClick:()=>{const self=k===Store.cur;Store.remove(k);if(self){$('adm').hidden=true;render();openWho();return}this.panel()}},{label:'그만두기',onClick:()=>this.panel()}]);$('adm').hidden=false;return}
+      Sfx.tone([523,659],.08,'triangle',.1);this.panel()});
   }
 };
-Study.init({$,esc,Sfx,modal,Store,Pts,Adm,show,render,avSvg,ptChip});
+Study.init({$,esc,Sfx,modal,Store,Pts,Adm,show,render,avSvg,ptChip,stOf});
 const API={
   sfx:Sfx,modal,closeModal,esc,
   data:id=>Store.game(id),

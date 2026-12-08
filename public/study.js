@@ -16,12 +16,14 @@
   const XI = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#D93025" stroke-width="3.4" stroke-linecap="round"/></svg>';
   const OKI = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0B7F75" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  const S = () => {
-    const s = A.Pts.st();
+  const ensure = s => {
     if (!s.lv) { s.lv = { kor: 1, eng: 1, mat: 1 }; s.books = {}; s.h = {}; s.qs = {}; }
     if (!('cur' in s)) s.cur = null;
+    if (!s.hist) s.hist = [];
+    if (!s.pat) s.pat = {};
     return s;
   };
+  const S = () => ensure(A.Pts.st());
   const audOf = () => AUD[S().mode] || null;
   const gensOf = subj => B.GEN.filter(g => g.subj === subj && g.aud.includes(audOf().key));
   const save = full => { full ? A.Store.touch(A.Store.cur) : A.Store.saveLocal(); };
@@ -35,7 +37,7 @@
     const st = S(), lv = st.lv[subj] || 1, gs = gensOf(subj), used = new Set(), out = [];
     const add = (q, src) => { if (!q || used.has(q.id)) return; used.add(q.id); out.push(Object.assign({}, q, { src })); };
     /* 약점 5: 전에 틀린 문제를 다시, 모자라면 자주 틀리는 유형으로 */
-    Object.values(st.qs).filter(e => e.open && e.q.subj === subj).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(0, 5).forEach(e => add(e.q, 'w'));
+    Object.values(st.qs).filter(e => e.open && e.q.subj === subj).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(0, 5).forEach(e => { add(e.q, 'w'); if (out.length && out[out.length - 1].id === e.q.id) out[out.length - 1].re = true; });
     const weakG = gs.map(g => [g, typeScore(st, g)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     for (let i = 0; out.length < 5 && weakG.length && i < 20; i++) add(fresh(weakG[i % weakG.length], lv, used), 'w');
     /* 새 문제 5: 아직 안 해 본 유형 */
@@ -61,6 +63,13 @@
   const a2 = q => B.GEN.some(g => g.id === q.type && g.aud.includes(audOf().key));
   function buildRev() { return shuf(revPool().map(e => e.q)).slice(0, NQ).map(q => Object.assign({}, q, { src: 'r' })); }
 
+  const genName = q => { const g = B.GEN.find(x => x.id === q.type); return g ? g.name : q.type; };
+  const uniqNames = a => a.filter((v, i) => a.indexOf(v) === i);
+  function metaOf(qs, lv) {
+    const by = k => qs.filter(q => q.src === k), nm = a => uniqNames(a.map(genName));
+    return { lv: lv || null, re: qs.filter(q => q.re).length, cnt: { w: by('w').length, n: by('n').length, o: by('o').length, c: by('c').length, h: by('h').length, r: by('r').length },
+      w: nm(by('w').filter(q => !q.re)), n: nm(by('n')), o: nm(by('o')), c: nm(by('c')), h: nm(by('h')) };
+  }
   /* ===== 오답 분석: 어떤 실수를 했는지 짐작하고 힌트를 줘요 ===== */
   function analyze(q, g) {
     const gs = norm(g), gn = Number(gs), an = Number(q.ans), isn = gs !== '' && !isNaN(gn), p = q.p || {};
@@ -100,7 +109,7 @@
   function draw() {
     if (!root) return;
     const s = V.s;
-    root.innerHTML = s === 'home' ? vHome() : s === 'shelf' ? vShelf() : s === 'solve' ? vSolve() : s === 'result' ? vResult() : s === 'review' ? vReview() : vSettle();
+    root.innerHTML = s === 'report' ? vReport() : s === 'home' ? vHome() : s === 'shelf' ? vShelf() : s === 'solve' ? vSolve() : s === 'result' ? vResult() : s === 'review' ? vReview() : vSettle();
     window.scrollTo(0, 0);
     if (s === 'solve') updCount();
     A.Pts.draw();
@@ -188,14 +197,14 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
   /* ===== 진행 ===== */
   function startBook(subj, no) {
     const st = S();
-    const go = () => { st.cur = { kind: 'book', subj, no, title: `${SUBS[subj].n} ${no}번째 문제집`, qs: buildBook(subj), a: {}, phase: 'solve' }; V.s = 'solve'; save(true); draw(); };
+    const go = () => { { const qs = buildBook(subj); st.cur = { kind: 'book', subj, no, title: `${SUBS[subj].n} ${no}번째 문제집`, qs, meta: metaOf(qs, st.lv[subj] || 1), a: {}, phase: 'solve' }; } V.s = 'solve'; save(true); draw(); };
     if (st.cur && !(st.cur.kind === 'book' && st.cur.subj === subj && st.cur.no === no)) { A.modal('풀던 학습지가 있어요', '새로 시작하면 풀던 학습지는 지워져요. 그래도 새로 할까요?', [{ label: '새로 시작', primary: true, onClick: go }, { label: '이어서 하기', onClick: resume }]); return; }
     if (st.cur) return resume();
     go();
   }
   function startSpecial(kind) {
     const st = S(), a = audOf();
-    const go = () => { const qs = kind === 'chal' ? buildChal() : buildRev(); st.cur = { kind, subj: null, no: 0, title: (kind === 'chal' ? '도전 ' : '복습왕 ') + a.name, qs, a: {}, phase: 'solve' }; V.s = 'solve'; save(true); draw(); };
+    const go = () => { const qs = kind === 'chal' ? buildChal() : buildRev(); st.cur = { kind, subj: null, no: 0, title: (kind === 'chal' ? '도전 ' : '복습왕 ') + a.name, qs, meta: metaOf(qs, null), a: {}, phase: 'solve' }; V.s = 'solve'; save(true); draw(); };
     if (st.cur && st.cur.kind !== kind) { A.modal('풀던 학습지가 있어요', '새로 시작하면 풀던 학습지는 지워져요. 그래도 새로 할까요?', [{ label: '새로 시작', primary: true, onClick: go }, { label: '이어서 하기', onClick: resume }]); return; }
     if (st.cur) return resume();
     go();
@@ -205,7 +214,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     const st = S(), c = st.cur; c.res = []; c.wr = []; c.rep = [];
     c.qs.forEach((q, i) => {
       const g = c.a[i], ok = isOk(q, g); c.res.push({ ok, given: g == null ? '' : String(g) });
-      if (!ok) c.wr.push(i);
+      if (!ok) { c.wr.push(i); const why = analyze(q, g).why; st.pat[why] = (st.pat[why] || 0) + 1; }
       const key = q.type + '@' + q.lv, h = st.h[key] || (st.h[key] = { n: 0, w: 0 }); h.n++; if (!ok) h.w++;
       const old = st.qs[q.id];
       if (!ok && old && old.w > 0) c.rep.push({ i, n: i + 1, q: q.q, prev: old.last, now: g == null ? '' : String(g), ans: q.ans });
@@ -214,6 +223,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
       if (!ok) { e.w++; e.open = true; e.last = g == null ? '' : String(g); } else if (old && old.open) e.open = false;
       st.qs[q.id] = e;
     });
+    const pk = Object.keys(st.pat); if (pk.length > 14) pk.sort((a, b) => st.pat[a] - st.pat[b]).slice(0, pk.length - 12).forEach(k => delete st.pat[k]);
     const ks = Object.keys(st.qs); if (ks.length > 120) { ks.filter(k => !st.qs[k].open).sort((a, b) => st.qs[a].t - st.qs[b].t).slice(0, ks.length - 100).forEach(k => delete st.qs[k]); }
     c.phase = 'result'; c.ri = 0; c.tries = {}; c.elim = {}; c.fixed = null; c.an = {};
     save(true);
@@ -233,6 +243,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     } else if (c.kind === 'chal') { pts = wrong ? 0 : 4; line = wrong ? `${wrong}개를 틀려서 이번에는 포인트가 없어요` : '모두 맞혔어요! 정말 대단해요'; if (wrong) note = '틀린 문제는 다음 학습지에서 다시 만나요. 다시 도전해 봐요!'; }
     else { pts = 3 - wrong; line = wrong === 0 ? '하나도 안 틀렸어요! 복습왕이에요' : wrong === 1 ? '1개 틀려서 2포인트예요' : `${wrong}개 틀려서 3포인트에서 ${wrong}포인트를 뺐어요`; }
     A.Pts.add(pts, c.title);
+    st.hist.push({ t: Date.now(), title: c.title, kind: c.kind, subj: c.subj, score, total: c.qs.length, pts, rep: c.rep.length, meta: c.meta || null }); if (st.hist.length > 20) st.hist.shift();
     V.info = { title, pts, line, note, before, after: A.Pts.n(), rep: c.rep.map(x => ({ n: x.n, q: x.q, prev: x.prev, now: x.now, ans: x.ans })) };
     st.cur = null; V.s = 'settle'; save(true); A.Sfx.tone(pts > 0 ? [523, 659, 784, 1046] : [392, 330], .13, 'triangle', .12); draw();
   }
@@ -246,9 +257,95 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     const i = root.querySelector('#rvIn'); if (i && c.fixed !== qi) i.focus();
   }
 
+
+  /* ===== 관리자 학습 리포트 ===== */
+  const LVN = ['', '기초', '보통', '도전', '심화'];
+  const dstr = t => { const d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+  const pc = (w, n) => n ? Math.round((n - w) * 100 / n) : 0;
+  function typeStats(st, subj, aud) {
+    return B.GEN.filter(g => g.subj === subj && g.aud.includes(aud)).map(g => {
+      let n = 0, w = 0; for (let l = 1; l <= 4; l++) { const h = st.h[g.id + '@' + l]; if (h) { n += h.n; w += h.w; } }
+      return { id: g.id, name: g.name, n, w, acc: pc(w, n) };
+    });
+  }
+  function introLine(m) {
+    if (!m) return '';
+    const cn = m.cnt || {}, out = [];
+    if (cn.w || m.re) out.push(`약점 보강 ${cn.w}문제 — ${m.re ? `전에 틀린 문제 ${m.re}개를 그대로 다시 내고` : '전에 틀린 문제가 없어서'}${m.w.length ? ` 자주 틀리는 유형(${m.w.join(', ')})을 보충` : ''}`);
+    if (cn.n) out.push(`새로운 유형 ${cn.n}문제 — ${m.n.join(', ')}`);
+    if (cn.o) out.push(`익숙한 유형 ${cn.o}문제 — 배운 것이 굳었는지 확인`);
+    if (cn.c) out.push(`새로운 유형 ${cn.c}문제 + 한 단계 어려운 ${cn.h}문제 — 실력 한계 확인`);
+    if (cn.r) out.push(`지금까지 푼 문제 ${cn.r}개 다시 풀기 — 기억이 남았는지 확인`);
+    return out.map(x => `<li>${esc(x)}</li>`).join('');
+  }
+  function planFor(st, subj, aud) {
+    const lv = st.lv[subj] || 1, ts = typeStats(st, subj, aud), seen = ts.filter(t => t.n);
+    const open = Object.values(st.qs).filter(e => e.open && e.q.subj === subj).length;
+    const weak = seen.filter(t => t.n >= 2 && t.acc < 70).sort((x, y) => x.acc - y.acc).slice(0, 3);
+    const unseen = ts.length - seen.length;
+    const items = [];
+    items.push(`다음 문제집은 <b>${LVN[lv]}</b> 단계로 나와요.`);
+    if (open) items.push(`아직 못 고친 오답 <b>${Math.min(open, 5)}문제</b>를 그대로 다시 내서 확인해요.`);
+    if (weak.length) items.push(`약점 유형 <b>${weak.map(t => esc(t.name)).join(', ')}</b>을(를) 보충해서 내요.`);
+    items.push(unseen ? `아직 안 풀어 본 유형이 <b>${unseen}개</b> 남아서 새로운 문제 5개로 넓혀 가요.` : '모든 유형을 한 번씩 만나서 새로운 문제는 난이도를 올려 내요.');
+    items.push(lv < 3 ? '13점 이상이면 다음 단계로 올라가고, 7점 이하면 한 단계 내려가요.' : '최고 단계예요. 7점 이하로 내려가면 한 단계 낮춰요.');
+    return items;
+  }
+  function analysis(st, a) {
+    const hs = st.hist.filter(h => h.kind === 'book'), tot = Object.values(st.h).reduce((x, h) => x + h.n, 0), wr = Object.values(st.h).reduce((x, h) => x + h.w, 0);
+    if (!tot) return '아직 푼 문제가 없어서 분석할 내용이 없어요. 첫 문제집을 풀고 나면 이곳에 분석이 채워져요.';
+    const acc = pc(wr, tot), recent = hs.slice(-3), ra = recent.length ? Math.round(recent.reduce((x, h) => x + h.score, 0) / recent.length) : null;
+    const out = [`지금까지 ${tot}문제를 풀어 ${acc}%를 맞혔어요.`];
+    if (ra != null) out.push(`최근 문제집 ${recent.length}권 평균은 15점 만점에 ${ra}점이에요${hs.length >= 4 ? (ra > (hs.slice(-6, -3).reduce((x, h) => x + h.score, 0) / Math.max(1, hs.slice(-6, -3).length)) ? ' (이전보다 올랐어요).' : '.') : '.'}`);
+    const pats = Object.keys(st.pat).sort((x, y) => st.pat[y] - st.pat[x]).slice(0, 1);
+    if (pats.length) out.push(`가장 자주 나온 실수는 “${st.pat[pats[0]] > 1 ? pats[0] : pats[0]}”(${st.pat[pats[0]]}번)이에요.`);
+    const open = Object.values(st.qs).filter(e => e.open).length;
+    out.push(open ? `아직 고치지 못한 오답이 ${open}개 있어서 다음 문제집에서 다시 나와요.` : '고치지 못한 오답은 없어요.');
+    return out.join(' ');
+  }
+  function vReport() {
+    const k = V.rk, p = A.Store.profiles[k], st = p && ensure(A.stOf(k));
+    if (!p) return bar('학습 리포트', 'repback') + '<div class="sbody"><div class="scard"><h3>아이를 찾을 수 없어요</h3></div></div>';
+    const a = AUD[st.mode];
+    const head = `<div class="rhead"><span class="rav">${A.avSvg(p.av)}</span><div><b>${esc(p.name)}</b><small>${a ? a.mode : '모드 없음'} · ${st.pts || 0}P</small></div></div>`;
+    if (!a) return bar('학습 리포트', 'repback') + `<div class="sbody rep">${head}<div class="scard"><h3>공부방 모드가 꺼져 있어요</h3><p>관리자 설정에서 인우 모드나 아인이 모드를 켜면 리포트가 만들어져요.</p></div></div>`;
+    const tot = Object.values(st.h).reduce((x, h) => x + h.n, 0), wr = Object.values(st.h).reduce((x, h) => x + h.w, 0);
+    const done = Object.keys(st.books).length, last = st.hist.length ? dstr(st.hist[st.hist.length - 1].t) : '—';
+    const sum = `<div class="rsum"><div><b>${tot}</b><small>푼 문제</small></div><div><b>${tot ? pc(wr, tot) + '%' : '—'}</b><small>정답률</small></div><div><b>${done}</b><small>끝낸 문제집</small></div><div><b>${last}</b><small>마지막 학습</small></div></div>`;
+    const ana = `<section class="rsec"><h3>지금 학습 상태</h3><p class="rtxt">${esc(analysis(st, a))}</p></section>`;
+    const subs = a.subs.map(sj => {
+      const c = SUBS[sj], ts = typeStats(st, sj, a.key), n = ts.reduce((x, t) => x + t.n, 0), w = ts.reduce((x, t) => x + t.w, 0), seen = ts.filter(t => t.n);
+      const sc = st.hist.filter(h => h.kind === 'book' && h.subj === sj).slice(-5).map(h => h.score);
+      const weak = seen.filter(t => t.n >= 2 && t.acc < 70).sort((x, y) => x.acc - y.acc).slice(0, 3), strong = seen.filter(t => t.n >= 3 && t.acc >= 85).sort((x, y) => y.acc - x.acc).slice(0, 3);
+      const lab = n < 5 ? '아직 시작 단계' : pc(w, n) >= 85 ? '아주 잘하고 있어요' : pc(w, n) >= 65 ? '차근차근 늘고 있어요' : '도와 주면 좋아요';
+      return `<section class="rsec" style="--c:${c.c}"><h3><i class="rdot"></i>${c.n} <span class="rlv">${LVN[st.lv[sj] || 1]} 단계</span></h3>
+<div class="rbar" role="img" aria-label="${c.n} 정답률 ${pc(w, n)}%"><i style="width:${pc(w, n)}%"></i></div>
+<p class="rtxt"><b>${n ? pc(w, n) + '%' : '—'}</b> · ${lab} · ${doneCount2(st, sj)}권 완료${sc.length ? ' · 최근 점수 ' + sc.join(', ') + '점' : ''}</p>
+${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t => `${esc(t.name)} ${t.acc}%`).join(' · ')}</p>` : ''}${strong.length ? `<p class="rtag g"><b>잘해요</b> ${strong.map(t => `${esc(t.name)} ${t.acc}%`).join(' · ')}</p>` : ''}</section>`;
+    }).join('');
+    const pats = Object.keys(st.pat).sort((x, y) => st.pat[y] - st.pat[x]).slice(0, 4);
+    const pat = pats.length ? `<section class="rsec"><h3>자주 나온 실수</h3><ul class="rlist">${pats.map(x => `<li>${esc(x)} <b>${st.pat[x]}번</b></li>`).join('')}</ul></section>` : '';
+    const past = st.hist.slice(-5).reverse().map(h => `<div class="rpast"><div class="rph"><b>${esc(h.title)}</b><span>${dstr(h.t)} · ${h.score}/${h.total}점 · ${h.pts > 0 ? '+' : ''}${h.pts}P</span></div>${h.meta ? `<ul class="rlist">${introLine(h.meta)}</ul>` : '<p class="rtxt sm">이 학습지는 출제 기록이 없어요.</p>'}</div>`).join('') || '<p class="rtxt">아직 끝낸 학습지가 없어요.</p>';
+    const fut = a.subs.map(sj => `<div class="rpast"><div class="rph"><b style="color:${SUBS[sj].c}">${SUBS[sj].n}</b></div><ul class="rlist">${planFor(st, sj, a.key).map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+    const rv = Object.keys(st.qs).length;
+    const futS = `<div class="rpast"><div class="rph"><b>특별 도전</b></div><ul class="rlist"><li>도전: 새로운 유형 10문제 + 어려운 문제 5문제로 실력을 재요. 모두 맞으면 +4P.</li><li>${rv >= NQ ? '복습왕: 지금까지 푼 문제 15개를 다시 풀어요.' : `복습왕: 푼 문제가 ${NQ}개가 되면 열려요 (지금 ${rv}개).`}</li></ul></div>`;
+    const mg = `<section class="rsec"><h3>관리</h3>${a.subs.map(sj => `<div class="rmg"><span>${SUBS[sj].n} 단계</span><span class="step"><button type="button" data-a="rlv" data-s="${sj}" data-d="-1" aria-label="${SUBS[sj].n} 단계 낮추기">−</button><b>${LVN[st.lv[sj] || 1]}</b><button type="button" data-a="rlv" data-s="${sj}" data-d="1" aria-label="${SUBS[sj].n} 단계 높이기">+</button></span></div>`).join('')}
+<div class="rbtns">${st.cur ? '<button type="button" class="sbt" data-a="rcur">풀던 학습지 지우기</button>' : ''}<button type="button" class="sbt dn" data-a="rreset">학습 기록 처음부터</button></div><p class="rtxt sm">단계를 바꾸면 다음 문제집부터 적용돼요. 포인트는 그대로예요.</p></section>`;
+    return bar('학습 리포트', 'repback') + `<div class="sbody rep">${head}${sum}${ana}${subs}${pat}<section class="rsec"><h3>지난 출제 의도</h3>${past}</section><section class="rsec"><h3>앞으로 출제 의도</h3>${fut}${futS}</section>${mg}</div>`;
+  }
+  const doneCount2 = (st, subj) => Object.keys(st.books).filter(k => k.indexOf(subj + '-') === 0).length;
+  function repAct(a, t) {
+    const k = V.rk, st = ensure(A.stOf(k));
+    if (a === 'repback') { V.s = 'home'; A.show('home'); A.Adm.back(); return; }
+    if (a === 'rlv') { const sj = t.dataset.s; st.lv[sj] = Math.max(1, Math.min(3, (st.lv[sj] || 1) + (+t.dataset.d))); A.Store.touch(k); draw(); return; }
+    if (a === 'rcur') { st.cur = null; A.Store.touch(k); draw(); return; }
+    if (a === 'rreset') A.modal('학습 기록을 지울까요?', '푼 문제집, 오답, 출제 기록이 모두 처음으로 돌아가요.\n포인트는 그대로예요. 되돌릴 수 없어요.', [{ label: '지우기', primary: true, onClick: () => { st.lv = { kor: 1, eng: 1, mat: 1 }; st.books = {}; st.h = {}; st.qs = {}; st.cur = null; st.hist = []; st.pat = {}; A.Store.touch(k); draw(); } }, { label: '그만두기' }]);
+  }
+
   /* ===== 눌렀을 때 ===== */
   function onClick(e) {
     const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (V.s === 'report') { repAct(t.dataset.a, t); return; }
     const st = S(), c = st.cur, a = t.dataset.a;
     if (t.classList.contains('ch') && !t.classList.contains('rv')) { const qc = t.closest('.qc'), i = +qc.dataset.i; c.a[i] = t.dataset.v; save(); updCount(); A.Sfx.tone([660], .04, 'sine', .06); return; }
     if (t.classList.contains('rv')) { recheck(t.dataset.v); return; }
@@ -281,6 +378,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
   window.Study = {
     init(app) { A = app; root = document.getElementById('study'); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); },
     open() { if (!A.Store.me()) return; V.s = 'home'; A.show('study'); draw(); },
+    openReport(k) { V.rk = k; V.s = 'report'; A.show('study'); draw(); },
     redraw() { if (root && !root.closest('.view').hidden) draw(); }
   };
 })();
