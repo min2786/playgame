@@ -1,0 +1,702 @@
+{
+  "id": "turkish_march",
+  "title": "터키 행진곡",
+  "bpm": 132,
+  "duration": 29.09,
+  "lanes": 4,
+  "notes": [
+    {
+      "t": 0.0,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 0.227,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 0.455,
+      "lane": 2,
+      "note": 72,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 0.909,
+      "lane": 3,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 1.136,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 1.364,
+      "lane": 1,
+      "note": 89,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 1.818,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 2.159,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 2.273,
+      "lane": 0,
+      "note": 72,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 2.5,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 2.727,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 3.182,
+      "lane": 3,
+      "note": 89,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 3.409,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 3.636,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 4.091,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 4.432,
+      "lane": 3,
+      "note": 84,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 4.545,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 4.773,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 5.0,
+      "lane": 2,
+      "note": 84,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 5.455,
+      "lane": 3,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 5.682,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 5.909,
+      "lane": 1,
+      "note": 77,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 6.364,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 6.705,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 6.818,
+      "lane": 0,
+      "note": 84,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 7.045,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 7.273,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 7.727,
+      "lane": 3,
+      "note": 77,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 7.955,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 8.182,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 8.636,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 8.977,
+      "lane": 3,
+      "note": 96,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 9.091,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 9.318,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 9.545,
+      "lane": 2,
+      "note": 72,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 10.0,
+      "lane": 3,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 10.227,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 10.455,
+      "lane": 1,
+      "note": 89,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 10.909,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 11.25,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 11.364,
+      "lane": 0,
+      "note": 72,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 11.591,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 11.818,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 12.273,
+      "lane": 3,
+      "note": 77,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 12.5,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 12.727,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 13.182,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 13.523,
+      "lane": 3,
+      "note": 84,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 13.636,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 13.864,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 14.091,
+      "lane": 2,
+      "note": 84,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 14.545,
+      "lane": 3,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 14.773,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 15.0,
+      "lane": 1,
+      "note": 77,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 15.455,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 15.795,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 15.909,
+      "lane": 0,
+      "note": 72,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 16.136,
+      "lane": 1,
+      "note": 86,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 16.364,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 16.818,
+      "lane": 3,
+      "note": 77,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 17.045,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 17.273,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 17.727,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 18.068,
+      "lane": 3,
+      "note": 96,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 18.182,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 18.409,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 18.636,
+      "lane": 2,
+      "note": 72,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 19.091,
+      "lane": 3,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 19.318,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 19.545,
+      "lane": 1,
+      "note": 77,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 20.0,
+      "lane": 2,
+      "note": 91,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 20.341,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 20.455,
+      "lane": 0,
+      "note": 72,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 20.682,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 20.909,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 21.364,
+      "lane": 3,
+      "note": 77,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 21.591,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 21.818,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 22.273,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 22.614,
+      "lane": 3,
+      "note": 84,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 22.727,
+      "lane": 0,
+      "note": 69,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 22.955,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 23.182,
+      "lane": 2,
+      "note": 72,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 23.636,
+      "lane": 3,
+      "note": 86,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 23.864,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 24.091,
+      "lane": 1,
+      "note": 77,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 24.545,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 24.886,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 25.0,
+      "lane": 0,
+      "note": 72,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 25.227,
+      "lane": 1,
+      "note": 86,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 25.455,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 25.909,
+      "lane": 3,
+      "note": 77,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 26.136,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 26.364,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.418,
+      "instrument": "piano"
+    },
+    {
+      "t": 26.818,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.314,
+      "instrument": "piano"
+    },
+    {
+      "t": 27.159,
+      "lane": 3,
+      "note": 84,
+      "duration": 0.105,
+      "instrument": "piano"
+    },
+    {
+      "t": 27.273,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 27.5,
+      "lane": 1,
+      "note": 71,
+      "duration": 0.209,
+      "instrument": "piano"
+    },
+    {
+      "t": 27.727,
+      "lane": 2,
+      "note": 72,
+      "duration": 0.418,
+      "instrument": "piano"
+    }
+  ]
+}

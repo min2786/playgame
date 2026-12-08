@@ -1,0 +1,709 @@
+{
+  "id": "canon_in_d",
+  "title": "캐논 변주곡",
+  "bpm": 104,
+  "duration": 36.92,
+  "lanes": 4,
+  "notes": [
+    {
+      "t": 0.0,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 0.288,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 0.577,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 1.154,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 1.442,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 1.731,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 2.308,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 2.74,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 2.885,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 3.173,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 3.462,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 4.038,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 4.327,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 4.615,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 5.192,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 5.625,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 5.769,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 6.058,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 6.346,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 6.923,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 7.212,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 7.5,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 8.077,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 8.51,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 8.654,
+      "lane": 0,
+      "note": 86,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 8.942,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 9.231,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 9.808,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 10.096,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 10.385,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 10.962,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 11.394,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 11.538,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 11.827,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 12.115,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 12.692,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 12.981,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 13.269,
+      "lane": 1,
+      "note": 74,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 13.846,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 14.279,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 14.423,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 14.712,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 15.0,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 15.577,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 15.865,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 16.154,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 16.731,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 17.163,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 17.308,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 17.596,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 17.885,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 18.462,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 18.75,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 19.038,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 19.615,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 20.048,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 20.192,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 20.481,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 20.769,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 21.346,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 21.635,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 21.923,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 22.5,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 22.933,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 23.077,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 23.365,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 23.654,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 24.231,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 24.519,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 24.808,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 25.385,
+      "lane": 2,
+      "note": 79,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 25.817,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 25.962,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 26.25,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 26.538,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 27.115,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 27.404,
+      "lane": 0,
+      "note": 79,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 27.692,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 28.269,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 28.702,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 28.846,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 29.135,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 29.423,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 30.0,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 30.288,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 30.577,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 31.154,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 31.587,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 31.731,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 32.019,
+      "lane": 1,
+      "note": 81,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 32.308,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 32.885,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 33.173,
+      "lane": 0,
+      "note": 67,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 33.462,
+      "lane": 1,
+      "note": 62,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 34.038,
+      "lane": 2,
+      "note": 67,
+      "duration": 0.398,
+      "instrument": "violin"
+    },
+    {
+      "t": 34.471,
+      "lane": 3,
+      "note": 69,
+      "duration": 0.133,
+      "instrument": "violin"
+    },
+    {
+      "t": 34.615,
+      "lane": 0,
+      "note": 86,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 34.904,
+      "lane": 1,
+      "note": 69,
+      "duration": 0.265,
+      "instrument": "violin"
+    },
+    {
+      "t": 35.192,
+      "lane": 2,
+      "note": 71,
+      "duration": 0.531,
+      "instrument": "violin"
+    },
+    {
+      "t": 35.769,
+      "lane": 3,
+      "note": 66,
+      "duration": 0.265,
+      "instrument": "violin"
+    }
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "id": "hallelujah",
+  "title": "할렐루야",
+  "bpm": 112,
+  "duration": 34.29,
+  "lanes": 4,
+  "notes": [
+    {
+      "t": 0.0,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 0.268,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 0.536,
+      "lane": 2,
+      "note": 78,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 1.071,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 1.339,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 1.607,
+      "lane": 1,
+      "note": 91,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 2.143,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 2.545,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 2.679,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 2.946,
+      "lane": 1,
+      "note": 83,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 3.214,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 3.75,
+      "lane": 3,
+      "note": 91,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 4.018,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 4.286,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 4.821,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 5.223,
+      "lane": 3,
+      "note": 76,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 5.357,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 5.625,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 5.893,
+      "lane": 2,
+      "note": 90,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 6.429,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 6.696,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 6.964,
+      "lane": 1,
+      "note": 79,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 7.5,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 7.902,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 8.036,
+      "lane": 0,
+      "note": 93,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 8.304,
+      "lane": 1,
+      "note": 83,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 8.571,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 9.107,
+      "lane": 3,
+      "note": 79,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 9.375,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 9.643,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 10.179,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 10.58,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 10.714,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 10.982,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 11.25,
+      "lane": 2,
+      "note": 78,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 11.786,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 12.054,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 12.321,
+      "lane": 1,
+      "note": 91,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 12.857,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 13.259,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 13.393,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 13.661,
+      "lane": 1,
+      "note": 83,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 13.929,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 14.464,
+      "lane": 3,
+      "note": 79,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 14.732,
+      "lane": 0,
+      "note": 90,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 15.0,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 15.536,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 15.937,
+      "lane": 3,
+      "note": 76,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 16.071,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 16.339,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 16.607,
+      "lane": 2,
+      "note": 90,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 17.143,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 17.411,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 17.679,
+      "lane": 1,
+      "note": 79,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 18.214,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 18.616,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 18.75,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 19.018,
+      "lane": 1,
+      "note": 95,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 19.286,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 19.821,
+      "lane": 3,
+      "note": 79,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 20.089,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 20.357,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 20.893,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 21.295,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 21.429,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 21.696,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 21.964,
+      "lane": 2,
+      "note": 78,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 22.5,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 22.768,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 23.036,
+      "lane": 1,
+      "note": 79,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 23.571,
+      "lane": 2,
+      "note": 93,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 23.973,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 24.107,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 24.375,
+      "lane": 1,
+      "note": 83,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 24.643,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 25.179,
+      "lane": 3,
+      "note": 79,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 25.446,
+      "lane": 0,
+      "note": 90,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 25.714,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 26.25,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 26.652,
+      "lane": 3,
+      "note": 76,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 26.786,
+      "lane": 0,
+      "note": 74,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 27.054,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 27.321,
+      "lane": 2,
+      "note": 78,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 27.857,
+      "lane": 3,
+      "note": 90,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 28.125,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 28.393,
+      "lane": 1,
+      "note": 79,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 28.929,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 29.33,
+      "lane": 3,
+      "note": 81,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 29.464,
+      "lane": 0,
+      "note": 81,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 29.732,
+      "lane": 1,
+      "note": 95,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 30.0,
+      "lane": 2,
+      "note": 81,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 30.536,
+      "lane": 3,
+      "note": 79,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 30.804,
+      "lane": 0,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 31.071,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 31.607,
+      "lane": 2,
+      "note": 74,
+      "duration": 0.37,
+      "instrument": "choir"
+    },
+    {
+      "t": 32.009,
+      "lane": 3,
+      "note": 76,
+      "duration": 0.123,
+      "instrument": "choir"
+    },
+    {
+      "t": 32.143,
+      "lane": 0,
+      "note": 86,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 32.411,
+      "lane": 1,
+      "note": 76,
+      "duration": 0.246,
+      "instrument": "choir"
+    },
+    {
+      "t": 32.679,
+      "lane": 2,
+      "note": 78,
+      "duration": 0.493,
+      "instrument": "choir"
+    },
+    {
+      "t": 33.214,
+      "lane": 3,
+      "note": 78,
+      "duration": 0.246,
+      "instrument": "choir"
+    }
+  ]
+}

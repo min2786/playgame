@@ -1,0 +1,702 @@
+{
+  "id": "william_tell",
+  "title": "윌리엄 텔 서곡",
+  "bpm": 148,
+  "duration": 25.95,
+  "lanes": 4,
+  "notes": [
+    {
+      "t": 0.0,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 0.203,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 0.405,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 0.811,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 1.014,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 1.216,
+      "lane": 1,
+      "note": 92,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 1.622,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 1.926,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 2.027,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 2.23,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 2.432,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 2.838,
+      "lane": 3,
+      "note": 100,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 3.041,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 3.243,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 3.649,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 3.953,
+      "lane": 3,
+      "note": 80,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 4.054,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 4.257,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 4.459,
+      "lane": 2,
+      "note": 95,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 4.865,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 5.068,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 5.27,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 5.676,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 5.98,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 6.081,
+      "lane": 0,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 6.284,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 6.486,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 6.892,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 7.095,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 7.297,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 7.703,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 8.007,
+      "lane": 3,
+      "note": 92,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 8.108,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 8.311,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 8.514,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 8.919,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 9.122,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 9.324,
+      "lane": 1,
+      "note": 92,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 9.73,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 10.034,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 10.135,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 10.338,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 10.541,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 10.946,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 11.149,
+      "lane": 0,
+      "note": 103,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 11.351,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 11.757,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 12.061,
+      "lane": 3,
+      "note": 80,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 12.162,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 12.365,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 12.568,
+      "lane": 2,
+      "note": 95,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 12.973,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 13.176,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 13.378,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 13.784,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 14.088,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 14.189,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 14.392,
+      "lane": 1,
+      "note": 92,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 14.595,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 15.0,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 15.203,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 15.405,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 15.811,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 16.115,
+      "lane": 3,
+      "note": 92,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 16.216,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 16.419,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 16.622,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 17.027,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 17.23,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 17.432,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 17.838,
+      "lane": 2,
+      "note": 88,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 18.142,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 18.243,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 18.446,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 18.649,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 19.054,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 19.257,
+      "lane": 0,
+      "note": 103,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 19.459,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 19.865,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 20.169,
+      "lane": 3,
+      "note": 80,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 20.27,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 20.473,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 20.676,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 21.081,
+      "lane": 3,
+      "note": 100,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 21.284,
+      "lane": 0,
+      "note": 83,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 21.486,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 21.892,
+      "lane": 2,
+      "note": 76,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 22.196,
+      "lane": 3,
+      "note": 71,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 22.297,
+      "lane": 0,
+      "note": 76,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 22.5,
+      "lane": 1,
+      "note": 92,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 22.703,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 23.108,
+      "lane": 3,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 23.311,
+      "lane": 0,
+      "note": 91,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 23.514,
+      "lane": 1,
+      "note": 88,
+      "duration": 0.373,
+      "instrument": "brass"
+    },
+    {
+      "t": 23.919,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.28,
+      "instrument": "brass"
+    },
+    {
+      "t": 24.223,
+      "lane": 3,
+      "note": 80,
+      "duration": 0.093,
+      "instrument": "brass"
+    },
+    {
+      "t": 24.324,
+      "lane": 0,
+      "note": 88,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 24.527,
+      "lane": 1,
+      "note": 80,
+      "duration": 0.186,
+      "instrument": "brass"
+    },
+    {
+      "t": 24.73,
+      "lane": 2,
+      "note": 83,
+      "duration": 0.373,
+      "instrument": "brass"
+    }
+  ]
+}
