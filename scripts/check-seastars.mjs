@@ -10,8 +10,8 @@ const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
-const inlineScripts = [...indexHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-  .filter((match) => !/\\bsrc\\s*=/.test(match[1] || '') && match[2].trim());
+const inlineScripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  .filter((match) => !/\bsrc\s*=/.test(match[1] || '') && match[2].trim());
 const mainInlineScript = inlineScripts[inlineScripts.length - 1];
 assert.ok(mainInlineScript, 'Main game hall script must exist');
 const indexTempDir = mkdtempSync(join(tmpdir(), 'game-hall-syntax-'));
