@@ -1,5 +1,5 @@
-/* V120: pooled combat FX, active-map animation culling and final performance pass. */
-const CACHE = 'choi-arcade-v122';
+/* V140: role-specific hero identity, modeled arena edges, polished effects and adaptive detail. */
+const CACHE = 'choi-arcade-v140';
 const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=111'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
