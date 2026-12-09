@@ -555,7 +555,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V97';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V98';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -743,7 +743,7 @@ function createArenaTexture(theme){
    ctx.beginPath();ctx.moveTo(x-8,y+12);ctx.lineTo(x,y-12);ctx.lineTo(x+8,y+12);ctx.stroke();
   }
  }
- for(let i=0;i<theme==='crystal'?600:900;i++){
+ for(let i=0;i<(theme==='crystal'?600:900);i++){
   const x=rand()*textureSize,y=rand()*textureSize,r=.5+rand()*2.2;
   ctx.fillStyle=rand()>.55?'rgba(255,255,255,.18)':'rgba(20,48,68,.10)';
   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
@@ -1844,7 +1844,7 @@ function loop(now){
   frameErrorStreak=0;
  }catch(error){
   frameErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V97] simulation pipeline error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V98] simulation pipeline error',error);frameErrorLastNotice=now}
  }
  // Rendering is isolated: a gameplay/lobby update exception must not freeze the canvas.
  try{
@@ -1853,7 +1853,7 @@ function loop(now){
   renderErrorStreak=0;
  }catch(error){
   renderErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V97] renderer error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V98] renderer error',error);frameErrorLastNotice=now}
  }
  if(frameErrorStreak>=3&&game){
   game=false;document.body.classList.remove('playing');
