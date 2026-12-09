@@ -637,7 +637,7 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V145';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V146';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -804,30 +804,30 @@ const floorBase=new THREE.Mesh(new THREE.BoxGeometry(31.1,.72,23.1),mat(0x245e64
 // V59: hand-painted arena ground texture (generated locally, no external asset dependency)
 const floorCanvas=document.createElement('canvas');floorCanvas.width=1024;floorCanvas.height=768;
 const floorCtx=floorCanvas.getContext('2d');
-floorCtx.fillStyle='#7cbd83';floorCtx.fillRect(0,0,1024,768);
+floorCtx.fillStyle='#bd9290';floorCtx.fillRect(0,0,1024,768);
 let floorSeed=5931;const floorRand=()=>{floorSeed=(floorSeed*1664525+1013904223)>>>0;return floorSeed/4294967296};
 for(let i=0;i<125;i++){
  const x=floorRand()*1024,y=floorRand()*768,r=18+floorRand()*92;
  const g=floorCtx.createRadialGradient(x,y,2,x,y,r);
- g.addColorStop(0,floorRand()>.5?'rgba(191,224,143,.19)':'rgba(34,119,109,.12)');
+ g.addColorStop(0,floorRand()>.5?'rgba(255,214,164,.25)':'rgba(112,76,112,.13)');
  g.addColorStop(1,'rgba(255,255,255,0)');
  floorCtx.fillStyle=g;floorCtx.beginPath();floorCtx.arc(x,y,r,0,Math.PI*2);floorCtx.fill();
 }
 // Arena surface kept seamless: square canvas grid removed.
 for(let i=0;i<520;i++){
  const x=floorRand()*1024,y=floorRand()*768,r=.6+floorRand()*2.2;
- floorCtx.fillStyle=floorRand()>.52?'rgba(238,249,190,.22)':'rgba(33,104,92,.12)';
+ floorCtx.fillStyle=floorRand()>.52?'rgba(255,235,196,.26)':'rgba(104,70,103,.12)';
  floorCtx.beginPath();floorCtx.arc(x,y,r,0,Math.PI*2);floorCtx.fill();
 }
 const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;floorTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const floorGeo=new THREE.BoxGeometry(30,.5,22);
 const floorSide=mat(0x639b78,.88),floorTop=new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0});
-const MAP_THEMES={coral:{floor:0xffffff,side:0x639b78,base:0x245e64,sky:0x8fd5d6,fog:0x8fd5d6,sun:0xfff2d8,rim:0x62dcff,grid:0x438c75,gem:0x68dff0},starlight:{floor:0xffffff,side:0x9c6e68,base:0x513d68,sky:0x7c9de0,fog:0x7c9de0,sun:0xffcc9c,rim:0xff9acb,grid:0xa477aa,gem:0xffa6ca},crystal:{floor:0xffffff,side:0x5d91a6,base:0x234d73,sky:0x6dacc4,fog:0x6dacc4,sun:0xd6f6ff,rim:0x9c8bff,grid:0x59b7ba,gem:0xb9a5ff},harbor:{floor:0xffffff,side:0x518c91,base:0x244f68,sky:0x8aaed1,fog:0x8aaed1,sun:0xffe3ba,rim:0x7fe8dc,grid:0x518c91,gem:0x8fe8da}};
+const MAP_THEMES={coral:{floor:0xffffff,side:0x92728a,base:0x354b78,sky:0x75b8f3,fog:0x75b8f3,sun:0xffe7b6,rim:0x45d9ff,grid:0x8a668e,gem:0x9d58ff},starlight:{floor:0xffffff,side:0x9c6e68,base:0x513d68,sky:0x7c9de0,fog:0x7c9de0,sun:0xffcc9c,rim:0xff9acb,grid:0xa477aa,gem:0xffa6ca},crystal:{floor:0xffffff,side:0x5d91a6,base:0x234d73,sky:0x6dacc4,fog:0x6dacc4,sun:0xd6f6ff,rim:0x9c8bff,grid:0x59b7ba,gem:0xb9a5ff},harbor:{floor:0xffffff,side:0x518c91,base:0x244f68,sky:0x8aaed1,fog:0x8aaed1,sun:0xffe3ba,rim:0x7fe8dc,grid:0x518c91,gem:0x8fe8da}};
 function createArenaTexture(theme){
  const textureSize=lowPowerDevice?320:512;const canvas=document.createElement('canvas');canvas.width=textureSize;canvas.height=textureSize;
  const ctx=canvas.getContext('2d');
  const palettes={
-  coral:{base:'#9dbfa7',dark:'#789f8c',light:'#dce6c8',line:'rgba(84,122,105,.16)',spark:'#f1eed2'},
+  coral:{base:'#bd9290',dark:'#8c687c',light:'#f3d3b6',line:'rgba(105,68,106,.22)',spark:'#ffe4a6'},
   starlight:{base:'#c7c8d7',dark:'#9c9bb9',light:'#e9dfd0',line:'rgba(111,103,140,.15)',spark:'#f7e8cd'},
   crystal:{base:'#aebdca',dark:'#8096ac',light:'#dce6dc',line:'rgba(74,104,124,.16)',spark:'#eee8d6'},
   harbor:{base:'#9ebfba',dark:'#769f99',light:'#d8e6d6',line:'rgba(70,117,112,.16)',spark:'#f3edcf'}
@@ -840,7 +840,7 @@ function createArenaTexture(theme){
   for(let i=0;i<120;i++){
    const x=rand()*textureSize,y=rand()*textureSize,r=18+rand()*64;
    const grad=ctx.createRadialGradient(x,y,1,x,y,r);
-   grad.addColorStop(0,rand()>.5?'rgba(201,229,147,.34)':'rgba(37,126,99,.2)');
+   grad.addColorStop(0,rand()>.5?'rgba(255,210,153,.30)':'rgba(91,67,112,.16)');
    grad.addColorStop(1,'rgba(255,255,255,0)');
    ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
   }
@@ -894,7 +894,7 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];let selectedMap='coral';
-const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=143';
+const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=146';
 async function loadPremiumArenaFloor(){
  let objectUrl=null;
  try{
@@ -1178,7 +1178,7 @@ function addPalm(group,x,z,leafColor,fruitColor){
   }
  }
  function addLowPolyArenaScatter(group,kind){
-  const palette={coral:{rock:0x8c8b73,leaf:0x6f9b68,accent:0xe39a87},starlight:{rock:0x938a81,leaf:0x779b82,accent:0xe2bd87},crystal:{rock:0x788795,leaf:0x668f8b,accent:0xb2a4d2},harbor:{rock:0x778b87,leaf:0x73958a,accent:0xd9b88b}}[kind];
+  const palette={coral:{rock:0x89758d,leaf:0x168b83,accent:0xff8e9e},starlight:{rock:0x938a81,leaf:0x779b82,accent:0xe2bd87},crystal:{rock:0x788795,leaf:0x668f8b,accent:0xb2a4d2},harbor:{rock:0x778b87,leaf:0x73958a,accent:0xd9b88b}}[kind];
   const rockGeo=new THREE.DodecahedronGeometry(.42,0),rockMat=new THREE.MeshStandardMaterial({color:palette.rock,roughness:.96,metalness:0,flatShading:true});
   const rockSpots=[[-14.25,-9.7],[-11.7,-10.15],[-8.9,-10.1],[8.9,-10.1],[11.7,-10.15],[14.25,-9.7],[-14.25,9.7],[-11.7,10.15],[-8.9,10.1],[8.9,10.1],[11.7,10.15],[14.25,9.7],[-14.35,-5.5],[-14.35,5.5],[14.35,-5.5],[14.35,5.5]];
   const rocks=new THREE.InstancedMesh(rockGeo,rockMat,rockSpots.length),dummy=new THREE.Object3D();
@@ -1333,7 +1333,7 @@ function addBushCluster(group,layout,x,z,r,leafColor,lightColor,bloomColor){
 }
 function buildMapBushes(){
  const sets=[
-  ['coral',[[-11,-6.2,1.18],[-11,6.2,1.18],[11,-6.2,1.18],[11,6.2,1.18],[-4.2,-8.8,.88],[4.2,8.8,.88]],0x247f54,0x58b86e,0xffd16f],
+  ['coral',[[-11,-6.2,1.18],[-11,6.2,1.18],[11,-6.2,1.18],[11,6.2,1.18],[-4.2,-8.8,.88],[4.2,8.8,.88]],0x087f79,0x27b7a5,0xffd36e],
   ['starlight',[[-11,-6.5,1.05],[10,-6.7,1.05],[-10,6.6,1.05],[11,6.4,1.05],[-3.7,8.8,.9],[4,-8.8,.9]],0x2f8c67,0x76c78f,0xff9fb8],
   ['crystal',[[-11,-6.5,1.1],[11,-6.5,1.1],[-11,6.5,1.1],[11,6.5,1.1],[-4,-8.8,.9],[4,8.8,.9]],0x327b83,0x66c7b6,0xb69cff],
   ['harbor',[[-11,-6.4,1.02],[11,-6.4,1.02],[-11,6.4,1.02],[11,6.4,1.02],[-4.5,-8.8,.82],[4.5,8.8,.82]],0x286f78,0x5aaea7,0xffd18b]
@@ -2751,11 +2751,11 @@ if(!MAP_THEMES[profile.map])profile.map='coral';
 updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();
 function createWornArenaSurfaceMap(){
  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#f7f4e9';ctx.fillRect(0,0,256,256);
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#f7eee4';ctx.fillRect(0,0,256,256);
  let seed=14317;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  for(let i=0;i<2100;i++){
   const x=rand()*256,y=rand()*256,r=.35+rand()*1.5,a=.025+rand()*.07;
-  ctx.fillStyle=rand()>.52?`rgba(93,120,105,${a})`:`rgba(255,255,238,${a})`;
+  ctx.fillStyle=rand()>.52?`rgba(121,75,105,${a})`:`rgba(255,255,238,${a})`;
   ctx.fillRect(x,y,r*(1+rand()*1.7),r*.6);
  }
  for(let i=0;i<95;i++){
@@ -2766,7 +2766,7 @@ function createWornArenaSurfaceMap(){
  for(let i=0;i<12;i++){
   const x=rand()*256,y=rand()*256,r=6+rand()*18;
   const g=ctx.createRadialGradient(x,y,1,x,y,r);
-  g.addColorStop(0,'rgba(151,165,132,.045)');g.addColorStop(1,'rgba(151,165,132,0)');
+  g.addColorStop(0,'rgba(219,160,135,.06)');g.addColorStop(1,'rgba(151,165,132,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
  }
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
@@ -2791,11 +2791,11 @@ function applyArenaCartoonPass(){
     material=source.clone();
     if(!material.map)material.map=pigmentMap;
     material.flatShading=true;
-    material.roughness=Math.max(material.roughness??.7,.82);
+    material.roughness=Math.max(material.roughness??.7,.72);
     material.metalness=Math.min(material.metalness??0,.08);
     if(material.color){
      const hsl={};material.color.getHSL(hsl);
-     material.color.setHSL(hsl.h,hsl.s*.86,Math.min(.88,hsl.l+(0.62-hsl.l)*.075));
+     material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.08),Math.min(.92,hsl.l+(0.66-hsl.l)*.10));
     }
     material.needsUpdate=true;arenaSurfaceMaterials.set(source,material);
    }

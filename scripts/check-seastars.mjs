@@ -33,11 +33,11 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V145 game version', html.includes("const GAME_VERSION='V145';")],
+  ['V146 game version', html.includes("const GAME_VERSION='V146';")],
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=true') && html.includes('material.roughness=Math.max(material.roughness??.7,.8)')],
-  ['V145 service worker cache', sw.includes('choi-arcade-v145') && sw.includes('seastars-arena-master.svg?v=145')],
+  ['V146 service worker cache', sw.includes('choi-arcade-v146') && sw.includes('seastars-arena-master.svg?v=146')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -52,6 +52,9 @@ const checks = [
   ['Master arena SVG precached', /seastars-arena-master\.svg\?v=\d+/.test(sw)],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
+  ['Reference coral arena floor palette', html.includes("floorCtx.fillStyle='#bd9290'") && html.includes("base:'#bd9290'")],
+  ['Reference turquoise foliage palette', html.includes("0x087f79,0x27b7a5")],
+  ['Reference vivid warm cartoon material pass', html.includes("hsl.s*1.08") && html.includes("material.roughness??.7,.72")],
   ['AI gem collection uses pickup-range approach', html.includes("a.aiTargetKind==='gem'?(a.aiNavigating?.48:.32)") && html.includes("a.aiTargetKind='gem';target=gem.mesh.position")],
   ['AI combat maintains spacing and strafes', html.includes("const idealRange=a.role==='tank'?3.7:5.1") && html.includes("const strafe=enemyDist<8?1.15*side:0")],
   ['AI attack activity increased', html.includes("Math.random()<dt*3.2")],
