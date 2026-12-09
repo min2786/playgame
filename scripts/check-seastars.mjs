@@ -70,7 +70,7 @@ const checks = [
   ['Particle materials reused by color', html.includes('const particleMaterials=new Map()') && html.includes('particleMaterials.set(key,new THREE.MeshBasicMaterial')],
   ['Shared particle materials are not disposed per particle', !/if\(e\.type==='particle'\)e\.mesh\.material\.dispose\(\)/.test(html)],
   ['Ring geometry reused across combat effects', html.includes('ringEffectGeometry=new THREE.RingGeometry') && html.includes('new THREE.Mesh(ringEffectGeometry')],
-  ['Impact textures cached by color', html.includes('const impactTextureCache=new Map()') && html.includes('function getImpactTexture(color)')],
+  ['Impact textures cached by color', html.includes('impactTextureCache=new Map()') && html.includes('function getImpactTexture(color)')],
   ['Floating combat text cache is bounded', html.includes('const cached=floatTextTextureCache.size<64')],
   ['Only selected map props animate', html.includes('mapGroup:group') && html.includes('if(p.mapGroup&&!p.mapGroup.visible)continue')],
   ['Lobby showcase animation pauses during matches', html.includes('if(!game){animateLobbyShowcase(dt);animateLobbyStage(dt)}')],
