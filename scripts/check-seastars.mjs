@@ -62,4 +62,4 @@ for (const [name, passed] of checks) {
   assert.ok(passed, name);
   process.stdout.write('PASS  ' + name + '\n');
 }
-process.stdout.write('Seastars source checks: ' + checks.length + ' passed; arena WebP ' + artBuffer.length + ' bytes verified.\n');
+process.stdout.write('Seastars source checks: ' + checks.length + ' passed; master arena SVG ' + arenaSvg.length + ' characters verified.\\n');
