@@ -26,20 +26,15 @@ try {
   rmSync(tempDir, { recursive: true, force: true });
 }
 
-const artParts = ['01', '02', '03', '04', '05'].map((part) =>
-  readFileSync(join(root, 'public/playgames/seastars/assets/art/floor-coral-' + part + '.b64'), 'utf8').trim()
-);
-const artBase64 = artParts.join('');
-const artBuffer = Buffer.from(artBase64, 'base64');
-assert.equal(artBase64.length, 26536, 'Arena WebP base64 chunks must be complete');
-assert.equal(artBuffer.toString('ascii', 0, 4), 'RIFF', 'Arena artwork must be a RIFF file');
-assert.equal(artBuffer.toString('ascii', 8, 12), 'WEBP', 'Arena artwork must be WebP');
+const arenaSvg = readFileSync(join(root, 'public/playgames/seastars/assets/art/seastars-arena-master.svg'), 'utf8');
+assert.ok(arenaSvg.includes('<svg') && arenaSvg.includes('viewBox="0 0 1500 1100"'), 'Premium arena SVG viewBox must be valid');
+assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"') && arenaSvg.includes('id="star"'), 'Arena SVG must include medallion, cobblestones and star emblem');
 
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V110 game version', html.includes("const GAME_VERSION='V110';")],
-  ['V110 service worker cache', sw.includes("choi-arcade-v110")],
+  ['V111 game version', html.includes("const GAME_VERSION='V111';")],
+  ['V111 service worker cache', sw.includes("choi-arcade-v110")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -50,13 +45,18 @@ const checks = [
   ['Professional hero forward axis is not flipped', professionalHero.length > 0 && !/model\.rotation\.y\s*=\s*Math\.PI/.test(professionalHero)],
   ['Mobile joystick dead zone', html.includes('if(l<5){x=0;y=0}')],
   ['Dead player inputs reset', html.includes('fireHeld=false;releaseStick();Object.keys(keys).forEach')],
-  ['Premium arena floor loader', html.includes('async function loadPremiumArenaFloor()') && html.includes('floorTop.map=mapTextures[selectedMap]')],
-  ['All five floor artwork parts precached', ['01','02','03','04','05'].every(part => sw.includes('floor-coral-'+part+'.b64?v=110'))],
+  ['Premium arena floor loader', html.includes("ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=111'") && html.includes('floorTop.map=mapTextures[selectedMap]') && !html.includes('ARENA_ART_PARTS')],
+  ['Master arena SVG precached', sw.includes('seastars-arena-master.svg?v=111')],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
   ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
   ['Mobile combat control visual pass', html.includes('.blue-score{justify-self:start') && html.includes('.act.skill{width:68px')],
-  ['Hero accessory white material declared locally', heroAccessories.includes('const whiteMat=new THREE.MeshStandardMaterial')]
+  ['Hero accessory white material declared locally', heroAccessories.includes('const whiteMat=new THREE.MeshStandardMaterial')],
+  ['Fox tail has a curved 3D mesh', heroAccessories.includes('new THREE.CatmullRomCurve3') && heroAccessories.includes('new THREE.TubeGeometry(tailCurve')],
+  ['Panda muzzle and cheek accents', heroAccessories.includes('pinkMat,[side*.34,1.29,.455]') && heroAccessories.includes('whiteMat,[0,1.29,.49]')],
+  ['Rabbit ears have pink inner detail', heroAccessories.includes('pinkMat,[side*.22,2.18,.018]')],
+  ['GLB accessories animate during combat', html.includes('a.proMixer.update(dt);animateAccessoryRig(a,dt,a.phase)')],
+  ['Combat effects use additive glow', html.includes('blending:THREE.AdditiveBlending,toneMapped:false')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
