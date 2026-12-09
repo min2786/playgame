@@ -1,6 +1,6 @@
 /* Integrated Sea Stars low-poly art and combat performance rebuild. */
-const CACHE = 'choi-arcade-v154';
-const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=154'];
+const CACHE = 'choi-arcade-v155';
+const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','study.js?v=20261210-1','study-bank.js','study.css','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=154'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
   .then(cache=>Promise.allSettled(CORE.map(path=>cache.add(path))))
