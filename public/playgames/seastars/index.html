@@ -563,6 +563,41 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
   }
   return true;
  };
+ const verifyMemberAccess=async()=>{
+  let store,profileId,profile,family;
+  try{
+   store=JSON.parse(localStorage.getItem('choi-arcade-v1')||'{}');
+   profileId=localStorage.getItem('choi-arcade-device');
+   profile=store.p&&store.p[profileId];
+   family=JSON.parse(localStorage.getItem('choi-arcade-family')||'null');
+  }catch(e){return false}
+  if(!profileId||!profile)return false;
+  if(family&&family.token){
+   try{
+    const response=await fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}});
+    if(!response.ok)return false;
+    const data=await response.json(),latest=data.profiles&&data.profiles[profileId];
+    if(!latest)return false;
+    profile=latest;store.p=store.p||{};store.p[profileId]=profile;
+    localStorage.setItem('choi-arcade-v1',JSON.stringify(store));
+   }catch(e){return false}
+  }
+  const study=profile.study||{mode:null};
+  let adminAllowed=!!profile.admin;
+  if(adminAllowed&&profile.apin){
+   try{const auth=JSON.parse(sessionStorage.getItem('choi-admin-auth-v1')||'{}');adminAllowed=auth[profileId]===profile.apin}catch(e){adminAllowed=false}
+  }
+  return adminAllowed||(!profile.admin&&['inwoo','ain'].includes(study.mode));
+ };
+ document.body.style.visibility='hidden';
+ verifyMemberAccess().then(allowed=>{
+  if(allowed){document.body.style.visibility='';return}
+  document.body.style.visibility='visible';
+  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-content:center;gap:16px;padding:28px;background:linear-gradient(135deg,#102238,#24415b);color:#fff;text-align:center;font-family:system-ui,sans-serif"><h1 style="margin:0">게임 이용이 제한되어 있어요</h1><p style="line-height:1.7;color:#d5e7f6">관리자 또는 인우 모드·아인이 모드가 지정된 회원만 씨스타즈를 이용할 수 있습니다.<br>회원 모드가 없거나 관리자 인증이 필요하면 게임장으로 돌아가 주세요.</p><a href="../../index.html" style="justify-self:center;padding:12px 20px;border-radius:12px;background:#8ee3ff;color:#102238;font-weight:900;text-decoration:none">게임장으로 돌아가기</a></main>';
+ }).catch(()=>{
+  document.body.style.visibility='visible';
+  document.body.innerHTML='<main style="min-height:100vh;display:grid;place-content:center;gap:16px;padding:28px;background:#102238;color:#fff;text-align:center;font-family:system-ui,sans-serif"><h1>회원 권한을 확인할 수 없어요</h1><p>인터넷 연결을 확인한 뒤 게임장으로 돌아가 주세요.</p><a href="../../index.html">게임장으로 돌아가기</a></main>';
+ });
  const beginPaidGame=async()=>{
   if(charging||chargedThisStart||!startGame)return;
   charging=true;start.disabled=true;start.textContent='포인트 확인 중...';
