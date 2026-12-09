@@ -562,7 +562,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V103';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V104';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1271,7 +1271,8 @@ function createGLBHero(team,idx,me,role,cfg){
 function createProfessionalHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
  const model=proHeroClone(proHeroSources[role]||proHeroSources.scout);
- model.rotation.y=Math.PI;model.updateMatrixWorld(true);
+ // Quaternius GLB forward is +Z; keep it aligned with accessories and aim vectors.
+ model.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),height=Math.max(.001,bounds.max.y-bounds.min.y);
  const fitScale=2.02/height;
  model.scale.setScalar(fitScale);
