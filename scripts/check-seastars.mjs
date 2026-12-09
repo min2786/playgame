@@ -10,14 +10,14 @@ const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
-const inlineScripts = [...indexHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .filter((match) => !/\bsrc\s*=/.test(match[1] || '') && match[2].trim());
-const mainInlineScript = inlineScripts[inlineScripts.length - 1];
-assert.ok(mainInlineScript, 'Main game hall script must exist');
+const mainScriptOpen = indexHtml.lastIndexOf('<script>');
+const mainScriptClose = indexHtml.indexOf('</script>', mainScriptOpen);
+assert.ok(mainScriptOpen >= 0 && mainScriptClose > mainScriptOpen, 'Main game hall script must exist');
+const mainInlineSource = indexHtml.slice(mainScriptOpen + '<script>'.length, mainScriptClose);
 const indexTempDir = mkdtempSync(join(tmpdir(), 'game-hall-syntax-'));
 try {
   const indexFile = join(indexTempDir, 'game-hall.mjs');
-  writeFileSync(indexFile, mainInlineScript[2], 'utf8');
+  writeFileSync(indexFile, mainInlineSource, 'utf8');
   const syntax = spawnSync(process.execPath, ['--check', indexFile], { encoding: 'utf8' });
   if (syntax.status !== 0) {
     process.stderr.write(syntax.stdout || '');
