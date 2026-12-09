@@ -33,7 +33,9 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V140 game version', html.includes("const GAME_VERSION='V140';")],
+  ['V143 game version', html.includes("const GAME_VERSION='V143';")],
+  ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
+  ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=true') && html.includes('material.roughness=Math.max(material.roughness??.7,.8)')],
   ['Versioned service worker cache', new RegExp(`choi-arcade-v\\d+`).test(sw)],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
@@ -46,11 +48,11 @@ const checks = [
   ['Professional hero forward axis is not flipped', professionalHero.length > 0 && !/model\.rotation\.y\s*=\s*Math\.PI/.test(professionalHero)],
   ['Mobile joystick dead zone', html.includes('if(l<5){x=0;y=0}')],
   ['Dead player inputs reset', html.includes('fireHeld=false;releaseStick();Object.keys(keys).forEach')],
-  ['Premium arena floor loader', /const ARENA_ART_URL='\.\/assets\/art\/seastars-arena-master\.svg\?v=\d+'/.test(html) && html.includes('floorTop.map=mapTextures[selectedMap]') && !html.includes('ARENA_ART_PARTS')],
+  ['Pastel limestone arena floor and master texture loader', /const ARENA_ART_URL='\.\/assets\/art\/seastars-arena-master\.svg\?v=\d+'/.test(html) && html.includes('floorTop.map=mapTextures[selectedMap]') && !html.includes('ARENA_ART_PARTS') && arenaSvg.includes('#edf1df') && arenaSvg.includes('#8fb9a8')],
   ['Master arena SVG precached', /seastars-arena-master\.svg\?v=\d+/.test(sw)],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
-  ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
+  ['Pastel garden props and modeled foliage', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(') && html.includes('mat(0x668f78,.9)')],
   ['Mobile combat control visual pass', html.includes('.blue-score{justify-self:start') && html.includes('.act.skill{width:68px')],
   ['Hero accessory white material declared locally', heroAccessories.includes('const whiteMat=new THREE.MeshStandardMaterial')],
   ['Fox tail has a curved 3D mesh', heroAccessories.includes('new THREE.CatmullRomCurve3') && heroAccessories.includes('new THREE.TubeGeometry(tailCurve')],

@@ -637,7 +637,7 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V140';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V143';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -827,10 +827,10 @@ function createArenaTexture(theme){
  const textureSize=lowPowerDevice?320:512;const canvas=document.createElement('canvas');canvas.width=textureSize;canvas.height=textureSize;
  const ctx=canvas.getContext('2d');
  const palettes={
-  coral:{base:'#76b982',dark:'#4e9a79',light:'#c4d99a',line:'rgba(35,105,84,.19)',spark:'#eff5bd'},
-  starlight:{base:'#e6bd91',dark:'#c99770',light:'#f5d8a8',line:'rgba(151,94,72,.18)',spark:'#fff0d0'},
-  crystal:{base:'#7d86b2',dark:'#545f98',light:'#b3b2dc',line:'rgba(43,53,104,.24)',spark:'#e9e7ff'},
-  harbor:{base:'#8fbab1',dark:'#508c87',light:'#c0d9c5',line:'rgba(45,104,111,.2)',spark:'#e4f5d1'}
+  coral:{base:'#9dbfa7',dark:'#789f8c',light:'#dce6c8',line:'rgba(84,122,105,.16)',spark:'#f1eed2'},
+  starlight:{base:'#c7c8d7',dark:'#9c9bb9',light:'#e9dfd0',line:'rgba(111,103,140,.15)',spark:'#f7e8cd'},
+  crystal:{base:'#aebdca',dark:'#8096ac',light:'#dce6dc',line:'rgba(74,104,124,.16)',spark:'#eee8d6'},
+  harbor:{base:'#9ebfba',dark:'#769f99',light:'#d8e6d6',line:'rgba(70,117,112,.16)',spark:'#f3edcf'}
  };
  const p=palettes[theme]||palettes.coral;
  ctx.fillStyle=p.base;ctx.fillRect(0,0,textureSize,textureSize);
@@ -894,7 +894,7 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];let selectedMap='coral';
-const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=142';
+const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=143';
 async function loadPremiumArenaFloor(){
  let objectUrl=null;
  try{
@@ -1267,9 +1267,9 @@ function arenaDecor(){
  }
 }
 function buildPremiumArenaProps(){
- const leafMaterials=[mat(0x247d62,.78),mat(0x399b72,.76),mat(0x70bd83,.72),mat(0x9acb8b,.74)];
- const rockMaterials=[mat(0x697d86,.92),mat(0x85969a,.88),mat(0x526d76,.9)];
- const flowerMaterials=[mat(0xffc66f,.5),mat(0xff8fb6,.5),mat(0x9ddff0,.5)];
+ const leafMaterials=[mat(0x668f78,.9),mat(0x85a98a,.9),mat(0xa8bd96,.88),mat(0xc3cba5,.9)];
+ const rockMaterials=[mat(0x87958c,.96),mat(0xa0a89b,.94),mat(0x71877f,.96)];
+ const flowerMaterials=[mat(0xe4c487,.72),mat(0xd6a6ad,.78),mat(0xa8cdd0,.78)];
  function plant(x,z,scale=1,variant=0){
   const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.82*scale,24),new THREE.MeshBasicMaterial({color:0x203f45,transparent:true,opacity:.22,depthWrite:false}));
@@ -1725,6 +1725,7 @@ function buildHeroIdentityArmor(modelHolder,role,team,me,rigModel){
 
 function createGLBHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
+ g.userData.heroVisual=true;
  const model=heroGLBTemplates[role].clone(true);
  const materials=new Map(),meshNodes=[],outlineMaterial=new THREE.MeshBasicMaterial({color:0x183447,side:THREE.BackSide,depthWrite:false,toneMapped:false});
  model.traverse(obj=>{if(obj.isMesh)meshNodes.push(obj)});
@@ -1811,6 +1812,7 @@ function applyHeroSurfaceStyle(root){
 }
 function createProfessionalHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
+ g.userData.heroVisual=true;
  const model=proHeroClone(proHeroSources[role]||proHeroSources.scout);
  // Quaternius GLB forward is +Z; keep it aligned with accessories and aim vectors.
  model.updateMatrixWorld(true);
@@ -1863,6 +1865,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
 }
 function hero(team,idx,me=false,role='scout'){
  const cfg=HEROES[role]||HEROES.scout,g=new THREE.Group(),blueTeam=team===0;
+ g.userData.heroVisual=true;
  if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg);
  const teamColor=blueTeam?0x168fc5:0xd64e65,teamLight=blueTeam?0x77dfff:0xffa1ac,teamDark=blueTeam?0x124d72:0x6d2d43;
  const heroMat=(color,roughness=.84)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0,flatShading:true});
@@ -2418,11 +2421,19 @@ function getAINavigationTarget(actor,target,dt){
 const bulletVisualTemplates=new Map(),bulletVisualPools=new Map();
 function buildBulletVisual(role,r,color){
  const mesh=new THREE.Group(),coreGeometry=role==='scout'?new THREE.OctahedronGeometry(r*1.18,0):role==='tank'?new THREE.IcosahedronGeometry(r*1.22,0):new THREE.OctahedronGeometry(r*1.3,0);
- const coreMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:role==='medic'?1.2:1,roughness:.72,metalness:0,flatShading:true});
+ const coreMat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:role==='medic'?1.12:.88,roughness:.78,metalness:0,flatShading:true});
  const core=new THREE.Mesh(coreGeometry,coreMat);core.scale.set(role==='scout'?.82:1,role==='scout'?1.38:role==='tank'?1.12:1.25,role==='medic'?.72:.82);mesh.add(core);
- const aura=new THREE.Mesh(new THREE.SphereGeometry(r*(role==='tank'?1.8:1.55),8,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:role==='medic'?.22:.16,blending:THREE.AdditiveBlending,depthWrite:false}));mesh.add(aura);
- const tail=new THREE.Mesh(new THREE.ConeGeometry(r*(role==='tank'?1.05:.78),role==='tank'?.72:.52,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false}));tail.position.y=role==='tank'?.28:.2;mesh.add(tail);
- if(role==='medic'){const crossMat=new THREE.MeshBasicMaterial({color:0xe7fff1,transparent:true,opacity:.9,depthWrite:false});const h=new THREE.Mesh(new THREE.BoxGeometry(r*1.5,r*.28,r*.25),crossMat);h.position.z=r*.5;mesh.add(h);const v=new THREE.Mesh(new THREE.BoxGeometry(r*.28,r*1.5,r*.25),crossMat);v.position.z=r*.5;mesh.add(v)}
+ const paleMat=new THREE.MeshStandardMaterial({color:role==='tank'?0xffe5a6:0xf8f0d4,roughness:.72,metalness:.02,flatShading:true});
+ const collar=new THREE.Mesh(new THREE.TorusGeometry(r*(role==='tank'?1.05:.82),r*.13,5,18),paleMat);collar.rotation.x=Math.PI/2;collar.position.y=-r*.12;mesh.add(collar);
+ const glint=new THREE.Mesh(new THREE.SphereGeometry(r*.23,7,5),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}));
+ glint.position.set(-r*.22,r*.22,r*.42);mesh.add(glint);
+ const aura=new THREE.Mesh(new THREE.SphereGeometry(r*(role==='tank'?1.8:1.55),8,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:role==='medic'?.2:.14,blending:THREE.AdditiveBlending,depthWrite:false}));mesh.add(aura);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(r*(role==='tank'?1.05:.78),role==='tank'?.76:.56,6),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.64,blending:THREE.AdditiveBlending,depthWrite:false}));tail.position.y=-.22;tail.rotation.z=Math.PI;mesh.add(tail);
+ if(role==='medic'){
+  const crossMat=new THREE.MeshBasicMaterial({color:0xf5fff2,transparent:true,opacity:.94,depthWrite:false});
+  const h=new THREE.Mesh(new THREE.BoxGeometry(r*1.5,r*.28,r*.25),crossMat);h.position.z=r*.5;mesh.add(h);
+  const v=new THREE.Mesh(new THREE.BoxGeometry(r*.28,r*1.5,r*.25),crossMat);v.position.z=r*.5;mesh.add(v);
+ }
  return mesh;
 }
 function acquireBulletVisual(role,team,r,color){const key=role+':'+team+':'+r,pool=bulletVisualPools.get(key);if(pool&&pool.length){const mesh=pool.pop();mesh.visible=true;return {mesh,key}}let template=bulletVisualTemplates.get(key);if(!template){template=buildBulletVisual(role,r,color);bulletVisualTemplates.set(key,template)}return {mesh:template.clone(true),key}}
@@ -2647,17 +2658,59 @@ window.__seastarsSetStart(async(role)=>{
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
 if(!MAP_THEMES[profile.map])profile.map='coral';
 updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();
+function createWornArenaSurfaceMap(){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#f7f4e9';ctx.fillRect(0,0,256,256);
+ let seed=14317;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<2100;i++){
+  const x=rand()*256,y=rand()*256,r=.35+rand()*1.5,a=.025+rand()*.07;
+  ctx.fillStyle=rand()>.52?`rgba(93,120,105,${a})`:`rgba(255,255,238,${a})`;
+  ctx.fillRect(x,y,r*(1+rand()*1.7),r*.6);
+ }
+ for(let i=0;i<95;i++){
+  const x=rand()*256,y=rand()*256;
+  ctx.strokeStyle=`rgba(122,119,96,${.018+rand()*.035})`;ctx.lineWidth=.4+rand()*.6;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(rand()-.5)*13,y+(rand()-.5)*5);ctx.stroke();
+ }
+ for(let i=0;i<12;i++){
+  const x=rand()*256,y=rand()*256,r=6+rand()*18;
+  const g=ctx.createRadialGradient(x,y,1,x,y,r);
+  g.addColorStop(0,'rgba(151,165,132,.045)');g.addColorStop(1,'rgba(151,165,132,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(1.35,1.35);
+ texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;
+ texture.anisotropy=Math.min(lowPowerDevice?2:6,renderer.capabilities.getMaxAnisotropy());
+ return texture;
+}
+const arenaSurfaceMaterials=new WeakMap();
+function isHeroVisualMesh(object){
+ for(let node=object;node;node=node.parent)if(node.userData?.heroVisual)return true;
+ return false;
+}
 function applyArenaCartoonPass(){
+ const pigmentMap=createWornArenaSurfaceMap();
  scene.traverse(object=>{
-  if(!object.isMesh)return;
-  const materials=Array.isArray(object.material)?object.material:[object.material];
-  for(const material of materials){
-   if(!material||!material.isMeshStandardMaterial)continue;
-   material.flatShading=true;
-   material.roughness=Math.max(material.roughness??.7,.78);
-   material.metalness=Math.min(material.metalness??0,.12);
-   material.needsUpdate=true;
-  }
+  if(!object.isMesh||isHeroVisualMesh(object))return;
+  const style=source=>{
+   if(!source||!source.isMeshStandardMaterial)return source;
+   let material=arenaSurfaceMaterials.get(source);
+   if(!material){
+    material=source.clone();
+    if(!material.map)material.map=pigmentMap;
+    material.flatShading=true;
+    material.roughness=Math.max(material.roughness??.7,.82);
+    material.metalness=Math.min(material.metalness??0,.08);
+    if(material.color){
+     const hsl={};material.color.getHSL(hsl);
+     material.color.setHSL(hsl.h,hsl.s*.86,Math.min(.88,hsl.l+(0.62-hsl.l)*.075));
+    }
+    material.needsUpdate=true;arenaSurfaceMaterials.set(source,material);
+   }
+   return material;
+  };
+  object.material=Array.isArray(object.material)?object.material.map(style):style(object.material);
  });
 }
 applyArenaCartoonPass();
