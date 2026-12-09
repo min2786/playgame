@@ -1,4 +1,4 @@
-/* V107: invalidate stale runtime cache after Seastars recovery fixes. */
+/* V108: cache premium arena artwork and polished combat visuals. */
 const CACHE = 'choi-arcade-v108';
 const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/floor-coral-01.b64?v=108','playgames/seastars/assets/art/floor-coral-02.b64?v=108','playgames/seastars/assets/art/floor-coral-03.b64?v=108','playgames/seastars/assets/art/floor-coral-04.b64?v=108','playgames/seastars/assets/art/floor-coral-05.b64?v=108'];
 self.addEventListener('install',e=>{
