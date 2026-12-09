@@ -1,6 +1,6 @@
 /* V107: invalidate stale runtime cache after Seastars recovery fixes. */
 const CACHE = 'choi-arcade-v108';
-const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp',...['01','02','03','04','05'].map(part=>'playgames/seastars/assets/art/floor-coral-'+part+'.b64')];
+const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/floor-coral-01.b64?v=108','playgames/seastars/assets/art/floor-coral-02.b64?v=108','playgames/seastars/assets/art/floor-coral-03.b64?v=108','playgames/seastars/assets/art/floor-coral-04.b64?v=108','playgames/seastars/assets/art/floor-coral-05.b64?v=108'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
   .then(cache=>Promise.allSettled(CORE.map(path=>cache.add(path))))
