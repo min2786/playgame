@@ -1081,6 +1081,94 @@ function addPalm(group,x,z,leafColor,fruitColor){
  addLantern(star,-11.8,0,0xffd36f);addLantern(star,11.8,0,0xff92bd);
  addCrystalCluster(crystal,-13,-7.6,1.05,0x85f0ed,0x249fba);addCrystalCluster(crystal,13,7.6,1.05,0xb8a1ff,0x6c45dc);addCrystalCluster(crystal,-13,7.6,.95,0x7fd8ff,0x256ab8);addCrystalCluster(crystal,13,-7.6,.95,0xf1a8ff,0x913dba);
  addTower(harbor,-13,0,0x638e9e,0x86e7d5);addTower(harbor,13,0,0x526f8e,0xffd08a);addLantern(harbor,0,-8,0x8ce9ea);addLantern(harbor,0,8,0xffb8cf);addCrystalCluster(harbor,-12,-7.6,.78,0x85e8db,0x278c9b);addCrystalCluster(harbor,12,7.6,.78,0xa4caff,0x4a76bf);
+
+ // V126-V130: a continuous 3D perimeter and four distinct theme-specific scenic sets.
+ function addThemedArenaBorder(group,kind){
+  const colors={
+   coral:{stone:0x356d6c,trim:0xffc17f,glow:0xff7197,secondary:0xe98583},
+   starlight:{stone:0x4c5586,trim:0xffdc91,glow:0x9ce9ff,secondary:0x8f88cd},
+   crystal:{stone:0x426b8c,trim:0xd7eaff,glow:0x81ebf1,secondary:0xb79cff},
+   harbor:{stone:0x426d7b,trim:0xf2d19a,glow:0x72e3d8,secondary:0x83a9bf}
+  }[kind];
+  const stoneMat=new THREE.MeshStandardMaterial({color:colors.stone,roughness:.76,metalness:.1});
+  const trimMat=new THREE.MeshStandardMaterial({color:colors.trim,roughness:.28,metalness:.42,emissive:colors.trim,emissiveIntensity:.13});
+  const glowMat=new THREE.MeshStandardMaterial({color:colors.glow,emissive:colors.glow,emissiveIntensity:.85,roughness:.2,metalness:.14});
+  const secondaryMat=new THREE.MeshStandardMaterial({color:colors.secondary,roughness:.55,metalness:.1});
+  function beam(w,h,d,x,y,z,material){
+   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);mesh.castShadow=!lowPowerDevice;mesh.receiveShadow=true;group.add(mesh);return mesh;
+  }
+  // The retaining lip sits just beyond the walkable floor and preserves every existing collider.
+  for(const sign of [-1,1]){
+   beam(29.8,.25,.42,0,-.04,sign*11.18,stoneMat);
+   beam(29.4,.11,.16,0,.13,sign*11.16,trimMat);
+   beam(.42,.25,21.8,sign*15.18,-.04,0,stoneMat);
+   beam(.16,.11,21.4,sign*15.16,.13,0,trimMat);
+   for(let i=0;i<7;i++){
+    const x=-12.6+i*4.2;
+    const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),glowMat);
+    marker.position.set(x,.24,sign*11.16);marker.scale.set(.82,1.4,.82);group.add(marker);
+   }
+  }
+  function pedestal(x,z){
+   const g=new THREE.Group();g.position.set(x,0,z);group.add(g);
+   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.64,.78,.22,10),stoneMat);foot.position.y=.11;foot.castShadow=!lowPowerDevice;g.add(foot);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(.57,.04,8,32),trimMat);ring.rotation.x=Math.PI/2;ring.position.y=.23;g.add(ring);
+   return g;
+  }
+  for(const x of [-14.55,14.55])for(const z of [-10.58,10.58]){
+   const g=pedestal(x,z);
+   if(kind==='coral'){
+    for(let i=0;i<5;i++){
+     const a=i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a),height=1.12+(i%3)*.22;
+     const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.2,0),new THREE.Vector3(dx*.18,.52,dz*.18),new THREE.Vector3(dx*.35,.82,dz*.35),new THREE.Vector3(dx*.25,height,dz*.5)]);
+     const branch=new THREE.Mesh(new THREE.TubeGeometry(curve,14,.065,8,false),i%2?secondaryMat:trimMat);branch.castShadow=!lowPowerDevice;g.add(branch);
+     const tip=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),glowMat);tip.position.set(dx*.25,height,dz*.5);g.add(tip);
+    }
+   }else if(kind==='starlight'){
+    const obelisk=new THREE.Mesh(new THREE.OctahedronGeometry(.32,1),secondaryMat);obelisk.position.y=.88;obelisk.scale.set(.7,2.25,.7);obelisk.castShadow=!lowPowerDevice;g.add(obelisk);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(.58,.035,8,40),glowMat);halo.position.y=1.08;halo.rotation.set(.45,0,.28);g.add(halo);
+    const starShape=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.18:.4,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)starShape.moveTo(x,y);else starShape.lineTo(x,y)}starShape.closePath();
+    const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02}),trimMat);star.position.set(0,1.45,.32);g.add(star);
+    mapPropMotion.push({mesh:obelisk,mapGroup:group,baseY:.88,phase:Math.random()*5,spin:.28,amplitude:.05});
+   }else if(kind==='crystal'){
+    for(let i=0;i<4;i++){
+     const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22+(i%2)*.07,1),i%2?glowMat:secondaryMat);
+     shard.position.set((i-1.5)*.2,.72+(i%3)*.13,0);shard.scale.set(.65,2+(i%2)*.5,.65);shard.rotation.z=(i-1.5)*.12;shard.castShadow=!lowPowerDevice;g.add(shard);
+    }
+    const orbit=new THREE.Mesh(new THREE.TorusGeometry(.66,.024,7,44),trimMat);orbit.position.y=.72;orbit.rotation.set(.55,.05,.26);g.add(orbit);
+   }else{
+    const mast=new THREE.Mesh(new THREE.CylinderGeometry(.08,.15,1.9,9),secondaryMat);mast.position.y=1.08;mast.castShadow=!lowPowerDevice;g.add(mast);
+    const sailShape=new THREE.Shape();sailShape.moveTo(0,0);sailShape.lineTo(.58,-.18);sailShape.lineTo(.04,-.94);sailShape.closePath();
+    const sail=new THREE.Mesh(new THREE.ShapeGeometry(sailShape),trimMat);sail.position.set(.05,1.78,.05);sail.scale.set(.9,1.05,1);g.add(sail);
+    const lamp=new THREE.Mesh(new THREE.OctahedronGeometry(.16,1),glowMat);lamp.position.set(0,2.08,0);g.add(lamp);
+    mapPropMotion.push({mesh:lamp,mapGroup:group,baseY:2.08,phase:Math.random()*6,spin:.9,amplitude:.055});
+   }
+   if(!lowPowerDevice){const light=new THREE.PointLight(colors.glow,.13,2.8);light.position.y=1.15;g.add(light)}
+  }
+  // Mid-edge signature objects create a visible backdrop silhouette without intruding on paths.
+  for(const sign of [-1,1]){
+   const x=sign*13.9,z=0;
+   if(kind==='coral'){
+    const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,0,z),new THREE.Vector3(x+sign*.2,.75,z),new THREE.Vector3(x-sign*.35,1.6,z+.25),new THREE.Vector3(x+sign*.08,2.15,z+.45)]);
+    const branch=new THREE.Mesh(new THREE.TubeGeometry(curve,20,.12,9,false),secondaryMat);branch.castShadow=!lowPowerDevice;group.add(branch);
+    const pearl=new THREE.Mesh(new THREE.OctahedronGeometry(.2,1),glowMat);pearl.position.set(x+sign*.08,2.16,.45);group.add(pearl);
+   }else if(kind==='starlight'){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.82,.045,8,48),glowMat);ring.position.set(x,.98,z);ring.rotation.y=.55;group.add(ring);
+    const star=new THREE.Mesh(new THREE.OctahedronGeometry(.32,1),trimMat);star.position.set(x,1.05,z);star.scale.y=1.5;group.add(star);
+    mapPropMotion.push({mesh:star,mapGroup:group,baseY:1.05,phase:Math.random()*4,spin:.72,amplitude:.07});
+   }else if(kind==='crystal'){
+    const cluster=new THREE.Group();cluster.position.set(x,0,z);group.add(cluster);
+    for(let i=0;i<5;i++){const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.25+(i%2)*.1,1),i%2?glowMat:secondaryMat);shard.position.set((i-2)*.22,.62+(i%3)*.17,0);shard.scale.set(.7,2.5,.7);shard.rotation.z=(i-2)*.1;cluster.add(shard)}
+   }else{
+    const lighthouse=new THREE.Mesh(new THREE.CylinderGeometry(.25,.42,1.6,10),secondaryMat);lighthouse.position.set(x,.8,z);lighthouse.castShadow=!lowPowerDevice;group.add(lighthouse);
+    const roof=new THREE.Mesh(new THREE.ConeGeometry(.42,.38,9),trimMat);roof.position.set(x,1.78,z);group.add(roof);
+    const beacon=new THREE.Mesh(new THREE.OctahedronGeometry(.18,1),glowMat);beacon.position.set(x,2.12,z);group.add(beacon);
+    mapPropMotion.push({mesh:beacon,mapGroup:group,baseY:2.12,phase:Math.random()*5,spin:1,amplitude:.06});
+   }
+  }
+ }
+ addThemedArenaBorder(coral,'coral');addThemedArenaBorder(star,'starlight');addThemedArenaBorder(crystal,'crystal');addThemedArenaBorder(harbor,'harbor');
+
  coral.visible=true;star.visible=false;crystal.visible=false;harbor.visible=false;
 }
 function animateMapProps(dt){
