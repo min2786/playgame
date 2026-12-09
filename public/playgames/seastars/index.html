@@ -562,7 +562,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V100';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V101';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -590,38 +590,68 @@ const proHeroClipNames={
  win:'CharacterArmature|Yes',
  loss:'CharacterArmature|No'
 };
-let proHeroClips=new Map();
+let proHeroClips=new Map(),proHeroLoadState='idle',proHeroLoadPromise=null;
+function ensureProHeroAssets(){
+ if(!proHeroLoadPromise)proHeroLoadPromise=loadHeroAssets();
+ return proHeroLoadPromise;
+}
 async function loadHeroAssets(){
  const veryLowPower=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2||(navigator.connection&&navigator.connection.saveData);
- if(veryLowPower)return;
+ if(veryLowPower){proHeroLoadState='skipped';return false}
+ if(proHeroLoadState==='ready')return true;
+ proHeroLoadState='loading';
  try{
-  const [{GLTFLoader},{clone}]=await Promise.all([
-   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
-   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
-  ]);
+  let GLTFLoader,clone;
+  try{
+   [{GLTFLoader},{clone}]=await Promise.all([
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+   ]);
+  }catch(primaryImportError){
+   [{GLTFLoader},{clone}]=await Promise.all([
+    import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://unpkg.com/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+   ]);
+  }
   const loader=new GLTFLoader();
   async function fetchGLTF(url){
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
    try{
     const response=await fetch(url,{cache:'force-cache',signal:controller.signal});
-    if(!response.ok)throw new Error('Hero asset HTTP '+response.status);
+    if(!response.ok)throw new Error('Hero asset HTTP '+response.status+' · '+url);
     const data=await response.arrayBuffer();
     return await new Promise((resolve,reject)=>loader.parse(data,'',resolve,reject));
    }finally{clearTimeout(timeout)}
   }
   const [armed,basic]=await Promise.all([
-   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=97'),
-   fetchGLTF('./assets/pro/seastars-hero-base.glb?v=95')
+   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=101'),
+   fetchGLTF('./assets/pro/seastars-hero-base.glb?v=101')
   ]);
+  if(!armed.scene||!basic.scene)throw new Error('캐릭터 GLB 모델 데이터가 비어 있습니다.');
   proHeroSources.scout=armed.scene;
   proHeroSources.tank=armed.scene;
   proHeroSources.medic=basic.scene;
-  armed.animations.forEach(clip=>proHeroClips.set(clip.name,clip));
+  proHeroClips.clear();
+  // Register the base rig clips first, then let the armed rig take priority
+  // for any identically named clips used by Spark and Bolt.
+  (basic.animations||[]).forEach(clip=>proHeroClips.set(clip.name,clip));
+  (armed.animations||[]).forEach(clip=>proHeroClips.set(clip.name,clip));
+  if(!proHeroClips.has(proHeroClipNames.idle)&&!proHeroClips.has(proHeroClipNames.idleBasic)){
+   throw new Error('캐릭터 리그의 기본 대기 애니메이션을 찾지 못했습니다.');
+  }
   proHeroClone=clone;
+  proHeroLoadState='ready';
   if(!game)rebuildLobbyShowcase();
-  console.info('[Seastars V95] rigged Quaternius heroes ready:',proHeroClips.size,'clips');
+  console.info('[Seastars V101] Quaternius rigged heroes ready:',{
+   armedAnimations:(armed.animations||[]).length,
+   baseAnimations:(basic.animations||[]).length,
+   registeredClips:proHeroClips.size
+  });
+  return true;
  }catch(error){
-  console.warn('[Seastars V95] optional rigged heroes unavailable; using procedural fallback',error);
+  proHeroLoadState='failed';
+  console.warn('[Seastars V101] rigged hero assets unavailable; procedural fallback will be used',error);
+  return false;
  }
 }
 function playProfessionalHero(actor,state,restart=false){
@@ -1876,9 +1906,33 @@ function loop(now){
   renderErrorStreak=0;
  }
 }
-window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;startBGM('battle');lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
+window.__seastarsSetStart(async(role)=>{
+ const startButton=document.getElementById('start');
+ try{
+  selectedHero=role||window.__seastarsSelectedHero||'scout';
+  if(proHeroLoadState==='idle'||proHeroLoadState==='loading'){
+   startButton.disabled=true;startButton.textContent='3D 모델 준비 중...';
+   if(desc)desc.textContent='전문 3D 캐릭터와 리깅 애니메이션을 준비하고 있습니다.';
+   await ensureProHeroAssets();
+  }
+  if(proHeroLoadState==='failed')showToast('전문 모델을 불러오지 못해 기본 캐릭터로 시작합니다.');
+  reset();actors.forEach(a=>a.g.visible=true);
+  profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();
+  document.getElementById('resultPanel').hidden=true;
+  document.getElementById('overlay').classList.remove('result-mode');
+  touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;
+  startBGM('battle');lobbyHeroes.forEach(a=>a.g.visible=false);
+  document.body.classList.add('playing');document.getElementById('overlay').style.display='none';
+  startButton.textContent='전투 시작';
+ }catch(e){
+  console.error('[Seastars V101] match start failed',e);
+  document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);
+  document.getElementById('overlay').style.display='grid';
+  showToast('게임 시작에 실패했어요');
+ }finally{startButton.disabled=false}
+});
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
-updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();requestAnimationFrame(loop);setTimeout(loadHeroAssets,lowPowerDevice?2200:1400);
+updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();requestAnimationFrame(loop);void ensureProHeroAssets();
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
 addEventListener('error',e=>{console.error(e.error||e.message);const d=document.getElementById('desc');if(d)d.textContent='게임 실행 오류: '+(e.message||'알 수 없는 오류');});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution();last=performance.now()});
