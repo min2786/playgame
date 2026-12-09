@@ -444,12 +444,6 @@ canvas{filter:saturate(1.12) contrast(1.035)}
  .mobile{padding:0 12px}
  .stick{width:100px;height:100px}.nub{left:27px;top:27px}
 }
-/* V112 — emote deck, role-specific skill glyphs and victory reward display */
-.emote-dock{position:fixed;z-index:12;right:20px;bottom:116px;display:flex;gap:7px;padding:7px;border:2px solid #9bdcf1;border-radius:17px;background:linear-gradient(180deg,#edfaffd9,#c4e3f4d9);box-shadow:0 5px 0 #17365d,0 0 0 2px #ffffff70 inset,0 9px 24px #0a203c77;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .18s,transform .18s}
-.playing .emote-dock{opacity:1;transform:translateY(0);pointer-events:auto}
-.emote-dock button{width:42px;height:42px;padding:0;border:2px solid #193556;border-radius:13px;background-image:url('./assets/art/seastars-emote-atlas.svg?v=112');background-size:600% 100%;background-repeat:no-repeat;background-position-y:center;box-shadow:0 3px 0 #102440,0 0 0 1px #ffffff60 inset;cursor:pointer;transition:transform .12s,filter .12s}
-.emote-dock button:active{transform:translateY(2px) scale(.94);filter:brightness(1.12)}
-.emote-dock button[data-emote="0"]{background-position-x:0%}.emote-dock button[data-emote="1"]{background-position-x:20%}.emote-dock button[data-emote="2"]{background-position-x:40%}.emote-dock button[data-emote="3"]{background-position-x:60%}.emote-dock button[data-emote="4"]{background-position-x:80%}.emote-dock button[data-emote="5"]{background-position-x:100%}
 .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
 .act .control-glyph{display:block;font-size:32px;line-height:1;font-weight:1000;text-shadow:0 2px 0 #172d4e,0 0 13px #ffffffa8}
 .act small{display:block;margin-top:3px;font-size:9px;font-weight:1000;letter-spacing:.6px;line-height:1}
@@ -462,13 +456,12 @@ canvas{filter:saturate(1.12) contrast(1.035)}
 .result-panel.win .result-reward-showcase span{animation:rewardFloat 1.15s ease-in-out infinite alternate}
 .result-panel.win .result-reward-showcase span:nth-child(2){animation-delay:.12s}.result-panel.win .result-reward-showcase span:nth-child(3){animation-delay:.24s}
 @keyframes rewardFloat{to{transform:translateY(-5px) rotate(2deg);filter:brightness(1.1)}}
-@media(max-width:800px),(pointer:coarse){.emote-dock{right:12px;bottom:126px;gap:4px;padding:5px;border-width:2px;border-radius:13px}.emote-dock button{width:34px;height:34px;border-radius:10px}.act .control-glyph{font-size:27px}.act small{font-size:8px}.result-reward-showcase{gap:9px;margin-bottom:6px}.result-reward-showcase span{width:44px;height:40px;font-size:23px}}
-@media(max-width:390px){.emote-dock{right:8px;bottom:116px;gap:3px;padding:4px}.emote-dock button{width:30px;height:30px}}
-@media(prefers-reduced-motion:reduce){.emote-dock,.emote-dock button{transition:none}.result-panel.win .result-reward-showcase span{animation:none}}
+@media(max-width:800px),(pointer:coarse){.act .control-glyph{font-size:27px}.act small{font-size:8px}.result-reward-showcase{gap:9px;margin-bottom:6px}.result-reward-showcase span{width:44px;height:40px;font-size:23px}}
+
+@media(prefers-reduced-motion:reduce){.result-panel.win .result-reward-showcase span{animation:none}}
 </style></head><body>
 <div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score" aria-label="경기 점수"><div class="team-score blue-score"><span class="team-star">★</span><b class="blue" id="blue">0</b></div><div class="clock-pill"><span class="match-clock" id="matchClock">3:00</span><small>GEMS · FIRST TO 10</small></div><div class="team-score red-score"><b class="red" id="red">0</b><span class="team-star">★</span></div></div><div class="combo-indicator" id="comboIndicator">DOUBLE K.O.</div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
-<div class="emote-dock" id="emoteDock" aria-label="감정 표현"><button type="button" data-emote="0" aria-label="기쁨" title="기쁨"></button><button type="button" data-emote="1" aria-label="웃음" title="웃음"></button><button type="button" data-emote="2" aria-label="분노" title="분노"></button><button type="button" data-emote="3" aria-label="놀람" title="놀람"></button><button type="button" data-emote="4" aria-label="멋짐" title="멋짐"></button><button type="button" data-emote="5" aria-label="하트" title="하트"></button></div>
 <div class="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="acts"><div class="act skill" id="skill"><span class="control-glyph">✦</span><small>SKILL</small></div><div class="act" id="fire"><span class="control-glyph">✧</span><small>FIRE</small></div></div></div>
 <div class="toast" id="toast"></div><div class="overlay" id="overlay">
  <header class="lobby-topbar">
@@ -627,7 +620,7 @@ canvas{filter:saturate(1.12) contrast(1.035)}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V114';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V115';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1677,24 +1670,6 @@ window.__seastarsToggleAudio=kind=>setAudioPreference(kind,kind==='music'?!bgmEn
 window.__seastarsSetBgmVolume=value=>{bgmVolume=Math.max(0,Math.min(1,Number(value)||0));profile.musicVolume=bgmVolume;saveProfile()};
 window.__seastarsStartLobbyMusic=()=>startBGM('lobby');
 document.addEventListener('pointerdown',()=>{audioUnlocked=true;if(bgmEnabled)startBGM(game?'battle':'lobby')},{once:true,capture:true});
-const emoteAtlasImage=new Image(),emoteTextureCache=new Map();
-emoteAtlasImage.decoding='async';emoteAtlasImage.src='./assets/art/seastars-emote-atlas.svg?v=112';
-function getEmoteTexture(index){
- if(!emoteAtlasImage.complete||!emoteAtlasImage.naturalWidth)return null;
- const key=Math.max(0,Math.min(5,index|0));if(emoteTextureCache.has(key))return emoteTextureCache.get(key);
- const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
- const ctx=canvas.getContext('2d');if(!ctx)return null;
- ctx.clearRect(0,0,128,128);ctx.drawImage(emoteAtlasImage,key*128,0,128,128,0,0,128,128);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;emoteTextureCache.set(key,texture);return texture;
-}
-function showEmote(index){
- if(!game||!player?.alive)return;
- const texture=getEmoteTexture(index);if(!texture){showToast('감정 표현을 준비 중입니다.');return}
- const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
- const sprite=new THREE.Sprite(material);sprite.position.copy(player.g.position);sprite.position.y+=3.15;sprite.scale.set(.72,.72,1);sprite.renderOrder=12;scene.add(sprite);
- effects.push({type:'emote',mesh:sprite,material,life:1.32,maxLife:1.32});
- tone(680+index*42,.055,'sine',.018,1.22);
-}
 const particleGeometry=new THREE.SphereGeometry(.095,7,6),shardParticleGeometry=new THREE.OctahedronGeometry(.16,0);
 function fxMaterial(color){return new THREE.MeshBasicMaterial({color,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false})}
 function burst(pos,color=0xffdb89,count=9,power=2.4){
@@ -1751,8 +1726,8 @@ function impactFx(pos,color=0xffdf75,size=1){
  effects.push({type:'impact',mesh:sprite,texture,material,life:.24,maxLife:.24,size});
 }
 function floatText(pos,label,color='#ffffff'){if(effects.length>=260)return;const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const c=canvas.getContext('2d');c.font='1000 62px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=12;c.lineJoin='round';c.strokeStyle='rgba(12,28,44,.82)';c.strokeText(label,128,66);c.fillStyle=color;c.fillText(label,128,66);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});const sprite=new THREE.Sprite(material);sprite.position.set(pos.x,2.25,pos.z);sprite.scale.set(1.55,.78,1);scene.add(sprite);effects.push({type:'text',mesh:sprite,life:.72,maxLife:.72,texture,material})}
-function tickEffects(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const t=1-Math.max(0,e.life)/e.maxLife;if(e.type==='particle'){e.v.y-=e.gravity*dt;e.mesh.position.addScaledVector(e.v,dt);e.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2.5));e.mesh.rotation.x+=e.spin*dt;e.mesh.rotation.y+=e.spin*.7*dt;e.mesh.material.opacity=Math.max(0,1-t)}else if(e.type==='line'){e.material.opacity=Math.max(0,.95*(1-t));e.mesh.scale.setScalar(1+t*.12)}else if(e.type==='impact'){const s=(.25+t*1.65)*e.size;e.mesh.scale.set(s,s,1);e.mesh.position.y+=dt*.38;e.material.opacity=Math.max(0,1-t*t);e.material.rotation=t*.12}else if(e.type==='emote'){const scale=.72+Math.sin(Math.min(1,t*4)*Math.PI)*.14;e.mesh.position.y+=dt*.52;e.mesh.scale.set(scale,scale,1);e.material.opacity=Math.max(0,1-t*t)}else if(e.type==='ring'){e.mesh.scale.setScalar(.2+t*e.radius);e.mesh.material.opacity=Math.max(0,.85*(1-t))}else if(e.type==='text'){e.mesh.position.y+=dt*1.15;e.mesh.material.opacity=Math.max(0,1-t);e.mesh.scale.set(1.55+t*.35,.78+t*.18,1)}if(e.life<=0){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='line'){e.geometry.dispose();e.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='emote')e.material.dispose();if(e.type==='particle')e.mesh.material.dispose();effects.splice(i,1)}}}
-function clearEffects(){for(const e of effects){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='line'){e.geometry.dispose();e.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='emote')e.material.dispose();if(e.type==='particle')e.mesh.material.dispose()}effects.length=0}
+function tickEffects(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const t=1-Math.max(0,e.life)/e.maxLife;if(e.type==='particle'){e.v.y-=e.gravity*dt;e.mesh.position.addScaledVector(e.v,dt);e.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2.5));e.mesh.rotation.x+=e.spin*dt;e.mesh.rotation.y+=e.spin*.7*dt;e.mesh.material.opacity=Math.max(0,1-t)}else if(e.type==='line'){e.material.opacity=Math.max(0,.95*(1-t));e.mesh.scale.setScalar(1+t*.12)}else if(e.type==='impact'){const s=(.25+t*1.65)*e.size;e.mesh.scale.set(s,s,1);e.mesh.position.y+=dt*.38;e.material.opacity=Math.max(0,1-t*t);e.material.rotation=t*.12}else if(e.type==='ring'){e.mesh.scale.setScalar(.2+t*e.radius);e.mesh.material.opacity=Math.max(0,.85*(1-t))}else if(e.type==='text'){e.mesh.position.y+=dt*1.15;e.mesh.material.opacity=Math.max(0,1-t);e.mesh.scale.set(1.55+t*.35,.78+t*.18,1)}if(e.life<=0){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='line'){e.geometry.dispose();e.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='particle')e.mesh.material.dispose();effects.splice(i,1)}}}
+function clearEffects(){for(const e of effects){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='line'){e.geometry.dispose();e.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='particle')e.mesh.material.dispose()}effects.length=0}
 function dispose3D(o){scene.remove(o);o.traverse?.(x=>{x.geometry?.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material?.dispose()})}
 function spawnGem(dropX=null,dropZ=null){
  const g=new THREE.Group();
@@ -2175,7 +2150,7 @@ document.addEventListener('visibilitychange',()=>{last=performance.now();if(docu
 renderer.domElement.addEventListener('pointermove',e=>{pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rayAim()});renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouseDown=true;shoot(player)}});addEventListener('pointerup',()=>mouseDown=false);
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();skill()}});addEventListener('keyup',e=>keys[e.code]=false);
 const stick=document.getElementById('stick'),nub=document.getElementById('nub'),fireBtn=document.getElementById('fire'),skillBtn=document.getElementById('skill'),toastEl=document.getElementById('toast'),skillStatus=document.getElementById('skillStatus');let toastTimer;function showToast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),1100)}
-document.querySelectorAll('[data-emote]').forEach(button=>button.addEventListener('click',()=>showEmote(Number(button.dataset.emote))));
+
 let stickPointer=null,firePointer=null,stickTouchId=null,fireTouchId=null;
 function moveStickAt(clientX,clientY){const r=stick.getBoundingClientRect();let x=clientX-r.left-r.width/2,y=clientY-r.top-r.height/2,l=Math.hypot(x,y),m=38;if(l<5){x=0;y=0}else if(l>m){x=x/l*m;y=y/l*m}touch.x=x/m;touch.y=y/m;nub.style.transform='translate('+x+'px,'+y+'px)'}
 function releaseStick(){stickPointer=null;stickTouchId=null;touch.x=touch.y=0;nub.style.transform='translate(0,0)'}
