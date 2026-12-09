@@ -90,6 +90,7 @@ const studyChecks = [
   ['Completed workbooks open a read-only archive view', study.includes("s === 'archive' ? vArchive()") && study.includes("V.s = 'archive'; draw();") && study.includes('function vArchive()')],
   ['Legacy completed records without snapshots are identified honestly', study.includes('이전 문제의 원본은 보관되어 있지 않아요.')],
   ['AIN question cards show an individual read-aloud button', study.includes("const tts = audOf()?.key === 'a'") && study.includes('data-tts=') && study.includes('🔊 듣기')],
+  ['Question text is bold while choices and TTS button keep existing font styles', studyCss.includes('#study .qq{font-weight:700;') && !studyCss.includes('#study .ch{font-weight:700') && studyCss.includes('#study .stts{font-family:Jua,"Black Han Sans",sans-serif;')],
   ['Study room uses ClearType-friendly Malgun Gothic while preserving the home font', studyCss.includes('#study{font-family:"맑은 고딕","Malgun Gothic",sans-serif}') && studyCss.includes('#home{font-family:Jua,"Black Han Sans",sans-serif}')],
   ['TTS control keeps its previous Jua display font', studyCss.includes('#study .stts{font-family:Jua,"Black Han Sans",sans-serif;')],
 
@@ -160,7 +161,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V159 service worker cache includes updated study and TTS assets', sw.includes('choi-arcade-v159') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-5') && sw.includes('study-bank.js?v=20261210-3')],
+  ['V159 service worker cache includes updated study and TTS assets', sw.includes('choi-arcade-v160') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-5') && sw.includes('study-bank.js?v=20261210-3')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
