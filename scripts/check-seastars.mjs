@@ -89,7 +89,7 @@ const checks = [
   ['Eight edge landmarks are generated', (html.match(/addArenaLandmark\((?:coral|star|crystal|harbor),/g)||[]).length===8],
   ['Landmark animation is culled by active map', html.includes('mapPropMotion.push({mesh:satellite,mapGroup:group') && html.includes('mapPropMotion.push({mesh:beacon,mapGroup:group')],
   ['Landmarks do not alter collision layout', !html.slice(html.indexOf('function addArenaLandmark'),html.indexOf('addArenaLandmark(coral')).includes('mapLayoutColliders')],
-  ['Landmark decorative lights are disabled on low-power devices', html.includes('if(!lowPowerDevice){const light=new THREE.PointLight(p.glow,.22,3.2)')]
+  ['Landmark decorative lights are disabled on low-power devices', html.includes('if(!lowPowerDevice){const light=new THREE.PointLight(p.glow,.22,3.2)')],
   ['Role-specific 3D armor builder exists', html.includes('function buildHeroIdentityArmor(') && html.includes('new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true') ],
   ['Both rigged hero loaders use identity armor', (html.match(/identityRig=buildHeroIdentityArmor/g)||[]).length===2],
   ['Fox, panda and medic receive distinct chest silhouettes', html.includes("if(role==='scout'){") && html.includes("}else if(role==='tank'){") && html.includes("}else{") && html.includes('glowMat,[0,1.02,.62]')],
