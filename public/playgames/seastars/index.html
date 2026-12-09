@@ -572,6 +572,8 @@ let proHeroClone=null;
 const proHeroClipNames={
  idle:'CharacterArmature|Idle_Gun',
  move:'CharacterArmature|Run_Gun',
+ idleBasic:'CharacterArmature|Idle',
+ moveBasic:'CharacterArmature|Run',
  shoot:'CharacterArmature|Idle_Shoot',
  punch:'CharacterArmature|Punch',
  hit:'CharacterArmature|HitReact',
@@ -616,7 +618,8 @@ async function loadHeroAssets(){
 }
 function playProfessionalHero(actor,state,restart=false){
  if(!actor.proMixer||!actor.proActions)return;
- const clipName=proHeroClipNames[state]||proHeroClipNames.idle;
+ const semantic=actor.role==='medic'&&state==='idle'?'idleBasic':actor.role==='medic'&&state==='move'?'moveBasic':state;
+ const clipName=proHeroClipNames[semantic]||proHeroClipNames.idle;
  const next=actor.proActions.get(clipName)||actor.proActions.get(proHeroClipNames.idle);
  if(!next)return;
  if(actor.proState===state&&!restart)return;
@@ -1271,7 +1274,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
  const hp=new THREE.Mesh(new THREE.BoxGeometry(1.08,.078,.06),new THREE.MeshStandardMaterial({color:0x75ed9c,roughness:.38,emissive:0x1b6b38,emissiveIntensity:.12}));
  hp.position.set(0,2.63,.035);g.add(hp);
  const proMixer=new THREE.AnimationMixer(model),proActions=new Map();
- ['idle','move','shoot','punch','hit','death','dash','win','loss'].forEach(state=>{
+ ['idle','move','idleBasic','moveBasic','shoot','punch','hit','death','dash','win','loss'].forEach(state=>{
   const clip=proHeroClips.get(proHeroClipNames[state]);if(clip)proActions.set(proHeroClipNames[state],proMixer.clipAction(clip));
  });
  scene.add(g);
