@@ -605,7 +605,7 @@ canvas{filter:saturate(1.12) contrast(1.035)}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V109';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V110';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1306,6 +1306,7 @@ function buildHeroAccessories(modelHolder,role,team,me){
  const trimMat=new THREE.MeshStandardMaterial({color:trimColor,roughness:.3,metalness:.22,emissive:teamColor,emissiveIntensity:.12});
  const glowMat=new THREE.MeshStandardMaterial({color:skin?.glow??teamColor,emissive:skin?.glow??teamColor,emissiveIntensity:.72,roughness:.2,metalness:.14});
  const goldMat=new THREE.MeshStandardMaterial({color:0xffd16f,metalness:.3,roughness:.28,emissive:0x8b5422,emissiveIntensity:.18});
+ const whiteMat=new THREE.MeshStandardMaterial({color:0xfff8ed,roughness:.62,metalness:0});
  const add=(geo,material,pos,scale=[1,1,1],rot=[0,0,0])=>{
   const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   const outline=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x182d48,side:THREE.BackSide,depthWrite:false,toneMapped:false}));outline.scale.setScalar(1.075);outline.renderOrder=-1;mesh.add(outline);return mesh;
