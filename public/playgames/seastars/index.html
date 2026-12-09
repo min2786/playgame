@@ -620,7 +620,7 @@ canvas{filter:saturate(1.12) contrast(1.035)}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V120';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V121';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -942,14 +942,23 @@ function buildMapSetPieces(){
  const harbor=new THREE.Group();scene.add(harbor);mapSetPieceGroups.harbor=harbor;
  function addTower(group,x,z,color,accent){
   const g=new THREE.Group();g.position.set(x,0,z);group.add(g);
+  const trimMat=new THREE.MeshStandardMaterial({color:0xf2d69a,metalness:.42,roughness:.28,emissive:0x6e4820,emissiveIntensity:.14});
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.68,.82,.34,10),new THREE.MeshStandardMaterial({color:0x35536c,roughness:.5,metalness:.12}));base.position.y=.17;base.castShadow=true;g.add(base);
+  const footRing=new THREE.Mesh(new THREE.TorusGeometry(.64,.045,8,36),trimMat);footRing.rotation.x=Math.PI/2;footRing.position.y=.29;g.add(footRing);
   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.42,.57,1.75,9),new THREE.MeshStandardMaterial({color,roughness:.46,metalness:.08}));shaft.position.y=1.13;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
+  const shaftTrim=new THREE.Mesh(new THREE.TorusGeometry(.445,.032,7,32),trimMat);shaftTrim.rotation.x=Math.PI/2;shaftTrim.position.y=1.65;g.add(shaftTrim);
+  const lowerTrim=new THREE.Mesh(new THREE.TorusGeometry(.49,.025,7,32),trimMat);lowerTrim.rotation.x=Math.PI/2;lowerTrim.position.y=.57;g.add(lowerTrim);
+  for(let k=0;k<6;k++){
+   const angle=k*Math.PI/3,stud=new THREE.Mesh(new THREE.SphereGeometry(.052,10,8),trimMat);
+   stud.position.set(Math.cos(angle)*.55,.18,Math.sin(angle)*.55);g.add(stud);
+  }
   const cap=new THREE.Mesh(new THREE.ConeGeometry(.72,.52,9),new THREE.MeshStandardMaterial({color:accent,roughness:.32,metalness:.14,emissive:accent,emissiveIntensity:.12}));cap.position.y=2.25;cap.castShadow=true;g.add(cap);
-  const band=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,8,32),new THREE.MeshStandardMaterial({color:0xffe19a,metalness:.38,roughness:.3,emissive:0x6e4820,emissiveIntensity:.2}));band.rotation.x=Math.PI/2;band.position.y=.88;g.add(band);
+  const capRing=new THREE.Mesh(new THREE.TorusGeometry(.49,.035,8,32),trimMat);capRing.rotation.x=Math.PI/2;capRing.position.y=1.93;g.add(capRing);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.48,.055,8,32),trimMat);band.rotation.x=Math.PI/2;band.position.y=.88;g.add(band);
   const emblem=new THREE.Mesh(new THREE.OctahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color:accent,emissive:accent,emissiveIntensity:.55,roughness:.22,metalness:.22}));emblem.position.set(0,1.42,.44);emblem.scale.y=1.25;g.add(emblem);
   mapPropMotion.push({mesh:emblem,mapGroup:group,baseY:1.42,phase:Math.random()*5,spin:.8,amplitude:.08});
  }
- function addPalm(group,x,z,leafColor,fruitColor){
+function addPalm(group,x,z,leafColor,fruitColor){
   const g=new THREE.Group();g.position.set(x,0,z);group.add(g);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.28,2.45,8),new THREE.MeshStandardMaterial({color:0x9e704e,roughness:.84}));trunk.position.y=1.22;trunk.rotation.z=.12;trunk.castShadow=true;g.add(trunk);
   const crown=new THREE.Vector3(.28,2.38,0);
@@ -971,13 +980,25 @@ function buildMapSetPieces(){
  }
  function addCrystalCluster(group,x,z,scale,color,glow){
   const g=new THREE.Group();g.position.set(x,0,z);group.add(g);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(.62*scale,.78*scale,.25*scale,8),new THREE.MeshStandardMaterial({color:0x4a7380,roughness:.6}));base.position.y=.12*scale;g.add(base);
+  const baseMat=new THREE.MeshStandardMaterial({color:0x4a7380,roughness:.6});
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.62*scale,.78*scale,.25*scale,8),baseMat);base.position.y=.12*scale;g.add(base);
+  const trim=new THREE.Mesh(new THREE.TorusGeometry(.6*scale,.035*scale,8,36),new THREE.MeshStandardMaterial({color:0xe7f5f4,emissive:glow,emissiveIntensity:.28,metalness:.28,roughness:.24}));
+  trim.rotation.x=Math.PI/2;trim.position.y=.245*scale;g.add(trim);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale,.018*scale,6,28),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));
+  halo.rotation.x=Math.PI/2;halo.position.y=.29*scale;g.add(halo);
   for(let i=0;i<5;i++){
    const shard=new THREE.Mesh(new THREE.OctahedronGeometry((.35+(i%2)*.1)*scale,0),new THREE.MeshPhysicalMaterial({color,emissive:glow,emissiveIntensity:.65,roughness:.16,metalness:.18,transparent:true,opacity:.94,clearcoat:.8,clearcoatRoughness:.12}));
    shard.position.set((i-2)*.22*scale,.45*scale+(i%3)*.2*scale,(i%2?-.18:.18)*scale);shard.scale.set(.72,1.8+(i%2)*.4,.72);shard.rotation.z=(i-2)*.12;shard.castShadow=true;g.add(shard);
    mapPropMotion.push({mesh:shard,mapGroup:group,baseY:shard.position.y,phase:Math.random()*5,spin:.3+(i%3)*.12,amplitude:.055});
   }
+  if(!lowPowerDevice){
+   for(let i=0;i<3;i++){
+    const a=i*Math.PI*2/3,bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale,10,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:glow,emissiveIntensity:.45,roughness:.2,metalness:.18}));
+    bead.position.set(Math.cos(a)*.48*scale,.34*scale,Math.sin(a)*.48*scale);g.add(bead);
+   }
+  }
  }
+
  addTower(coral,-13.25,-7.7,0x6688a7,0xffd16f);addTower(coral,13.25,7.7,0x6688a7,0xffd16f);
  addCrystalCluster(coral,-12.7,7.7,.86,0x6ce7e1,0x1d9b95);addCrystalCluster(coral,12.7,-7.7,.86,0x7ad9f2,0x257eb8);
  addPalm(star,-13,-7.7,0x35a879,0xffa75e);addPalm(star,13,7.7,0x35a879,0xffa75e);addPalm(star,-13,7.7,0x52b77e,0xffc56a);addPalm(star,13,-7.7,0x52b77e,0xffc56a);
@@ -1333,8 +1354,9 @@ function addActorPresentation(group,role,team,nameplateY=2.96){
  glow.rotation.x=-Math.PI/2;glow.position.y=.038;group.add(glow);
  if(!lowPowerDevice){const light=new THREE.PointLight(color,.16,2.6);light.position.set(0,.48,0);group.add(light)}
 }
-function buildHeroAccessories(modelHolder,role,team,me){
+function buildHeroAccessories(modelHolder,role,team,me,rigModel=null){
  const group=new THREE.Group();modelHolder.add(group);
+ const headGroup=new THREE.Group();modelHolder.add(headGroup);
  const teamBlue=team===0,teamColor=teamBlue?0x56c8f4:0xf27c95;
  const skin=me&&SKIN_PALETTES[selectedSkin]?SKIN_PALETTES[selectedSkin]:null;
  const heroPalette={scout:{primary:0xd88745,light:0xffcf79},tank:{primary:0x527ead,light:0xa7d0ef},medic:{primary:0xd77fae,light:0xffc9e0}}[role]||{primary:teamBlue?0x2e92c4:0xc84e69,light:teamBlue?0x94e6fb:0xffb4bf};
@@ -1351,6 +1373,10 @@ function buildHeroAccessories(modelHolder,role,team,me){
   const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   const outline=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x182d48,side:THREE.BackSide,depthWrite:false,toneMapped:false}));outline.scale.setScalar(1.075);outline.renderOrder=-1;mesh.add(outline);return mesh;
  };
+ const addHead=(geo,material,pos,scale=[1,1,1],rot=[0,0,0])=>{
+  const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;headGroup.add(mesh);
+  const outline=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x182d48,side:THREE.BackSide,depthWrite:false,toneMapped:false}));outline.scale.setScalar(1.075);outline.renderOrder=-1;mesh.add(outline);return mesh;
+ };
  const core=add(new THREE.OctahedronGeometry(.19,1),glowMat,[0,.91,.47],[1,1.18,.62]);
  const badgeShape=new THREE.Shape();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.105:.22,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)badgeShape.moveTo(x,y);else badgeShape.lineTo(x,y)}badgeShape.closePath();
  add(new THREE.ShapeGeometry(badgeShape),goldMat,[0,.86,.485]);
@@ -1363,41 +1389,41 @@ function buildHeroAccessories(modelHolder,role,team,me){
   for(const side of [-1,1]){add(new THREE.DodecahedronGeometry(.29,1),mainMat,[side*.55,1.15,.02],[1.25,.92,1.05],[0,0,side*.2]);add(new THREE.TorusGeometry(.2,.055,7,18),goldMat,[side*.55,1.16,.03],[1,1,1],[Math.PI/2,0,0]);const cannon=add(new THREE.CylinderGeometry(.115,.14,.42,10),darkMat,[side*.62,.74,.22],[1,1,1],[Math.PI/2,0,side*.13]);floaters.push({mesh:cannon,phase:side,baseY:.74})}
   add(new THREE.BoxGeometry(.43,.16,.12),goldMat,[0,.55,.46]);
  }else{
-  const halo=add(new THREE.TorusGeometry(.46,.055,9,32),goldMat,[0,1.98,-.12],[1,1,1],[.16,0,0]);floaters.push({mesh:halo,phase:0,baseY:1.98,halo:true});
+  const halo=addHead(new THREE.TorusGeometry(.46,.055,9,32),goldMat,[0,1.98,-.12],[1,1,1],[.16,0,0]);floaters.push({mesh:halo,phase:0,baseY:1.98,halo:true});
   for(const side of [-1,1]){const wing=add(new THREE.SphereGeometry(.22,16,12),trimMat,[side*.53,1.3,-.24],[.5,1.1,.34],[0,0,side*-.45]);floaters.push({mesh:wing,phase:side,baseY:1.3});add(new THREE.OctahedronGeometry(.16,1),glowMat,[side*.66,1.56,-.1],[.75,1.25,.75])}
   add(new THREE.TorusGeometry(.24,.045,8,24),glowMat,[0,.88,.42],[1,1,.55],[Math.PI/2,0,0]);
  }
  // Signature animal silhouettes are layered over the shared rig without changing its skeleton.
  if(role==='scout'){
   for(const side of [-1,1]){
-   add(new THREE.ConeGeometry(.155,.46,8),mainMat,[side*.29,2.03,-.08],[.9,1.05,.88],[0,0,side*-.16]);
-   add(new THREE.ConeGeometry(.082,.27,7),trimMat,[side*.29,2.075,.015],[.86,1,.78],[0,0,side*-.16]);
+   addHead(new THREE.ConeGeometry(.155,.46,8),mainMat,[side*.29,2.03,-.08],[.9,1.05,.88],[0,0,side*-.16]);
+   addHead(new THREE.ConeGeometry(.082,.27,7),trimMat,[side*.29,2.075,.015],[.86,1,.78],[0,0,side*-.16]);
   }
-  for(const side of [-1,1]){add(new THREE.TorusGeometry(.18,.045,10,32),goldMat,[side*.22,1.78,.5],[1,1,.36]);add(new THREE.SphereGeometry(.14,16,12),lensMat,[side*.22,1.78,.505],[1,1,.32])}
-  add(new THREE.BoxGeometry(.16,.075,.07),goldMat,[0,1.78,.49]);
+  for(const side of [-1,1]){addHead(new THREE.TorusGeometry(.18,.045,10,32),goldMat,[side*.22,1.78,.5],[1,1,.36]);addHead(new THREE.SphereGeometry(.14,16,12),lensMat,[side*.22,1.78,.505],[1,1,.32])}
+  addHead(new THREE.BoxGeometry(.16,.075,.07),goldMat,[0,1.78,.49]);
   const tailCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.62,-.38),new THREE.Vector3(-.05,.6,-.68),new THREE.Vector3(.02,.82,-.91),new THREE.Vector3(.22,1.02,-.78)]);
   const foxTail=add(new THREE.TubeGeometry(tailCurve,20,.15,10,false),mainMat,[0,0,0]);
   add(new THREE.SphereGeometry(.16,16,12),trimMat,[.22,1.02,-.78],[1.04,1.15,.92]);
   floaters.push({mesh:foxTail,phase:.4,baseY:0,wag:true});
  }else if(role==='tank'){
   for(const side of [-1,1]){
-   add(new THREE.SphereGeometry(.19,16,12),darkMat,[side*.34,1.94,-.04],[1.05,.92,.72]);
-   add(new THREE.SphereGeometry(.095,12,10),trimMat,[side*.34,1.94,.015],[1,.9,.55]);
-   add(new THREE.SphereGeometry(.16,16,12),darkMat,[side*.17,1.48,.475],[1.08,1.2,.58]);
-   add(new THREE.SphereGeometry(.075,12,10),whiteMat,[side*.17,1.49,.525],[1,1,.6]);
-   add(new THREE.SphereGeometry(.034,10,8),darkMat,[side*.17,1.49,.56],[1,1,.55]);
-   add(new THREE.SphereGeometry(.075,12,10),pinkMat,[side*.34,1.29,.455],[1.12,.58,.42]);
+   addHead(new THREE.SphereGeometry(.19,16,12),darkMat,[side*.34,1.94,-.04],[1.05,.92,.72]);
+   addHead(new THREE.SphereGeometry(.095,12,10),trimMat,[side*.34,1.94,.015],[1,.9,.55]);
+   addHead(new THREE.SphereGeometry(.16,16,12),darkMat,[side*.17,1.48,.475],[1.08,1.2,.58]);
+   addHead(new THREE.SphereGeometry(.075,12,10),whiteMat,[side*.17,1.49,.525],[1,1,.6]);
+   addHead(new THREE.SphereGeometry(.034,10,8),darkMat,[side*.17,1.49,.56],[1,1,.55]);
+   addHead(new THREE.SphereGeometry(.075,12,10),pinkMat,[side*.34,1.29,.455],[1.12,.58,.42]);
   }
-  add(new THREE.SphereGeometry(.13,16,12),whiteMat,[0,1.29,.49],[1.24,.78,.6]);
-  add(new THREE.SphereGeometry(.058,14,10),darkMat,[0,1.36,.56],[1.16,.8,.54]);
+  addHead(new THREE.SphereGeometry(.13,16,12),whiteMat,[0,1.29,.49],[1.24,.78,.6]);
+  addHead(new THREE.SphereGeometry(.058,14,10),darkMat,[0,1.36,.56],[1.16,.8,.54]);
   const shieldShape=new THREE.Shape();shieldShape.moveTo(0,.48);shieldShape.lineTo(.38,.27);shieldShape.lineTo(.31,-.12);shieldShape.lineTo(0,-.46);shieldShape.lineTo(-.31,-.12);shieldShape.lineTo(-.38,.27);shieldShape.closePath();
   add(new THREE.ExtrudeGeometry(shieldShape,{depth:.11,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.025}),mainMat,[0,.94,.62]);
   add(new THREE.TorusGeometry(.34,.035,8,32),goldMat,[0,1.02,.77],[1,1,.6]);
   add(new THREE.ShapeGeometry(badgeShape),goldMat,[0,1.02,.785],[1.35,1.35,1]);
  }else{
   for(const side of [-1,1]){
-   add(new THREE.CapsuleGeometry(.095,.58,6,12),trimMat,[side*.22,2.17,-.055],[1,1.12,.92],[0,0,side*-.1]);
-   add(new THREE.CapsuleGeometry(.045,.43,5,10),pinkMat,[side*.22,2.18,.018],[.9,1,.7],[0,0,side*-.1]);
+   addHead(new THREE.CapsuleGeometry(.095,.58,6,12),trimMat,[side*.22,2.17,-.055],[1,1.12,.92],[0,0,side*-.1]);
+   addHead(new THREE.CapsuleGeometry(.045,.43,5,10),pinkMat,[side*.22,2.18,.018],[.9,1,.7],[0,0,side*-.1]);
   }
  }
  let staff=null,staffOrb=null;
@@ -1437,7 +1463,10 @@ function buildHeroAccessories(modelHolder,role,team,me){
    add(new THREE.OctahedronGeometry(.11,0),glowMat,[side*.68,1.53,-.14],[.8,1.3,.8]);
   }
  }
- return {group,core,floaters,glowMat,staff,staffOrb};
+ let headBone=null;
+ if(rigModel)rigModel.traverse(obj=>{if(obj.isBone&&obj.name==='Head')headBone=obj});
+ if(headBone){rigModel.updateMatrixWorld(true);modelHolder.updateMatrixWorld(true);headBone.attach(headGroup)}
+ return {group,headGroup,core,floaters,glowMat,staff,staffOrb,headBone};
 }
 function createGLBHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
@@ -1486,7 +1515,7 @@ function createGLBHero(team,idx,me,role,cfg){
   head:makePivot('head__',[0,1.62,0])
  };
  const eyes=[];model.traverse(obj=>{if(obj.name.startsWith('head__eye_'))eyes.push({obj,baseY:obj.scale.y})});
- modelHolder.add(model);const accessoryRig=buildHeroAccessories(modelHolder,role,team,me);g.add(modelHolder);
+ modelHolder.add(model);const accessoryRig=buildHeroAccessories(modelHolder,role,team,me,model);g.add(modelHolder);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.76,36),new THREE.MeshBasicMaterial({color:0x102f3c,transparent:true,opacity:.25,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;g.add(shadow);
  const ringColor=blueTeam?0x80e5ff:0xff9fad;
@@ -1532,7 +1561,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
   obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
  });
  modelHolder.add(model);
- const accessoryRig=buildHeroAccessories(modelHolder,role,team,me);
+ const accessoryRig=buildHeroAccessories(modelHolder,role,team,me,model);
  g.add(modelHolder);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.76,28),new THREE.MeshBasicMaterial({color:0x102f3c,transparent:true,opacity:.25,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;g.add(shadow);
