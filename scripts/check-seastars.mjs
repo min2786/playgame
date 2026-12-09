@@ -112,7 +112,7 @@ const checks = [
   ['Hero identity crest has a subtle animation', html.includes('rig.identityRig?.crest') && html.includes('rig.identityRig.glowMat.emissiveIntensity')],
   ['Impact effects add a ground shock ring', html.includes('ground shock ring reinforces a hit') && html.includes('ringFx(pos,color,Math.max(1.05,size*1.3))')],
   ['V140 premium UI polish is present', html.includes('id="seastars-v140-polish"') && html.includes('backdrop-filter:blur(8px)')],
-  ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.26')],
+  ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.18')],
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
