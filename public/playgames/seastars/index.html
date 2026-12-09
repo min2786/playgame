@@ -309,6 +309,31 @@ body{background:#153a5b}
 /* V86 — premium hero showcase pedestals */
 .lobby-stage-caption{position:absolute;z-index:2;left:12%;bottom:126px;color:#fff3bd;font-size:10px;font-weight:1000;letter-spacing:2px;text-shadow:0 2px 5px #112c4a}
 @media(max-width:760px){.lobby-stage-caption{display:none}}
+
+/* V87 — hero collection and skin vault */
+.hero-detail-head{display:grid;grid-template-columns:minmax(112px,.8fr) 1.2fr;gap:14px;align-items:center;margin-bottom:13px;padding:12px;border:2px solid #21385b;border-radius:15px;background:linear-gradient(145deg,#38577d,#1e365b);box-shadow:0 4px 0 #152642,0 0 0 1px #ffffff30 inset;color:#fff}
+.hero-detail-art{width:100%;aspect-ratio:2/3;min-height:150px;border:2px solid #f8da85;border-radius:11px;background-image:url('./assets/seastars-hero-atlas.webp');background-size:300% 100%;background-position-y:center;box-shadow:0 3px 0 #142744,0 0 0 2px #ffffff4d inset}
+.hero-detail-copy h3,.skin-showcase h3{margin:4px 0;color:#fff1b9;font-size:19px;font-weight:1000;text-shadow:0 2px #172b4a}
+.hero-detail-copy>b{display:inline-block;padding:4px 8px;border-radius:7px;background:#eff7ff20;color:#bcecff;font-size:10px}
+.hero-detail-copy p,.skin-showcase p{margin:7px 0;color:#d0e3f3;font-size:10px;line-height:1.45}
+.hero-detail-tag{color:#a9def2;font-size:8px;font-weight:1000;letter-spacing:1.5px}
+.hero-ultimate{display:flex;flex-direction:column;gap:3px;margin-top:9px;padding:8px 10px;border:1px solid #9bd9eb66;border-radius:9px;background:#0e2b4b88}
+.hero-ultimate span{color:#9fe7fa;font-size:8px;font-weight:1000;letter-spacing:1px}.hero-ultimate strong{color:#ffe29b;font-size:12px}.hero-ultimate small{color:#d2e5f3;font-size:9px}
+.hero-stat-panel{padding:12px;margin-bottom:12px;border:2px solid #b7cedd;border-radius:13px;background:linear-gradient(145deg,#f8fcff,#dcecf6);box-shadow:0 3px 0 #a9c3d5}
+.hero-panel-title,.hero-roster-title{margin:0 0 8px;color:#294563;font-size:11px;font-weight:1000;letter-spacing:.5px}
+.hero-stat-row{display:grid;grid-template-columns:64px 1fr 34px;gap:8px;align-items:center;margin-top:7px;color:#486781;font-size:10px;font-weight:900}
+.hero-stat-track{height:9px;border:1px solid #253c5a;border-radius:8px;background:#19304e;overflow:hidden}
+.hero-stat-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#52b9d9,#8de4b5);box-shadow:0 0 9px #76d9ec88}
+.hero-stat-row b{text-align:right;color:#263d5c}
+.hero-roster-title{margin-top:13px}
+.hero-collection-grid button.active,.skin-grid button.active{border-color:#e7b347;background:linear-gradient(155deg,#fff8d9,#e5f5ff);box-shadow:0 4px 0 #9d6332,0 0 0 2px #fff4bf inset}
+.hero-collection-grid button em,.skin-grid button em{display:block;padding:4px 6px;border-radius:7px;background:#304d72;color:#ffe69b;font-size:8px;font-style:normal;font-weight:1000;text-align:center}
+.skin-showcase{display:grid;grid-template-columns:96px 1fr;gap:13px;align-items:center;margin-bottom:13px;padding:11px;border:2px solid #20385b;border-radius:14px;background:linear-gradient(145deg,#3d5c83,#20385e);color:#fff}
+.skin-showcase-art{width:96px;aspect-ratio:2/3;border:2px solid #ffdc86;border-radius:10px;background-image:url('./assets/seastars-hero-atlas.webp');background-size:300% 100%;background-position-y:center}
+.skin-showcase h3{font-size:16px}.skin-showcase p{margin-bottom:0}
+.skin-grid button{position:relative;overflow:hidden}
+.skin-rarity{position:absolute;z-index:2;top:6px;left:6px;padding:4px 6px;border:1px solid #203653;border-radius:6px;background:#203653dd;color:#ffe49a;font-size:7px;font-weight:1000;letter-spacing:1px}
+@media(max-width:560px){.hero-detail-head{grid-template-columns:88px 1fr;padding:8px;gap:9px}.hero-detail-art{min-height:132px}.hero-detail-copy h3{font-size:15px}.hero-detail-copy p{font-size:9px}.hero-ultimate{padding:6px}.hero-stat-panel{padding:9px}.skin-showcase{grid-template-columns:76px 1fr;padding:8px;gap:9px}.skin-showcase-art{width:76px}.skin-showcase h3{font-size:14px}}
 </style></head><body>
 <div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="match-clock" id="matchClock">3:00</span><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
@@ -890,14 +915,23 @@ function claimDaily(){
  if(profile.lastDaily===localDay())return false;
  profile.lastDaily=localDay();profile.coins+=100;profile.gems+=2;saveProfile();updateProfileUI();showToast('일일 보급 +100 코인 · +2 보석');return true;
 }
-function renderSkins(){
- const defs=[{id:'classic',title:'클래식',desc:'오리지널 팀 컬러',cost:0},{id:'neon',title:'네온 서퍼',desc:'아쿠아 블루 · 민트',cost:250},{id:'sunset',title:'선셋 스타',desc:'퍼플 · 핑크 · 골드',cost:500}];
- return '<div class="feature-grid skin-grid">'+defs.map(s=>{
-  const owned=profile.ownedSkins.includes(s.id),active=profile.skin===s.id;
-  return '<button data-skin="'+s.id+'"><span class="collection-art collection-spark skin-'+s.id+'"></span><b>'+s.title+'</b><strong>'+(active?'장착 중':owned?'보유 · 장착':'구입 '+s.cost+' 코인')+'</strong><small>'+s.desc+'</small></button>';
- }).join('')+'</div><p class="feature-note">스킨은 게임 내 코인으로 해금됩니다. 구매 내역은 이 브라우저에 저장됩니다.</p>';
+function renderHeroCollection(){
+ const skillNames={scout:'라이트닝 대시',tank:'스타 쇼크웨이브',medic:'스타 힐링 파동'};
+ const classes={scout:'collection-spark',tank:'collection-bolt',medic:'collection-lumi'};
+ const hero=HEROES[selectedHero]||HEROES.scout;
+ const stats=[{name:'체력',value:hero.hp,max:155,unit:''},{name:'공격력',value:hero.damage,max:38,unit:''},{name:'이동 속도',value:hero.speed,max:5.8,unit:''}];
+ const statHtml=stats.map(s=>'<div class="hero-stat-row"><span>'+s.name+'</span><div class="hero-stat-track"><i style="width:'+Math.round(s.value/s.max*100)+'%"></i></div><b>'+s.value+'</b></div>').join('');
+ return '<div class="hero-detail-head"><div class="hero-detail-art '+classes[selectedHero]+'"></div><div class="hero-detail-copy"><div class="hero-detail-tag">SELECTED HERO · POWER 07</div><h3>'+hero.emoji+' '+hero.name+'</h3><b>'+hero.role+'</b><p>'+hero.info+'</p><div class="hero-ultimate"><span>✦ SPECIAL ABILITY</span><strong>'+skillNames[selectedHero]+'</strong><small>재사용 대기시간 '+hero.skillCooldown+'초</small></div></div></div><div class="hero-stat-panel"><div class="hero-panel-title">전투 능력치</div>'+statHtml+'</div><div class="hero-roster-title">보유 히어로 3 / 3 · 출전 캐릭터 선택</div><div class="feature-grid hero-collection-grid">'+Object.entries(HEROES).map(([id,h])=>'<button class="'+(id===selectedHero?'active':'')+'" data-pick="'+id+'"><span class="collection-art '+classes[id]+'"></span><b>'+h.emoji+' '+h.name+'</b><strong>'+h.role+' · POWER 07</strong><small>'+skillNames[id]+'</small><em>'+(id===selectedHero?'현재 선택':'선택하기')+'</em></button>').join('')+'</div><p class="feature-note">히어로를 선택하면 로비 3D 쇼케이스와 다음 전투 출전 캐릭터가 함께 바뀝니다.</p>';
 }
-window.__seastarsRenderFeature=key=>key==='missions'?renderMissions():key==='shop'?renderShop():key==='skins'?renderSkins():null;
+function renderSkins(){
+ const defs=[{id:'classic',title:'클래식',desc:'오리지널 팀 컬러',cost:0,rarity:'COMMON'},{id:'neon',title:'네온 서퍼',desc:'아쿠아 블루 · 민트',cost:250,rarity:'RARE'},{id:'sunset',title:'선셋 스타',desc:'퍼플 · 핑크 · 골드',cost:500,rarity:'EPIC'}];
+ const hero=HEROES[selectedHero],art={scout:'collection-spark',tank:'collection-bolt',medic:'collection-lumi'}[selectedHero];
+ return '<div class="skin-showcase"><div class="skin-showcase-art '+art+' skin-'+profile.skin+'"></div><div><div class="hero-detail-tag">SKIN COLLECTION · '+hero.name.toUpperCase()+'</div><h3>'+hero.emoji+' '+hero.name+' 스킨</h3><p>색상 테마는 캐릭터 장비·에너지 코어·발광 재질에 적용됩니다.</p></div></div><div class="feature-grid skin-grid">'+defs.map(s=>{
+  const owned=profile.ownedSkins.includes(s.id),active=profile.skin===s.id;
+  return '<button class="'+(active?'active':'')+'" data-skin="'+s.id+'"><span class="skin-rarity">'+s.rarity+'</span><span class="collection-art '+art+' skin-'+s.id+'"></span><b>'+s.title+'</b><strong>'+(active?'장착 중':owned?'보유 · 장착':'구입 '+s.cost+' 코인')+'</strong><small>'+s.desc+'</small><em>'+(active?'EQUIPPED':owned?'OWNED':s.cost+' COINS')+'</em></button>';
+ }).join('')+'</div><p class="feature-note">보유 스킨 '+profile.ownedSkins.length+' / 3 · 구매와 장착 내역은 이 브라우저에 저장됩니다.</p>';
+}
+window.__seastarsRenderFeature=key=>key==='missions'?renderMissions():key==='shop'?renderShop():key==='skins'?renderSkins():key==='brawlers'?renderHeroCollection():null;
 window.__seastarsClaimMission=claimMission;
 window.__seastarsClaimDaily=claimDaily;
 const SKIN_PALETTES={neon:{primary:0x168db7,light:0x8af3e3,glow:0x32dcf6},sunset:{primary:0xb34d9a,light:0xffb0ad,glow:0xffcb66}};let selectedSkin=profile.skin||'classic',selectedMap='coral';
