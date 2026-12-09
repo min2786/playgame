@@ -1,6 +1,6 @@
-/* V109: animal hero silhouettes and graphics refinement. */
-const CACHE = 'choi-arcade-v109';
-const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/floor-coral-01.b64?v=109','playgames/seastars/assets/art/floor-coral-02.b64?v=109','playgames/seastars/assets/art/floor-coral-03.b64?v=109','playgames/seastars/assets/art/floor-coral-04.b64?v=109','playgames/seastars/assets/art/floor-coral-05.b64?v=109'];
+/* V110: fix hero accessory material and refresh V110 runtime cache. */
+const CACHE = 'choi-arcade-v110';
+const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/floor-coral-01.b64?v=110','playgames/seastars/assets/art/floor-coral-02.b64?v=110','playgames/seastars/assets/art/floor-coral-03.b64?v=110','playgames/seastars/assets/art/floor-coral-04.b64?v=110','playgames/seastars/assets/art/floor-coral-05.b64?v=110'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
   .then(cache=>Promise.allSettled(CORE.map(path=>cache.add(path))))
