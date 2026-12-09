@@ -127,16 +127,41 @@ try {
 } catch(error) {
  console.warn('[Seastars V58] GLB loader unavailable; procedural fallback enabled',error);
 }
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd7d0);scene.fog=new THREE.Fog(0x9bd7d0,24,55);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd5d6);scene.fog=new THREE.Fog(0x8fd5d6,30,68);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(14,22,18);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xf5ffff,0x48766a,1.75));scene.add(new THREE.AmbientLight(0xffffff,.38));
-const sun=new THREE.DirectionalLight(0xfff4db,2.7);sun.position.set(-9,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=4;scene.add(sun);
-const rimLight=new THREE.DirectionalLight(0x72ddff,1.05);rimLight.position.set(12,10,-12);scene.add(rimLight);
-const fillLight=new THREE.DirectionalLight(0xffd6a0,.55);fillLight.position.set(0,8,15);scene.add(fillLight);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.6:2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xf2ffff,0x315f5a,1.85));scene.add(new THREE.AmbientLight(0xffffff,.32));
+const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(-9,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=4;scene.add(sun);
+const rimLight=new THREE.DirectionalLight(0x62dcff,1.35);rimLight.position.set(12,10,-12);scene.add(rimLight);
+const fillLight=new THREE.DirectionalLight(0xffd6a0,.72);fillLight.position.set(0,8,15);scene.add(fillLight);
+const topLight=new THREE.DirectionalLight(0xe5fff0,.45);topLight.position.set(0,16,1);scene.add(topLight);
 const mat=(c,roughness=.58,metalness=.035)=>new THREE.MeshStandardMaterial({color:c,roughness,metalness});
 const floorBase=new THREE.Mesh(new THREE.BoxGeometry(31.1,.72,23.1),mat(0x245e64,.76));floorBase.position.y=-.48;floorBase.receiveShadow=true;scene.add(floorBase);
-const floor=new THREE.Mesh(new THREE.BoxGeometry(30,.5,22),mat(0x75bd83,.83));floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
+// V59: hand-painted arena ground texture (generated locally, no external asset dependency)
+const floorCanvas=document.createElement('canvas');floorCanvas.width=1024;floorCanvas.height=768;
+const floorCtx=floorCanvas.getContext('2d');
+floorCtx.fillStyle='#7cbd83';floorCtx.fillRect(0,0,1024,768);
+let floorSeed=5931;const floorRand=()=>{floorSeed=(floorSeed*1664525+1013904223)>>>0;return floorSeed/4294967296};
+for(let i=0;i<125;i++){
+ const x=floorRand()*1024,y=floorRand()*768,r=18+floorRand()*92;
+ const g=floorCtx.createRadialGradient(x,y,2,x,y,r);
+ g.addColorStop(0,floorRand()>.5?'rgba(191,224,143,.19)':'rgba(34,119,109,.12)');
+ g.addColorStop(1,'rgba(255,255,255,0)');
+ floorCtx.fillStyle=g;floorCtx.beginPath();floorCtx.arc(x,y,r,0,Math.PI*2);floorCtx.fill();
+}
+floorCtx.save();floorCtx.strokeStyle='rgba(31,111,101,.16)';floorCtx.lineWidth=3;
+for(let x=0;x<=1024;x+=128){floorCtx.beginPath();floorCtx.moveTo(x,0);floorCtx.lineTo(x,768);floorCtx.stroke()}
+for(let y=0;y<=768;y+=128){floorCtx.beginPath();floorCtx.moveTo(0,y);floorCtx.lineTo(1024,y);floorCtx.stroke()}
+floorCtx.restore();
+for(let i=0;i<520;i++){
+ const x=floorRand()*1024,y=floorRand()*768,r=.6+floorRand()*2.2;
+ floorCtx.fillStyle=floorRand()>.52?'rgba(238,249,190,.22)':'rgba(33,104,92,.12)';
+ floorCtx.beginPath();floorCtx.arc(x,y,r,0,Math.PI*2);floorCtx.fill();
+}
+const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;floorTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const floorGeo=new THREE.BoxGeometry(30,.5,22);
+const floorSide=mat(0x639b78,.88),floorTop=new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0});
+const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(30,30,0x438c75,0x4b9b78);grid.position.y=-.043;grid.material.transparent=true;grid.material.opacity=.16;grid.material.depthWrite=false;scene.add(grid);
 function arenaDecor(){
  const decals=new THREE.Group();scene.add(decals);
@@ -219,10 +244,12 @@ const HEROES={scout:{name:'스파크',emoji:'⚡',role:'돌격형',hp:100,speed:
 function createGLBHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
  const model=heroGLBTemplates[role].clone(true);
- const materials=new Map();
- model.traverse(obj=>{
-  if(!obj.isMesh)return;
+ const materials=new Map(),meshNodes=[],outlineMaterial=new THREE.MeshBasicMaterial({color:0x183447,side:THREE.BackSide,depthWrite:false,toneMapped:false});
+ model.traverse(obj=>{if(obj.isMesh)meshNodes.push(obj)});
+ meshNodes.forEach(obj=>{
   obj.castShadow=true;obj.receiveShadow=true;
+  const outline=new THREE.Mesh(obj.geometry,outlineMaterial);
+  outline.scale.setScalar(1.045);outline.renderOrder=-1;outline.castShadow=false;outline.receiveShadow=false;outline.frustumCulled=obj.frustumCulled;obj.add(outline);
   const recolor=m=>{
    if(!materials.has(m)){
     const clone=m.clone();
@@ -254,7 +281,7 @@ function createGLBHero(team,idx,me,role,cfg){
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.76,36),new THREE.MeshBasicMaterial({color:0x102f3c,transparent:true,opacity:.25,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;g.add(shadow);
  const ringColor=blueTeam?0x80e5ff:0xff9fad;
- const outerRing=new THREE.Mesh(new THREE.TorusGeometry(.73,.052,10,40),new THREE.MeshStandardMaterial({color:ringColor,emissive:ringColor,emissiveIntensity:.22,roughness:.32,metalness:.12}));
+ const outerRing=new THREE.Mesh(new THREE.TorusGeometry(.73,.058,12,48),new THREE.MeshStandardMaterial({color:ringColor,emissive:ringColor,emissiveIntensity:.32,roughness:.28,metalness:.14}));
  outerRing.rotation.x=Math.PI/2;outerRing.position.y=.075;g.add(outerRing);
  const innerRing=new THREE.Mesh(new THREE.TorusGeometry(.56,.018,8,36),new THREE.MeshBasicMaterial({color:ringColor,transparent:true,opacity:.68}));
  innerRing.rotation.x=Math.PI/2;innerRing.position.y=.08;g.add(innerRing);
