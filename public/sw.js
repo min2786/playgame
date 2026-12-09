@@ -1,5 +1,5 @@
 /* V111: master arena artwork and animated character details. */
-const CACHE = 'choi-arcade-v112';
+const CACHE = 'choi-arcade-v113';
 const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=111','playgames/seastars/assets/art/seastars-emote-atlas.svg?v=112'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
