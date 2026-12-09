@@ -34,7 +34,7 @@ const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
   ['V112 game version', html.includes("const GAME_VERSION='V112';")],
-  ['V112 service worker cache', sw.includes("choi-arcade-v111")],
+  ['V112 service worker cache', sw.includes("choi-arcade-v112")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -46,7 +46,7 @@ const checks = [
   ['Mobile joystick dead zone', html.includes('if(l<5){x=0;y=0}')],
   ['Dead player inputs reset', html.includes('fireHeld=false;releaseStick();Object.keys(keys).forEach')],
   ['Premium arena floor loader', html.includes("ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=111'") && html.includes('floorTop.map=mapTextures[selectedMap]') && !html.includes('ARENA_ART_PARTS')],
-  ['Master arena SVG precached', sw.includes('seastars-arena-master.svg?v=112')],
+  ['Master arena SVG precached', sw.includes('seastars-arena-master.svg?v=111')],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
   ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
