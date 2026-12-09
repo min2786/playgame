@@ -8,6 +8,37 @@ const root = process.cwd();
 const html = readFileSync(join(root, 'public/playgames/seastars/index.html'), 'utf8');
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
+const study = readFileSync(join(root, 'public/study.js'), 'utf8');
+const studyTempDir = mkdtempSync(join(tmpdir(), 'study-syntax-'));
+try {
+  const studyFile = join(studyTempDir, 'study.mjs');
+  writeFileSync(studyFile, study, 'utf8');
+  const syntax = spawnSync(process.execPath, ['--check', studyFile], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stdout || '');
+    process.stderr.write(syntax.stderr || '');
+    throw new Error('Study module syntax check failed');
+  }
+} finally {
+  rmSync(studyTempDir, { recursive: true, force: true });
+}
+const studyChecks = [
+  ['AIN mode uses ten questions while Inwoo remains at fifteen', study.includes("const questionCount = (aud = audOf()) => aud && aud.key === 'a' ? 10 : NQ")],
+  ['Workbook completion awards exactly one point regardless of repeat mistakes', study.includes("pts = 1; line = '한 권을 끝까지 풀어 1포인트를 받았어요!'") && !study.includes("pts = c.rep.length ? 1 : 2")],
+  ['Workbook builder uses the current mode question count', study.includes("count = questionCount();") && study.includes("return shuf(out).slice(0, count)")],
+  ['Challenge and review counts follow the current mode', study.includes("count = questionCount(a)") && study.includes("slice(0, questionCount())")],
+  ['AIN review unlock threshold is ten questions', study.includes("${count}개 이상 풀면 열려요 (${nrev}/${count})") && study.includes("${questionCount()}개 이상 풀면 복습왕")],
+  ['Question score, stars, and level thresholds scale to the question count', study.includes("scoreStars(d.s, dTotal)") && study.includes("Math.ceil(c.qs.length * 13 / 15)") && study.includes("Math.floor(c.qs.length * 7 / 15)")],
+  ['Completed book records retain their original question total', study.includes("total: c.qs.length, p: pts") && study.includes("d.total || NQ")],
+  ['Existing unfinished AIN sheets are trimmed to ten questions on resume', study.includes("c.qs = c.qs.slice(0, count)") && study.includes("if (+k >= count) delete c.a[k]")],
+  ['AIN challenge label reflects ten questions without the Inwoo extra five', study.includes("a.key === 'a' ? '새로운 유형 10개'")],
+];
+for (const [name, passed] of studyChecks) {
+  assert.ok(passed, name);
+  process.stdout.write('PASS  ' + name + '\\n');
+}
+process.stdout.write('Study source checks: ' + studyChecks.length + ' passed.\\n');
+
 const moduleTag = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .find((match) => /\btype=["']module["']/.test(match[1] || ''));
 assert.ok(moduleTag, 'Seastars module script must exist');
