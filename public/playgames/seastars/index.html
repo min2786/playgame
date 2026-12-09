@@ -147,11 +147,149 @@ body{background:#153a5b}
 .art-lumi{background-position:100% 0}
 .pick.selected .hero-art{border-color:#f1b846;box-shadow:0 0 0 2px #fff2ba inset,0 4px 0 #9d6236,0 0 14px #ffd56588}
 @media(max-width:560px){.hero-art{height:76px;margin:2px auto 5px;border-radius:10px}}
+
+/* V64 — complete Sea Stars live lobby */
+.overlay{align-items:stretch;justify-content:flex-start;padding:0;overflow:hidden;background:linear-gradient(90deg,#102b4a35,#12274477 60%,#0d1f3bba),url('./assets/seastars-lobby.svg') center/cover no-repeat}
+.overlay:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b28568c 0%,transparent 24%,transparent 64%,#102644aa 100%),url('./assets/seastars-starburst.svg') -110px -130px/330px no-repeat}
+.overlay:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 42% 53%,transparent 20%,#071e393a 76%)}
+.lobby-topbar{position:absolute;z-index:4;top:12px;left:16px;right:16px;height:66px;display:flex;align-items:center;gap:14px;padding:7px 12px;border:3px solid #172748;border-radius:18px;background:linear-gradient(180deg,#395987ed,#1b3159ed);box-shadow:0 6px 0 #101d37,0 0 0 2px #ffffff36 inset,0 12px 26px #07172e66}
+.game-mark{display:flex;align-items:center;gap:8px;min-width:170px;color:#fff;text-shadow:0 3px #172747}
+.mark-star{display:grid;place-items:center;width:44px;height:44px;border:3px solid #172747;border-radius:15px;background:linear-gradient(145deg,#fff0a1,#f5ac3e);color:#fff;font-size:31px;-webkit-text-stroke:1px #a05c2e;box-shadow:0 3px 0 #12213d}
+.game-mark b{display:block;font-size:25px;font-weight:1000;letter-spacing:1px;line-height:1}
+.game-mark small{display:block;margin-top:3px;color:#bfefff;font-size:9px;letter-spacing:3px;font-weight:1000}
+.profile-pill{display:flex;align-items:center;gap:9px;min-width:154px;padding:5px 11px;border:2px solid #182b4e;border-radius:12px;background:linear-gradient(180deg,#4b6490,#263d67);box-shadow:0 2px 0 #172643}
+.profile-avatar{display:grid;place-items:center;width:37px;height:37px;border:2px solid #152543;border-radius:10px;background:linear-gradient(140deg,#f9cf91,#f58fa7);color:#fff;font-size:24px;text-shadow:0 2px #a45276}
+.profile-pill b{display:block;font-size:11px;color:#fff;font-weight:1000}.profile-pill small{display:block;font-size:9px;color:#c7daef}.profile-pill strong{color:#ffdf78}
+.resource-rack{display:flex;align-items:center;gap:8px;margin-left:auto}
+.resource{display:flex;align-items:center;gap:7px;min-width:90px;padding:8px 10px;border:2px solid #172644;border-radius:12px;background:linear-gradient(180deg,#1b315b,#101f3d);box-shadow:0 2px 0 #ffffff22 inset;color:#fff;font-size:13px}
+.resource-gem{color:#dd8bff;text-shadow:0 0 9px #c57bff;font-size:18px}.resource-coin{color:#ffd95d;text-shadow:0 2px #a45e24;font-size:19px}.resource-crystal{color:#a6ffb8;font-size:18px}
+.resource i{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:linear-gradient(#8dffa9,#20a875);color:#123d39;font-style:normal;font-weight:1000}
+.top-icons{display:flex;gap:7px}.top-icons button{position:relative;width:43px;height:43px;border:2px solid #172744;border-radius:12px;background:linear-gradient(180deg,#7392ba,#2e4b75);box-shadow:0 3px 0 #111e39;color:#fff;font-size:22px;font-weight:1000}.top-icons em{position:absolute;right:-4px;top:-5px;width:17px;height:17px;border:2px solid #172744;border-radius:50%;background:#ff6b78;color:#fff;font-size:10px;font-style:normal}
+.lobby-nav{position:absolute;z-index:4;left:15px;top:112px;bottom:168px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.lobby-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:76px;height:72px;border:3px solid #142746;border-radius:15px;background:linear-gradient(180deg,#5275a2,#1b3159);box-shadow:0 5px 0 #0c1c35,0 0 0 2px #ffffff30 inset;color:#fff;font-weight:1000;text-shadow:0 2px #172746;transition:transform .12s}
+.lobby-nav button:active{transform:translateY(3px);box-shadow:0 2px 0 #0c1c35}.lobby-nav button span{font-size:23px;color:#ffe18b;text-shadow:0 2px #8f572c}.lobby-nav button b{font-size:11px}.lobby-nav button em{position:absolute;right:-7px;top:-7px;width:20px;height:20px;border:2px solid #142746;border-radius:50%;background:#ff667c;color:#fff;font-size:10px;font-style:normal;line-height:16px}
+.panel{position:absolute;z-index:3;right:22px;top:112px;bottom:158px;width:min(435px,39vw);max-height:none;transform:none;overflow:auto;padding:20px 18px;border:4px solid #162846;border-radius:24px;background:linear-gradient(155deg,#fff4dff0,#e1f0f8f1 56%,#d4e7f5f3);color:#1a2d4c;box-shadow:0 8px 0 #0e1e38,0 0 0 3px #ffe8a5 inset,0 18px 48px #07192e66}
+.panel:before{top:11px;left:12px}.panel:after{top:12px;right:13px}
+.season-ribbon{margin-bottom:6px;font-size:9px;padding:5px 12px}
+.logo{font-size:clamp(30px,3.2vw,39px);margin:6px 0 5px}.logo small{font-size:9px}
+.panel h2{margin:5px 0 4px;font-size:16px;padding:6px 13px}
+.sub{font-size:11px;margin:5px auto 8px}
+.pick-title{font-size:11px;margin:8px 0 7px}
+.pickers{gap:7px}
+.pick{padding:8px 5px 7px;border-radius:13px}
+.pick .hero-art{height:95px;margin:1px auto 4px}
+.pick strong{font-size:13px}.pick small{font-size:9px}
+.pick-power{margin-top:5px}
+.pick-info{margin:8px auto 6px;padding:6px 8px;font-size:10px}
+.mode-strip{margin:6px auto 2px;padding:7px 9px}
+.mode-gem{width:28px;height:28px;font-size:18px}.mode-strip b{font-size:10px}.mode-strip small{font-size:9px}
+.btn{width:100%;margin:10px auto 0;padding:11px 14px;font-size:17px}
+.small{margin-top:9px;font-size:9px}
+.lobby-footer{position:absolute;z-index:3;left:110px;bottom:18px;display:flex;gap:10px;width:min(570px,48vw)}
+.pass-card,.mode-card{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 13px;border:3px solid #162847;border-radius:15px;background:linear-gradient(180deg,#344e7b,#1a2e54);box-shadow:0 5px 0 #0d1d36,0 0 0 1px #ffffff3a inset;color:#fff}
+.pass-card{flex:1}.pass-icon{display:grid;place-items:center;width:44px;height:44px;border:3px solid #152846;border-radius:12px;background:linear-gradient(145deg,#fff09b,#f1a72f);color:#fff;font-size:27px;-webkit-text-stroke:1px #915323;box-shadow:0 3px 0 #10203d}
+.pass-copy{flex:1;min-width:0}.pass-copy b,.mode-card b{display:block;color:#fff1bc;font-size:12px;font-weight:1000}.pass-copy small,.mode-card small{display:block;color:#c7d9ec;font-size:9px}
+.pass-track,.mission-track{height:8px;margin-top:5px;border:1px solid #152947;border-radius:8px;background:#102342;overflow:hidden}.pass-track i{display:block;width:84%;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffb935,#fff09b);box-shadow:0 0 8px #ffd45a}
+.pass-card>strong{font-size:13px;color:#ffe27d}.pass-card>strong small{font-size:9px;color:#cbd9eb}
+.mode-card{width:190px}.mode-thumb{display:grid;place-items:center;width:40px;height:40px;border:2px solid #162847;border-radius:10px;background:linear-gradient(145deg,#edbdff,#833cce);color:#fff;font-size:27px;text-shadow:0 2px #49277c}
+.mode-card>span{margin-left:auto;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#5ca6e0;color:#fff;font-weight:1000}
+.feature-modal{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:18px;background:#06172dbb;backdrop-filter:blur(7px)}
+.feature-modal[hidden],.result-panel[hidden]{display:none}
+.feature-card{position:relative;width:min(560px,94vw);max-height:85vh;overflow:auto;padding:25px;border:4px solid #162847;border-radius:23px;background:linear-gradient(155deg,#fff3d9,#e1f1f9);box-shadow:0 8px 0 #0d1e39,0 0 0 3px #ffe69c inset;color:#1d3150}
+.feature-close{position:absolute;right:12px;top:12px;width:32px;height:32px;border:2px solid #172947;border-radius:9px;background:#ffcf64;color:#263450;font-weight:1000}
+.feature-kicker{color:#5d86a5;font-size:9px;font-weight:1000;letter-spacing:2px}
+.feature-card h2{margin:7px 0 16px;font-size:25px;color:#203452;text-shadow:0 2px #fff}
+.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.feature-grid article,.feature-grid button,.mission-list article{display:flex;flex-direction:column;gap:7px;min-width:0;padding:13px 10px;border:2px solid #273c60;border-radius:14px;background:linear-gradient(155deg,#f8fcff,#cfe5f4);box-shadow:0 4px 0 #9ebbd0;color:#213754;text-align:left}
+.feature-grid button{cursor:pointer}.feature-grid button:active{transform:translateY(2px)}
+.feature-grid b,.mission-list b{font-size:13px;font-weight:1000}.feature-grid strong,.mission-list strong{font-size:11px;color:#a35e30}.feature-grid small,.mission-list small{font-size:10px;color:#52718c;line-height:1.35}
+.feature-note{margin:13px 0 0;padding:10px 12px;border-radius:10px;background:#dcebf4;color:#466681;font-size:10px;line-height:1.5;font-weight:800}
+.feature-balance{display:flex;gap:8px;justify-content:center;margin-bottom:12px}.feature-balance span{padding:8px 12px;border:2px solid #1e3454;border-radius:10px;background:#263e68;color:#fff;font-weight:1000}
+.mission-list{display:flex;flex-direction:column;gap:9px}.mission-list article{padding:12px 14px}.mission-track{margin:0}.mission-track i{display:block;height:100%;background:linear-gradient(90deg,#70d8ed,#8de8b1)}
+.event-banner{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:11px;padding:22px 12px;border:3px solid #172a49;border-radius:16px;background:radial-gradient(circle at 50% 0,#9e8afa,#263d73);color:#fff;text-shadow:0 2px #1b2d50}.event-banner span{font-size:30px;color:#ffe17a}.event-banner b{font-size:20px}.event-banner small{font-size:11px;color:#d4eaff}
+.result-mode .lobby-topbar,.result-mode .lobby-nav,.result-mode .panel,.result-mode .lobby-footer{display:none}
+.result-panel{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,92vw);padding:24px;border:4px solid #142643;border-radius:25px;background:linear-gradient(160deg,#fff3c6,#e7f6ff);box-shadow:0 9px 0 #101f3b,0 0 0 3px #ffffffaa inset,0 24px 60px #04152caa;text-align:center;color:#1d3150}
+.result-kicker{font-size:9px;font-weight:1000;letter-spacing:2px;color:#52728d}.result-crown{margin:8px auto 0;color:#f1b73f;font-size:40px;text-shadow:0 3px #9a6034}
+.result-panel h2{margin:0;color:#ffc343;font-size:48px;font-weight:1000;-webkit-text-stroke:2px #253b5c;text-shadow:0 5px #1b2d4c,0 8px 0 #d18e38}
+.result-panel p{color:#54718c;font-size:12px;font-weight:900}
+.result-score{display:flex;align-items:center;justify-content:center;gap:23px;margin:17px 0;padding:14px;border:3px solid #1a3153;border-radius:15px;background:linear-gradient(180deg,#304c77,#1b3158);color:#fff}
+.result-score span{display:flex;flex-direction:column;gap:2px}.result-score b{font-size:32px}.result-score small{font-size:9px;color:#c6dcee}.result-score span:first-child b{color:#84e6ff}.result-score span:last-child b{color:#ff9cb2}.result-score i{font-style:normal;color:#ffdf7c;font-weight:1000;font-size:24px}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.result-stats div{padding:10px 5px;border:2px solid #263d60;border-radius:12px;background:#f6fbff}.result-stats b{display:block;font-size:21px;color:#263b5e}.result-stats small{font-size:10px;color:#67849a;font-weight:900}
+.result-actions{display:flex;gap:10px;margin-top:17px}.result-actions button{flex:1;padding:12px;border:3px solid #172946;border-radius:12px;background:linear-gradient(#6bbde8,#2d76b6);box-shadow:0 4px 0 #172846;color:#fff;font-weight:1000}.result-actions button:last-child{background:linear-gradient(#fff09a,#ffc13d);color:#263754}
+@media(max-width:1050px){
+ .lobby-topbar{left:9px;right:9px;gap:7px;padding:6px 8px}.game-mark{min-width:130px}.game-mark b{font-size:20px}.profile-pill{min-width:125px}.resource{min-width:70px;padding:6px 7px;gap:4px}.resource-rack{gap:5px}
+ .lobby-nav{left:9px}.lobby-nav button{width:64px;height:63px}
+ .panel{right:12px;width:min(390px,43vw);padding:16px 13px}
+ .lobby-footer{left:82px;width:min(510px,48vw)}
+}
+@media(max-width:760px){
+ .overlay{overflow:auto;display:block;padding:0 0 12px;background:linear-gradient(180deg,#0d2a50bb,#122746e9 70%),url('./assets/seastars-lobby.svg') center/cover no-repeat}
+ .overlay:before{position:fixed}
+ .lobby-topbar{position:sticky;top:6px;left:auto;right:auto;margin:6px 7px 0;height:56px;gap:5px;padding:5px 7px;border-radius:14px}
+ .game-mark{min-width:95px;gap:5px}.mark-star{width:33px;height:33px;font-size:23px;border-radius:10px}.game-mark b{font-size:15px}.game-mark small{font-size:7px;letter-spacing:1.5px}
+ .profile-pill{min-width:0;padding:4px 6px;gap:5px}.profile-avatar{width:28px;height:28px;font-size:17px}.profile-pill b{font-size:8px}.profile-pill small{font-size:7px}
+ .resource-rack{gap:3px}.resource{min-width:0;padding:5px 5px;font-size:9px;gap:3px;border-radius:8px}.resource-gem,.resource-coin,.resource-crystal{font-size:12px}.resource i{display:none}
+ .top-icons{gap:3px}.top-icons button{width:29px;height:30px;font-size:15px;border-radius:8px}
+ .lobby-nav{position:relative;top:auto;left:auto;bottom:auto;flex-direction:row;justify-content:center;gap:5px;margin:9px 7px 0}
+ .lobby-nav button{width:auto;flex:1;height:48px;gap:0;border-radius:10px}.lobby-nav button span{font-size:16px}.lobby-nav button b{font-size:8px}.lobby-nav button em{width:15px;height:15px;font-size:8px;line-height:11px}
+ .panel{position:relative;top:auto;right:auto;bottom:auto;width:calc(100% - 18px);max-height:none;margin:10px auto;padding:15px 11px;transform:none;border-radius:19px}
+ .season-ribbon{font-size:8px;padding:4px 9px;margin-bottom:4px}.logo{font-size:31px}.panel h2{font-size:14px;padding:5px 10px}.sub{font-size:10px;margin:4px auto 6px}
+ .pick-title{font-size:10px;margin:7px 0 5px}.pickers{gap:5px}.pick{padding:6px 3px 6px;border-width:2px}.pick .hero-art{height:84px;border-radius:9px}.pick strong{font-size:11px}.pick small{font-size:8px}.pick-power{font-size:6px;padding:3px 4px}.pick-power b{font-size:9px}
+ .pick-info{font-size:9px;margin:6px auto 4px}.mode-strip{margin:5px auto 0;padding:6px 7px}.mode-gem{width:25px;height:25px;font-size:15px}.mode-strip b{font-size:9px}.mode-strip small{font-size:8px}
+ .btn{margin-top:8px;padding:10px 12px;font-size:16px}.small{margin-top:7px;font-size:8px}
+ .lobby-footer{position:relative;left:auto;bottom:auto;width:calc(100% - 18px);margin:9px auto;gap:6px}.pass-card,.mode-card{padding:7px 8px;border-width:2px;border-radius:11px;gap:6px}.pass-icon{width:32px;height:32px;font-size:20px}.pass-copy b,.mode-card b{font-size:10px}.pass-copy small,.mode-card small{font-size:8px}.pass-track{height:6px}.pass-card>strong{font-size:10px}.mode-card{width:42%}.mode-thumb{width:31px;height:31px;font-size:20px}
+ .feature-card{padding:21px 14px}.feature-grid{gap:6px}.feature-grid article,.feature-grid button{padding:10px 7px}.feature-grid b{font-size:10px}.feature-grid strong{font-size:9px}.feature-grid small{font-size:8px}
+ .result-panel{position:fixed;top:50%;padding:19px 14px}.result-panel h2{font-size:42px}
+}
 </style></head><body>
-<div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">FIRST TO 5</small></div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div></div>
+<div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
 <div class="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="acts"><div class="act skill" id="skill">SKILL</div><div class="act" id="fire">FIRE</div></div></div>
-<div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="panel"><div class="season-ribbon"><span>★</span> SEASON 01 <b>·</b> STAR ARENA <span>★</span></div><div class="logo"><span>씨스타즈</span><small>SEA STARS</small></div><h2 id="headline">3 VS 3 <em>·</em> STAR ARENA</h2><p class="sub" id="desc">아군 히어로들과 팀을 이루고 먼저 5점을 얻어 승리하세요!</p><div class="pick-title"><span>✦</span> 전투에 참가할 히어로 선택 <span>✦</span></div><div class="pickers" id="pickers"><button class="pick selected" data-hero="scout" aria-pressed="true"><span class="hero-art art-spark" aria-hidden="true"></span><strong>스파크</strong><small>돌격형<br>빠른 연사 · 대시</small><span class="pick-power">POWER <b>07</b></span></button><button class="pick" data-hero="tank" aria-pressed="false"><span class="hero-art art-bolt" aria-hidden="true"></span><strong>볼트</strong><small>탱커형<br>강한 포탄 · 충격파</small><span class="pick-power">POWER <b>07</b></span></button><button class="pick" data-hero="medic" aria-pressed="false"><span class="hero-art art-lumi" aria-hidden="true"></span><strong>루미</strong><small>지원형<br>빠른 사격 · 팀 회복</small><span class="pick-power">POWER <b>07</b></span></button></div><div class="pick-info" id="pickInfo">빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.</div><div class="mode-strip"><span class="mode-gem">◆</span><div><b>젬 그랩 · 산호 요새</b><small>3 VS 3 · 먼저 5점 획득</small></div><span class="mode-star">★</span></div><button class="btn" id="start" type="button"><span>★</span> 전투 시작 <b>➜</b></button><div class="small">3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div></div></div>
+<div class="toast" id="toast"></div><div class="overlay" id="overlay">
+ <header class="lobby-topbar">
+  <div class="game-mark"><span class="mark-star">★</span><div><b>씨스타즈</b><small>SEA STARS</small></div></div>
+  <div class="profile-pill"><div class="profile-avatar">★</div><div><b>SEA PLAYER</b><small>리그 08 · 트로피 <strong>3,240</strong></small></div></div>
+  <div class="resource-rack"><div class="resource"><span class="resource-gem">◆</span><b class="gems-value">120</b><i>+</i></div><div class="resource"><span class="resource-coin">★</span><b class="coins-value">5,860</b><i>+</i></div><div class="resource"><span class="resource-crystal">✦</span><b>340</b><i>+</i></div></div>
+  <div class="top-icons"><button type="button" data-feature="messages" aria-label="우편">✉<em>1</em></button><button type="button" data-feature="settings" aria-label="설정">⚙</button></div>
+ </header>
+ <nav class="lobby-nav" aria-label="메인 메뉴">
+  <button type="button" data-feature="shop"><span>▣</span><b>상점</b></button>
+  <button type="button" data-feature="brawlers"><span>✦</span><b>히어로</b></button>
+  <button type="button" data-feature="missions"><span>☷</span><b>임무</b><em>3</em></button>
+  <button type="button" data-feature="events"><span>🎁</span><b>이벤트</b></button>
+  <button type="button" data-feature="skins"><span>✧</span><b>스킨</b></button>
+  <button type="button" data-feature="maps"><span>◈</span><b>맵 선택</b></button>
+ </nav>
+ <div class="panel">
+  <div class="season-ribbon"><span>★</span> SEASON 01 <b>·</b> STAR ARENA <span>★</span></div>
+  <div class="logo"><span>씨스타즈</span><small>SEA STARS</small></div>
+  <h2 id="headline">3 VS 3 <em>·</em> STAR ARENA</h2>
+  <p class="sub" id="desc">히어로를 선택하고 산호 요새에서 보석 쟁탈전에 참가하세요!</p>
+  <div class="pick-title"><span>✦</span> 전투에 참가할 히어로 <span>✦</span></div>
+  <div class="pickers" id="pickers">
+   <button class="pick selected" data-hero="scout" aria-pressed="true"><span class="hero-art art-spark" aria-hidden="true"></span><strong>스파크</strong><small>돌격형<br>빠른 연사 · 대시</small><span class="pick-power">POWER <b>07</b></span></button>
+   <button class="pick" data-hero="tank" aria-pressed="false"><span class="hero-art art-bolt" aria-hidden="true"></span><strong>볼트</strong><small>탱커형<br>강한 포탄 · 충격파</small><span class="pick-power">POWER <b>07</b></span></button>
+   <button class="pick" data-hero="medic" aria-pressed="false"><span class="hero-art art-lumi" aria-hidden="true"></span><strong>루미</strong><small>지원형<br>빠른 사격 · 팀 회복</small><span class="pick-power">POWER <b>07</b></span></button>
+  </div>
+  <div class="pick-info" id="pickInfo">빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.</div>
+  <div class="mode-strip"><span class="mode-gem">◆</span><div><b id="modeName">젬 그랩 · 산호 요새</b><small id="modeDesc">3 VS 3 · 보석 10개를 먼저 모으세요</small></div><span class="mode-star">★</span></div>
+  <button class="btn" id="start" type="button"><span>★</span> 전투 시작 <b>➜</b></button>
+  <div class="small">3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div>
+ </div>
+ <section class="lobby-footer">
+  <div class="pass-card"><div class="pass-icon">★</div><div class="pass-copy"><b>스타 패스</b><small>시즌 보상 진행도</small><div class="pass-track"><i></i></div></div><strong>420 <small>/ 500</small></strong></div>
+  <div class="mode-card"><div class="mode-thumb">◆</div><div><b>보석 쟁탈전</b><small id="footerMapName">산호 요새 · 3 VS 3</small></div><span>i</span></div>
+ </section>
+ <div class="feature-modal" id="featureModal" hidden>
+  <div class="feature-card"><button type="button" class="feature-close" data-close-feature aria-label="닫기">✕</button><div class="feature-kicker">SEA STARS · COMMAND CENTER</div><h2 id="featureTitle">메뉴</h2><div id="featureContent"></div></div>
+ </div>
+ <div class="result-panel" id="resultPanel" hidden>
+  <div class="result-kicker">SEA STARS · MATCH REPORT</div><div class="result-crown">♛</div><h2 id="resultTitle">승리!</h2><p id="resultSub">산호 요새 보석 쟁탈전</p>
+  <div class="result-score"><span><b id="resultBlue">0</b><small>BLUE GEMS</small></span><i>:</i><span><b id="resultRed">0</b><small>RED GEMS</small></span></div>
+  <div class="result-stats"><div><b id="resultKills">0</b><small>내 처치</small></div><div><b id="resultTrophies">+8</b><small>트로피</small></div><div><b id="resultReward">+30</b><small>코인</small></div></div>
+  <div class="result-actions"><button type="button" id="resultLobby">로비로</button><button type="button" id="resultReplay">다시 플레이</button></div>
+ </div>
+</div>
 <script>
 (()=>{
  let selected=window.__seastarsSelectedHero||'scout', startGame=null, pending=false;
@@ -171,6 +309,7 @@ body{background:#153a5b}
   });
   const info=document.getElementById('pickInfo');
   if(info) info.textContent=descriptions[selected]||'';
+  if(window.__seastarsUpdateHero)window.__seastarsUpdateHero(selected);
  }));
  const start=document.getElementById('start');
  const desc=document.getElementById('desc');
@@ -184,6 +323,43 @@ body{background:#153a5b}
   start.textContent='연결 중...';
   if(desc) desc.textContent='게임 엔진을 연결하고 있습니다. 연결되면 자동으로 시작됩니다.';
  });
+ const featureModal=document.getElementById('featureModal');
+ const featureTitle=document.getElementById('featureTitle');
+ const featureContent=document.getElementById('featureContent');
+ const featureViews={
+  shop:{title:'스타 상점',html:'<div class="feature-balance"><span>◆ 보석 120</span><span>★ 코인 5,860</span></div><div class="feature-grid"><article><b>일일 보급 상자</b><strong>무료</strong><small>일일 보상 · 테스트 모드</small></article><article><b>스타 코인 묶음</b><strong>2,000 ★</strong><small>상점 UI 미리보기</small></article><article><b>보석 보급 팩</b><strong>120 ◆</strong><small>상점 UI 미리보기</small></article></div><p class="feature-note">현재 상점은 디자인 미리보기입니다. 실제 결제와 서버 재화 연동은 연결되어 있지 않습니다.</p>'},
+  brawlers:{title:'히어로 컬렉션',html:'<div class="feature-grid"><button data-pick="scout"><b>⚡ 스파크</b><strong>POWER 07</strong><small>돌격형 · 빠른 연사와 대시</small></button><button data-pick="tank"><b>🛡 볼트</b><strong>POWER 07</strong><small>탱커형 · 포탄과 충격파</small></button><button data-pick="medic"><b>💚 루미</b><strong>POWER 07</strong><small>지원형 · 회복 파동</small></button></div><p class="feature-note">보유 히어로 3 / 3 · 카드를 선택하면 로비 캐릭터와 출전 히어로가 바뀝니다.</p>'},
+  missions:{title:'오늘의 임무',html:'<div class="mission-list"><article><b>전투 참가</b><small>한 번의 전투에 참가하세요</small><div class="mission-track"><i style="width:0%"></i></div><strong>0 / 1 · ★ 20</strong></article><article><b>보석 수집</b><small>전투에서 보석을 모으세요</small><div class="mission-track"><i style="width:0%"></i></div><strong>0 / 10 · ★ 30</strong></article><article><b>특수 능력 사용</b><small>스킬을 3회 사용하세요</small><div class="mission-track"><i style="width:0%"></i></div><strong>0 / 3 · ★ 25</strong></article></div><p class="feature-note">임무 진행도와 보상 수령은 서버 저장 기능이 연결되면 활성화됩니다.</p>'},
+  events:{title:'스타 페스티벌',html:'<div class="event-banner"><span>✦</span><b>산호 요새 챌린지</b><small>보석을 모으고 팀의 승리를 이끄세요!</small></div><div class="feature-grid"><article><b>오늘의 모드</b><strong>젬 그랩</strong><small>3 VS 3 · 먼저 10개</small></article><article><b>주간 도전</b><strong>진행 예정</strong><small>새로운 전장과 보상</small></article></div>'},
+  skins:{title:'히어로 스킨',html:'<div class="feature-grid skin-grid"><button data-skin="classic"><b>클래식</b><strong>기본 스킨</strong><small>오리지널 팀 컬러</small></button><button data-skin="neon"><b>네온 서퍼</b><strong>무료 미리보기</strong><small>아쿠아 블루 · 민트</small></button><button data-skin="sunset"><b>선셋 스타</b><strong>무료 미리보기</strong><small>퍼플 · 핑크 · 골드</small></button></div><p class="feature-note">선택한 스킨 색상은 다음 전투와 로비의 선택 히어로에 적용됩니다.</p>'},
+  maps:{title:'전장 선택',html:'<div class="feature-grid map-grid"><button data-map="coral"><b>산호 요새</b><strong>현재 전장</strong><small>초원 · 산호 · 수정</small></button><button data-map="starlight"><b>별빛 해변</b><strong>컬러 테마</strong><small>바다 · 모래 · 노을</small></button><button data-map="crystal"><b>크리스탈 정원</b><strong>컬러 테마</strong><small>보라빛 수정 · 청록 안개</small></button></div><p class="feature-note">전장을 선택하면 바닥과 하늘, 조명이 선택한 테마에 맞게 바뀝니다.</p>'},
+  messages:{title:'우편함',html:'<div class="mission-list"><article><b>SEA STARS에 오신 것을 환영합니다!</b><small>첫 출전을 준비하세요.</small><strong>안내 메시지</strong></article><article><b>시즌 01 업데이트</b><small>산호 요새와 젬 그랩 모드가 열렸습니다.</small><strong>시스템</strong></article></div>'},
+  settings:{title:'설정',html:'<div class="mission-list"><article><b>그래픽 품질</b><small>고품질 3D · 소프트 섀도우</small><strong>HIGH</strong></article><article><b>조작</b><small>PC 키보드·마우스 / 모바일 터치</small><strong>자동 감지</strong></article><article><b>온라인 기능</b><small>현재 AI 봇 대전 버전</small><strong>오프라인 매치</strong></article></div>'}
+ };
+ function openFeature(key){
+  const view=featureViews[key];if(!view)return;
+  featureTitle.textContent=view.title;featureContent.innerHTML=view.html;featureModal.hidden=false;
+  featureContent.querySelectorAll('[data-pick]').forEach(btn=>btn.addEventListener('click',()=>{
+   const target=document.querySelector('.pick[data-hero="'+btn.dataset.pick+'"]');
+   if(target)target.click();featureModal.hidden=true;
+  }));
+  featureContent.querySelectorAll('[data-skin]').forEach(btn=>btn.addEventListener('click',()=>{
+   if(window.__seastarsSetSkin)window.__seastarsSetSkin(btn.dataset.skin);
+   featureModal.hidden=true;
+  }));
+  featureContent.querySelectorAll('[data-map]').forEach(btn=>btn.addEventListener('click',()=>{
+   if(window.__seastarsSetMap)window.__seastarsSetMap(btn.dataset.map);
+   const name={coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[btn.dataset.map];
+   document.getElementById('modeName').textContent='젬 그랩 · '+name;
+   document.getElementById('footerMapName').textContent=name+' · 3 VS 3';
+   featureModal.hidden=true;
+  }));
+ }
+ document.querySelectorAll('[data-feature]').forEach(btn=>btn.addEventListener('click',()=>openFeature(btn.dataset.feature)));
+ document.querySelectorAll('[data-close-feature]').forEach(btn=>btn.addEventListener('click',()=>featureModal.hidden=true));
+ featureModal.addEventListener('click',e=>{if(e.target===featureModal)featureModal.hidden=true});
+ document.getElementById('resultReplay').addEventListener('click',()=>{document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');start.click()});
+ document.getElementById('resultLobby').addEventListener('click',()=>{document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode')});
  const showLoadError=message=>{
   if(startGame)return;
   pending=false;
@@ -278,6 +454,8 @@ for(let i=0;i<520;i++){
 const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;floorTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const floorGeo=new THREE.BoxGeometry(30,.5,22);
 const floorSide=mat(0x639b78,.88),floorTop=new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0});
+const MAP_THEMES={coral:{floor:0xffffff,side:0x639b78,base:0x245e64,sky:0x8fd5d6,fog:0x8fd5d6,sun:0xfff2d8,rim:0x62dcff,grid:0x438c75},starlight:{floor:0xe6b9a0,side:0x9c6e68,base:0x513d68,sky:0x7c9de0,fog:0x7c9de0,sun:0xffcc9c,rim:0xff9acb,grid:0xa477aa},crystal:{floor:0xc4dfe4,side:0x5d91a6,base:0x234d73,sky:0x6dacc4,fog:0x6dacc4,sun:0xd6f6ff,rim:0x9c8bff,grid:0x59b7ba}};
+function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.color.setHex(t.floor);floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid)}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(30,30,0x438c75,0x4b9b78);grid.position.y=-.043;grid.material.transparent=true;grid.material.opacity=.16;grid.material.depthWrite=false;scene.add(grid);
 function arenaDecor(){
@@ -357,7 +535,8 @@ function block(x,z,w,d,h=1.3,m=mat(0x588b79)){
 }
 [[-6,-3,3,1.2],[-6,3,3,1.2],[6,-3,3,1.2],[6,3,3,1.2],[0,-6,3,1.2],[0,6,3,1.2],[-10,0,1,4],[10,0,1,4]].forEach(a=>block(...a));
 [[-3,0],[3,0],[-9,-7],[9,7],[-9,7],[9,-7]].forEach(([x,z])=>block(x,z,1,1,1,mat(0xd5a66c,.76)));
-const HEROES={scout:{name:'스파크',emoji:'⚡',role:'돌격형',hp:100,speed:5.8,damage:22,fireRate:.34,bulletSpeed:15,bulletRadius:.17,skillLabel:'DASH',skillCooldown:6,info:'빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.'},tank:{name:'볼트',emoji:'🛡️',role:'탱커형',hp:155,speed:4.2,damage:38,fireRate:.72,bulletSpeed:10,bulletRadius:.28,skillLabel:'SLAM',skillCooldown:7,info:'튼튼한 체력과 강한 포탄으로 적진을 흔듭니다.'},medic:{name:'루미',emoji:'💚',role:'지원형',hp:110,speed:5,damage:16,fireRate:.28,bulletSpeed:14,bulletRadius:.14,skillLabel:'HEAL',skillCooldown:8,info:'빠른 에너지탄으로 견제하고 주변 아군을 회복합니다.'}};let selectedHero=window.__seastarsSelectedHero||'scout';const actors=[],bullets=[],keys={},effects=[],lobbyHeroes=[];let player,blue=0,red=0,game=false,mouseDown=false,fireHeld=false,cameraShake=0,lowHealthWas=false;const aim=new THREE.Vector3(0,0,0),pointer=new THREE.Vector2(),ray=new THREE.Raycaster(),touch={x:0,y:0};
+const SKIN_PALETTES={neon:{primary:0x168db7,light:0x8af3e3,glow:0x32dcf6},sunset:{primary:0xb34d9a,light:0xffb0ad,glow:0xffcb66}};let selectedSkin='classic',selectedMap='coral';
+const HEROES={scout:{name:'스파크',emoji:'⚡',role:'돌격형',hp:100,speed:5.8,damage:22,fireRate:.34,bulletSpeed:15,bulletRadius:.17,skillLabel:'DASH',skillCooldown:6,info:'빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.'},tank:{name:'볼트',emoji:'🛡️',role:'탱커형',hp:155,speed:4.2,damage:38,fireRate:.72,bulletSpeed:10,bulletRadius:.28,skillLabel:'SLAM',skillCooldown:7,info:'튼튼한 체력과 강한 포탄으로 적진을 흔듭니다.'},medic:{name:'루미',emoji:'💚',role:'지원형',hp:110,speed:5,damage:16,fireRate:.28,bulletSpeed:14,bulletRadius:.14,skillLabel:'HEAL',skillCooldown:8,info:'빠른 에너지탄으로 견제하고 주변 아군을 회복합니다.'}};let selectedHero=window.__seastarsSelectedHero||'scout';const actors=[],bullets=[],keys={},effects=[],lobbyHeroes=[],gems=[];let player,blue=0,red=0,playerKills=0,botKills=0,gemSpawnTimer=1.3,game=false,mouseDown=false,fireHeld=false,cameraShake=0,lowHealthWas=false;const aim=new THREE.Vector3(0,0,0),pointer=new THREE.Vector2(),ray=new THREE.Raycaster(),touch={x:0,y:0};
 function createGLBHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
  const model=heroGLBTemplates[role].clone(true);
@@ -375,6 +554,11 @@ function createGLBHero(team,idx,me,role,cfg){
      if(clone.name==='TEAM_PRIMARY'){clone.color.setHex(0xd64e65);clone.emissive?.setHex(0x541321)}
      else if(clone.name==='TEAM_LIGHT'){clone.color.setHex(0xffa2b1);clone.emissive?.setHex(0x6b1f32)}
      else if(clone.name==='GLOW'){clone.color.setHex(0xff91a5);clone.emissive?.setHex(0x96344c)}
+    }else if(me&&SKIN_PALETTES[selectedSkin]){
+     const palette=SKIN_PALETTES[selectedSkin];
+     if(clone.name==='TEAM_PRIMARY'){clone.color.setHex(palette.primary);clone.emissive?.setHex(palette.primary)}
+     else if(clone.name==='TEAM_LIGHT'){clone.color.setHex(palette.light)}
+     else if(clone.name==='GLOW'){clone.color.setHex(palette.glow);clone.emissive?.setHex(palette.glow)}
     }
     materials.set(m,clone);
    }
@@ -530,11 +714,54 @@ function floatText(pos,label,color='#ffffff'){const canvas=document.createElemen
 function tickEffects(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;const t=1-Math.max(0,e.life)/e.maxLife;if(e.type==='particle'){e.v.y-=e.gravity*dt;e.mesh.position.addScaledVector(e.v,dt);e.mesh.scale.multiplyScalar(Math.max(.01,1-dt*2.5));e.mesh.rotation.x+=e.spin*dt;e.mesh.rotation.y+=e.spin*.7*dt;e.mesh.material.opacity=Math.max(0,1-t)}else if(e.type==='impact'){const s=(.25+t*1.65)*e.size;e.mesh.scale.set(s,s,1);e.mesh.position.y+=dt*.38;e.material.opacity=Math.max(0,1-t*t);e.material.rotation=t*.12}else if(e.type==='ring'){e.mesh.scale.setScalar(.2+t*e.radius);e.mesh.material.opacity=Math.max(0,.85*(1-t))}else if(e.type==='text'){e.mesh.position.y+=dt*1.15;e.mesh.material.opacity=Math.max(0,1-t);e.mesh.scale.set(1.55+t*.35,.78+t*.18,1)}if(e.life<=0){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='particle')e.mesh.material.dispose();effects.splice(i,1)}}}
 function clearEffects(){for(const e of effects){scene.remove(e.mesh);if(e.type==='ring'){e.mesh.geometry.dispose();e.mesh.material.dispose()}if(e.type==='text'){e.texture.dispose();e.material.dispose()}if(e.type==='impact'){e.texture.dispose();e.material.dispose()}if(e.type==='particle')e.mesh.material.dispose()}effects.length=0}
 function dispose3D(o){scene.remove(o);o.traverse?.(x=>{x.geometry?.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material?.dispose()})}
-function reset(){clearEffects();cameraShake=0;actors.splice(0).forEach(a=>dispose3D(a.g));bullets.splice(0).forEach(b=>dispose3D(b.mesh));lowHealthWas=false;document.getElementById('dangerVignette').classList.remove('show');document.querySelector('.hp').classList.remove('danger');blue=red=0;document.getElementById('blue').textContent=0;document.getElementById('red').textContent=0;player=hero(0,0,true,selectedHero);player.g.position.set(-8,0,0);actors.push(player);const allyRoles=selectedHero==='scout'?['tank','medic']:selectedHero==='tank'?['scout','medic']:['scout','tank'];for(let i=0;i<2;i++){const a=hero(0,i,false,allyRoles[i]);a.g.position.set(-7,0,i?5:-5);actors.push(a)}const enemyRoles=['scout','tank','medic'];for(let i=0;i<3;i++){const a=hero(1,i,false,enemyRoles[i]);a.g.position.set(7,0,(i-1)*5);actors.push(a)}document.getElementById('heroName').textContent=HEROES[selectedHero].emoji+' '+HEROES[selectedHero].name+' · '+HEROES[selectedHero].role;}
+function spawnGem(){
+ const g=new THREE.Group();
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.44,18,14),new THREE.MeshBasicMaterial({color:0x9e6bff,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false}));
+ const gemMat=new THREE.MeshStandardMaterial({color:0xc58cff,emissive:0x7a36dd,emissiveIntensity:1.05,roughness:.18,metalness:.15});
+ const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.31,1),gemMat);gem.castShadow=true;gem.position.y=.52;gem.scale.set(.86,1.25,.86);
+ const base=new THREE.Mesh(new THREE.TorusGeometry(.37,.035,8,32),new THREE.MeshStandardMaterial({color:0xe5caff,emissive:0x8b5ae6,emissiveIntensity:.65,roughness:.3}));
+ base.rotation.x=Math.PI/2;base.position.y=.15;
+ g.add(glow,gem,base);g.position.set((Math.random()-.5)*4.5,.03,(Math.random()-.5)*4.5);
+ scene.add(g);gems.push({mesh:g,phase:Math.random()*6,core:gem});
+}
+function clearGems(){gems.splice(0).forEach(g=>dispose3D(g.mesh))}
+function updateGems(dt){
+ gemSpawnTimer-=dt;
+ if(gemSpawnTimer<=0&&gems.length<7){spawnGem();gemSpawnTimer=2.15}
+ for(let i=gems.length-1;i>=0;i--){
+  const gem=gems[i];gem.phase+=dt*2.7;gem.mesh.position.y=.04+Math.sin(gem.phase)*.13;gem.core.rotation.y+=dt*1.5;
+  const carrier=actors.find(a=>a.alive&&a.g.position.distanceTo(gem.mesh.position)<.98);
+  if(!carrier)continue;
+  if(carrier.team===0)blue++;else red++;
+  document.getElementById('blue').textContent=blue;document.getElementById('red').textContent=red;
+  burst(gem.mesh.position,carrier.team===0?0x70eaff:0xff85c2,10,2.2);
+  impactFx(gem.mesh.position,carrier.team===0?0x73ddff:0xff8fc0,.76);
+  floatText(carrier.g.position,'+1 GEM',carrier.team===0?'#9cf0ff':'#ffb0c7');
+  ringFx(carrier.g.position,carrier.team===0?0x73ddff:0xff8fc0,1.3);
+  dispose3D(gem.mesh);gems.splice(i,1);
+  if(blue>=10||red>=10){finishMatch(blue>=10?0:1);return}
+ }
+}
+function finishMatch(winner){
+ if(!game)return;
+ game=false;actors.forEach(a=>a.g.visible=false);lobbyHeroes.forEach(a=>a.g.visible=innerWidth>=900);
+ document.body.classList.remove('playing');
+ const won=winner===0,overlay=document.getElementById('overlay');
+ document.getElementById('resultTitle').textContent=won?'승리!':'패배';
+ document.getElementById('resultSub').textContent=({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[selectedMap]||'산호 요새')+' · 젬 그랩';
+ document.getElementById('resultBlue').textContent=blue;document.getElementById('resultRed').textContent=red;
+ document.getElementById('resultKills').textContent=playerKills;
+ document.getElementById('resultTrophies').textContent=won?'+8':'+2';
+ document.getElementById('resultReward').textContent=won?'+30':'+10';
+ document.getElementById('resultPanel').hidden=false;overlay.classList.add('result-mode');overlay.style.display='grid';
+ tone(won?880:140,.3,won?'sine':'triangle',.05,won?1.5:.6);
+ if(won){burst(new THREE.Vector3(0,1,0),0xffdc72,42,5);ringFx(new THREE.Vector3(0,0,0),0xffdc72,5)}
+}
+function reset(){clearEffects();clearGems();blue=red=0;gemSpawnTimer=1.2;playerKills=botKills=0;cameraShake=0;actors.splice(0).forEach(a=>dispose3D(a.g));bullets.splice(0).forEach(b=>dispose3D(b.mesh));lowHealthWas=false;document.getElementById('dangerVignette').classList.remove('show');document.querySelector('.hp').classList.remove('danger');blue=red=0;document.getElementById('blue').textContent=0;document.getElementById('red').textContent=0;document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');player=hero(0,0,true,selectedHero);player.g.position.set(-8,0,0);actors.push(player);const allyRoles=selectedHero==='scout'?['tank','medic']:selectedHero==='tank'?['scout','medic']:['scout','tank'];for(let i=0;i<2;i++){const a=hero(0,i,false,allyRoles[i]);a.g.position.set(-7,0,i?5:-5);actors.push(a)}const enemyRoles=['scout','tank','medic'];for(let i=0;i<3;i++){const a=hero(1,i,false,enemyRoles[i]);a.g.position.set(7,0,(i-1)*5);actors.push(a)}document.getElementById('heroName').textContent=HEROES[selectedHero].emoji+' '+HEROES[selectedHero].name+' · '+HEROES[selectedHero].role;spawnGem();spawnGem();}
 function setupLobbyShowcase(){
  if(lobbyHeroes.length)return;
  ['scout','tank','medic'].forEach((role,i)=>{
-  const a=hero(0,i,false,role);
+  const a=hero(0,i,role===selectedHero,role);
   a.lobbyIndex=i;
   a.g.position.set(-5+i*2.5,0,.75);
   a.g.rotation.y=0;
@@ -544,6 +771,7 @@ function setupLobbyShowcase(){
   lobbyHeroes.push(a);
  });
 }
+function rebuildLobbyShowcase(){lobbyHeroes.splice(0).forEach(a=>dispose3D(a.g));setupLobbyShowcase()}
 function animateLobbyShowcase(dt){
  const t=performance.now()*.001;
  lobbyHeroes.forEach((a,i)=>{
@@ -563,6 +791,9 @@ function animateLobbyShowcase(dt){
   }
  });
 }
+window.__seastarsUpdateHero=role=>{selectedHero=role;rebuildLobbyShowcase()};
+window.__seastarsSetSkin=id=>{selectedSkin=SKIN_PALETTES[id]?id:'classic';rebuildLobbyShowcase();showToast('스킨 적용: '+(id==='neon'?'네온 서퍼':id==='sunset'?'선셋 스타':'클래식'))};
+window.__seastarsSetMap=id=>{applyMapTheme(id);showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
 function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.55&&Math.abs(z-o.z)<o.d/2+.55)||Math.abs(x)>14||Math.abs(z)>10}
 function shoot(a){
  if(!game||!a.alive||a.cd>0)return;
@@ -584,7 +815,7 @@ function shoot(a){
  if(a===player)tone(520,.065,'square',.022,.72);
  bullets.push({mesh,dir:d,team:a.team,life:1.4,owner:a,damage:a.cfg.damage,speed:a.cfg.bulletSpeed,trail:0});
 }function skill(){if(!game||player.skill>0||!player.alive)return;const p=player.g.position;player.skill=player.cfg.skillCooldown;if(player.role==='scout'){player.dashDir.copy(player.dir);if(player.dashDir.length()<.1)player.dashDir.set(1,0,0);player.dashTimer=.34;player.invuln=.4;tone(720,.16,'sawtooth',.045,1.75);burst(p,0x8deaff,20,3.6);ringFx(p,0x8deaff,2.4);cameraShake=Math.max(cameraShake,.22);showToast('스파크 돌진!')}else if(player.role==='tank'){tone(190,.22,'triangle',.06,.42);ringFx(p,0xffcf74,3.7);actors.filter(a=>a.team!==0&&a.alive&&a.invuln<=0&&a.g.position.distanceTo(p)<3.7).forEach(a=>{a.h-=55;const push=new THREE.Vector3().subVectors(a.g.position,p);if(push.length()>.01)a.g.position.addScaledVector(push.normalize(),1.1);if(a.h<=0)kill(a,0)});showToast('볼트 충격파!')}else{tone(660,.18,'sine',.045,1.35);ringFx(p,0x83efb0,4.8);let healed=0;actors.filter(a=>a.team===0&&a.alive&&a.g.position.distanceTo(p)<4.8).forEach(a=>{const before=a.h;a.h=Math.min(a.maxHp,a.h+48);if(a.h>before)healed++});showToast(healed?'루미 회복 파동!':'회복할 아군이 가까이 없어요')}}
-function kill(a,k){tone(a===player?105:220,.19,'sawtooth',.045,.48);burst(a.g.position,a.team===0?0x62d6ff:0xff7088,24,4.2);impactFx(a.g.position,0xffe28a,1.65);ringFx(a.g.position,0xffe28a,2.8);floatText(a.g.position,'K.O.','#fff0a4');cameraShake=Math.max(cameraShake,a===player ? .34 : .18);a.alive=false;a.g.visible=false;if(k===0)blue++;else red++;document.getElementById('blue').textContent=blue;document.getElementById('red').textContent=red;showToast(k===0?'적 팀 격파!':(a===player?'쓰러졌어요! 잠시 후 다시 시작합니다':'아군이 쓰러졌어요!'));if(blue>=5||red>=5){game=false;actors.forEach(a=>a.g.visible=false);lobbyHeroes.forEach(a=>a.g.visible=innerWidth>=900);document.body.classList.remove('playing');document.getElementById('headline').textContent=blue>=5?'VICTORY!':'DEFEAT';document.getElementById('desc').textContent=blue>=5?'멋진 승리! 팀워크가 빛났어요.':'다시 도전해 보세요!';document.getElementById('start').textContent='다시 플레이';document.getElementById('overlay').style.display='grid'}}
+function kill(a,k){tone(a===player?105:220,.19,'sawtooth',.045,.48);burst(a.g.position,a.team===0?0x62d6ff:0xff7088,24,4.2);impactFx(a.g.position,0xffe28a,1.65);ringFx(a.g.position,0xffe28a,2.8);floatText(a.g.position,'K.O.','#fff0a4');cameraShake=Math.max(cameraShake,a===player ? .34 : .18);a.alive=false;a.g.visible=false;if(k===0)playerKills++;else botKills++;showToast(k===0?'적 팀 격파!':(a===player?'쓰러졌어요! 잠시 후 다시 시작합니다':'아군이 쓰러졌어요!'));}
 function respawn(a){a.h=a.maxHp;a.alive=true;a.invuln=1.35;a.g.visible=true;a.g.position.set(a.team===0?-8:8,0,[-5,0,5][Math.floor(Math.random()*3)]);burst(a.g.position,a.team===0?0x73ddff:0xff8e9e,16,2.8);ringFx(a.g.position,a.team===0?0x73ddff:0xff8e9e,2.1)}
 function rayAim(){ray.setFromCamera(pointer,camera);ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),aim)}
 renderer.domElement.addEventListener('pointermove',e=>{pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rayAim()});renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouseDown=true;shoot(player)}});addEventListener('pointerup',()=>mouseDown=false);
@@ -609,7 +840,7 @@ skillBtn.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;e.
 fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
 let last=performance.now();function update(dt){tickEffects(dt);cameraShake=Math.max(0,cameraShake-dt*1.8);if(!game)return;let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x,dz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+touch.y,v=new THREE.Vector3(dx,0,dz);if(v.length()>1)v.normalize();player.moving=v.length()>.08;const dashing=player.dashTimer>0;if(dashing){v.copy(player.dashDir);player.dashTimer=Math.max(0,player.dashTimer-dt);player.invuln=Math.max(player.invuln,.08)}let nx=player.g.position.x+v.x*player.speed*(dashing?2.8:1)*dt,nz=player.g.position.z+v.z*player.speed*(dashing?2.8:1)*dt;if(!blocked(nx,player.g.position.z))player.g.position.x=nx;if(!blocked(player.g.position.x,nz))player.g.position.z=nz;if(fireHeld){const targets=actors.filter(a=>a.team!==0&&a.alive);if(targets.length){targets.sort((a,b)=>a.g.position.distanceTo(player.g.position)-b.g.position.distanceTo(player.g.position));aim.copy(targets[0].g.position)}}const d=new THREE.Vector3(aim.x-player.g.position.x,0,aim.z-player.g.position.z);if(d.length()>.1){player.dir.copy(d.normalize());player.g.rotation.y=Math.atan2(player.dir.x,player.dir.z)}if(mouseDown||fireHeld)shoot(player);
 if(player.moving){player.dust=(player.dust||0)-dt;if(player.dust<=0){player.dust=.16;burst(player.g.position,0x9de9ff,2,.62)}}for(const a of actors){a.phase+=dt*5;a.g.position.y=a.alive?Math.sin(a.phase)*.045:0;a.g.rotation.z=a.moving?Math.sin(a.phase)*.07:0;a.attackTimer=Math.max(0,(a.attackTimer||0)-dt);a.hitTimer=Math.max(0,(a.hitTimer||0)-dt);if(a.glb&&a.rig){const stride=a.moving?Math.sin(a.phase*1.55)*.42:Math.sin(a.phase*.65)*.018,attack=a.attackTimer>0?-.34:0,hitPulse=Math.max(0,(a.hitTimer||0)/.22);a.modelHolder.rotation.z=(a.moving?Math.sin(a.phase)*.035:0)+(a.hitSide||1)*hitPulse*.065;a.modelHolder.rotation.x=hitPulse*.09;a.modelHolder.scale.set(1-hitPulse*.035,1+hitPulse*.045,1-hitPulse*.035);a.rig.leftLeg.rotation.x=stride;a.rig.rightLeg.rotation.x=-stride;a.rig.leftArm.rotation.x=-stride*.42+attack-hitPulse*.12;a.rig.rightArm.rotation.x=stride*.42+attack-hitPulse*.12;a.rig.head.rotation.z=Math.sin(a.phase*.55)*.025-(a.hitSide||1)*hitPulse*.05;}else{a.leftArm.rotation.z=-.22+(a.moving?Math.sin(a.phase)*.28:0);a.rightArm.rotation.z=.22-(a.moving?Math.sin(a.phase)*.28:0);a.leftBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase))* .12:0);a.rightBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase+Math.PI))* .12:0);a.bodyMesh.material.emissive.setHex(a.flash>0?0xffffff:0x000000);a.bodyMesh.material.emissiveIntensity=a.flash>0?1.15:0;}a.flash=Math.max(0,a.flash-dt);a.cd=Math.max(0,a.cd-dt);a.skill=Math.max(0,a.skill-dt);a.invuln=Math.max(0,a.invuln-dt);if(a.invuln>0)a.g.visible=Math.floor(a.invuln*12)%2===0;else a.g.visible=a.alive;if(a!==player&&a.alive){const es=actors.filter(e=>e.team!==a.team&&e.alive);if(es.length){const t=es.sort((x,y)=>x.g.position.distanceTo(a.g.position)-y.g.position.distanceTo(a.g.position))[0],q=new THREE.Vector3(t.g.position.x-a.g.position.x,0,t.g.position.z-a.g.position.z),dist=q.length();a.moving=dist>4;if(dist>4){q.normalize();const dash=a.dashTimer>0;if(dash){a.dashTimer=Math.max(0,a.dashTimer-dt);a.invuln=Math.max(a.invuln,.08)}const tx=a.g.position.x+q.x*a.speed*(dash?2.3:1)*dt,tz=a.g.position.z+q.z*a.speed*(dash?2.3:1)*dt;if(!blocked(tx,tz))a.g.position.set(tx,0,tz)}a.dir.copy(q.normalize());a.g.rotation.y=Math.atan2(a.dir.x,a.dir.z);if(a.role==='tank'&&dist<3.7&&a.skill<=0){a.skill=a.cfg.skillCooldown;ringFx(a.g.position,0xffcf74,3.5);actors.filter(e=>e.team!==a.team&&e.alive&&e.invuln<=0&&e.g.position.distanceTo(a.g.position)<3.5).forEach(e=>{e.h-=38;if(e.h<=0)kill(e,a.team)})}if(a.role==='medic'&&a.skill<=0){const hurt=actors.filter(e=>e.team===a.team&&e.alive&&e.h<e.maxHp-22&&e.g.position.distanceTo(a.g.position)<4.5);if(hurt.length){a.skill=a.cfg.skillCooldown;hurt.forEach(e=>e.h=Math.min(e.maxHp,e.h+30));ringFx(a.g.position,0x83efb0,3.2)}}if(a.role==='scout'&&dist>6.5&&dist<10&&a.skill<=0){a.skill=a.cfg.skillCooldown;a.dashTimer=.3}if(dist<10&&Math.random()<dt*1.5)shoot(a)}}}
-for(const b of [...bullets]){b.life-=dt;b.trail-=dt;b.mesh.position.addScaledVector(b.dir,b.speed*dt);if(b.trail<=0){b.trail=.075;burst(b.mesh.position,b.team===0?0xffd36b:0xff778e,1,.42)}const hit=actors.find(a=>a.alive&&a.team!==b.team&&a!==b.owner&&new THREE.Vector2(a.g.position.x-b.mesh.position.x,a.g.position.z-b.mesh.position.z).length()<.8);if(hit){if(hit.invuln<=0){hit.h-=b.damage;hit.flash=.16;hit.hitTimer=.22;hit.hitSide=b.dir.x>=0?1:-1;if(hit===player)tone(155,.08,'sawtooth',.035,.58);burst(hit.g.position,b.team===0?0xffd36b:0xff8094,9,2.1);impactFx(hit.g.position,b.team===0?0xffd36b:0xff8094,.92);ringFx(hit.g.position,b.team===0?0xffd36b:0xff8094,1.25);floatText(hit.g.position,'-'+b.damage,b.team===0?'#ffe18b':'#ff9aaa');if(hit===player)cameraShake=Math.max(cameraShake,.16);if(hit.h<=0)kill(hit,b.team)}dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)}else if(b.life<=0||blocked(b.mesh.position.x,b.mesh.position.z)){dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)}}
+updateGems(dt);for(const b of [...bullets]){b.life-=dt;b.trail-=dt;b.mesh.position.addScaledVector(b.dir,b.speed*dt);if(b.trail<=0){b.trail=.075;burst(b.mesh.position,b.team===0?0xffd36b:0xff778e,1,.42)}const hit=actors.find(a=>a.alive&&a.team!==b.team&&a!==b.owner&&new THREE.Vector2(a.g.position.x-b.mesh.position.x,a.g.position.z-b.mesh.position.z).length()<.8);if(hit){if(hit.invuln<=0){hit.h-=b.damage;hit.flash=.16;hit.hitTimer=.22;hit.hitSide=b.dir.x>=0?1:-1;if(hit===player)tone(155,.08,'sawtooth',.035,.58);burst(hit.g.position,b.team===0?0xffd36b:0xff8094,9,2.1);impactFx(hit.g.position,b.team===0?0xffd36b:0xff8094,.92);ringFx(hit.g.position,b.team===0?0xffd36b:0xff8094,1.25);floatText(hit.g.position,'-'+b.damage,b.team===0?'#ffe18b':'#ff9aaa');if(hit===player)cameraShake=Math.max(cameraShake,.16);if(hit.h<=0)kill(hit,b.team)}dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)}else if(b.life<=0||blocked(b.mesh.position.x,b.mesh.position.z)){dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)}}
 for(const a of actors){if(!a.alive){a.rt=(a.rt||2)-dt;if(a.rt<=0){a.rt=2;respawn(a)}}a.hp.scale.x=Math.max(.01,a.h/a.maxHp);a.hp.position.x=-.48*(1-a.h/a.maxHp);a.hp.material.color.setHSL(Math.max(0,Math.min(1,a.h/a.maxHp))*.333333,.82,.55)}const hpFill=document.getElementById('hp'),hpRatio=Math.max(0,player.h/player.maxHp),critical=hpRatio<=.3;hpFill.style.width=Math.max(0,Math.min(100,hpRatio*100))+'%';hpFill.style.setProperty('--hp-hue',String(Math.round(120*hpRatio)));hpFill.classList.toggle('low',critical);document.querySelector('.hp').classList.toggle('danger',critical);document.getElementById('dangerVignette').classList.toggle('show',critical);if(critical&&!lowHealthWas){showToast('위험! 체력이 30% 이하입니다');tone(185,.2,'sawtooth',.04,.8);cameraShake=Math.max(cameraShake,.12)}lowHealthWas=critical;document.getElementById('hptext').textContent=Math.max(0,Math.ceil(player.h))+' / '+player.maxHp;const skillLeft=Math.ceil(player.skill);skillBtn.textContent=player.skill>0?skillLeft+'s':player.cfg.skillLabel;skillBtn.classList.toggle('cooling',player.skill>0);if(skillStatus)skillStatus.textContent=player.skill>0?skillLeft+'s':'READY'}
 function loop(now){
  const dt=Math.min((now-last)/1000,.04);last=now;update(dt);animateLobbyShowcase(dt);
@@ -629,7 +860,7 @@ function loop(now){
  }
  if(cameraShake>0){camera.position.x+=(Math.random()-.5)*cameraShake;camera.position.y+=(Math.random()-.5)*cameraShake*.5;camera.position.z+=(Math.random()-.5)*cameraShake}
  renderer.render(scene,camera);requestAnimationFrame(loop)
-}window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
+}window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
 reset();actors.forEach(a=>a.g.visible=false);setupLobbyShowcase();requestAnimationFrame(loop);
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
