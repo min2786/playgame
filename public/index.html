@@ -570,7 +570,7 @@ const progressText=(id,g)=>{
 };
 
 /* ================= 화면 ================= */
-function show(v){['hub','home','study','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+function show(v){if(['hub','play','vsv','lobby'].includes(v)&&!gameAccessAllowed()){if(Store.me())denyGameAccess();v=Store.me()?'home':'who'}['hub','home','study','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 function render(){
   const p=Store.me();
   const tot=p?Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0):0;
@@ -632,7 +632,7 @@ $('newForm').onsubmit=e=>{e.preventDefault();const n=$('pname').value.trim();
   Store.create(n,pickAv);$('pname').value='';Sfx.tone([523,659,784]);render();show('home')};
 let recBack='home';$('recBack').onclick=()=>{render();show(recBack)};
 $('delBtn').onclick=()=>{const p=Store.me();if(!p)return;const ad=Adm.admins();if(ad.length&&!p.admin){modal('관리자만 지울 수 있어요','관리자로 정해진 회원으로 바꿔서 지워 주세요.',[{label:'알겠어요',primary:true}]);return}if(p.admin&&ad.length<2){modal('지울 수 없어요','마지막 관리자는 지울 수 없어요. 다른 관리자를 먼저 정해 주세요.',[{label:'알겠어요',primary:true}]);return}modal('회원증을 지울까요?',`${p.name}의 점수와 진행이 모두 지워져요.\n지운 기록은 되돌릴 수 없어요.`,[{label:'지우기',primary:true,onClick:()=>{Store.remove(Store.cur);render();openWho()}},{label:'그만두기'}])};
-$('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return;if(!Store.me()){openWho();return}if(b.dataset.g==='seastars'){location.href='playgames/seastars/';return}openGame(b.dataset.g)};
+$('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return;if(!gameAccessAllowed()){denyGameAccess();return}if(b.dataset.g==='seastars'){location.href='playgames/seastars/';return}openGame(b.dataset.g)};
 
 /* ================= 게임 실행 ================= */
 window.ChoiGames=window.ChoiGames||{};
@@ -662,11 +662,11 @@ const ptChip=()=>Pts.on()?`<em class="ptchip" aria-label="내 포인트"><svg vi
 function renderHome(){
   const p=Store.me(),h=$('home');
   if(!p){h.innerHTML='';return}
-  const m=Pts.on()?MODE_NAME[Pts.st().mode]:null;
+  const m=Pts.on()?MODE_NAME[Pts.st().mode]:null,playable=gameAccessAllowed(p);
   h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button>${p.admin?'<button class="hsm rep" id="hRep">학습 리포트</button>':''}</div></div>
 <div class="hq">어디로 갈까요?</div>
 <button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>문제를 풀어 포인트를 모아요</span></span></button>
-<button class="hbig game" id="hGame"><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'}</span></span></button></div>`;
+<button class="hbig game" id="hGame" ${playable?'':'disabled title="관리자가 인우 모드 또는 아인이 모드를 설정해야 게임을 이용할 수 있어요."'}><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${playable?(Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'):'관리자에게 모드 설정을 요청해 주세요.'}</span></span></button></div>`;
 }
 $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='hWho')openWho();
@@ -738,6 +738,14 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       Sfx.tone([523,659],.08,'triangle',.1);this.panel()});
   }
 };
+function gameAccessAllowed(p=Store.me()){
+  if(!p)return false;
+  if(p.admin)return !Adm.need(Store.cur);
+  return ['inwoo','ain'].includes(p.study?.mode);
+}
+function denyGameAccess(){
+  modal('게임 이용이 제한되어 있어요','게임장과 모든 게임은 관리자 또는 인우 모드·아인이 모드가 지정된 회원만 이용할 수 있어요.\\n모드가 없는 회원은 관리자에게 모드 설정을 요청해 주세요.',[{label:'확인',primary:true}]);
+}
 Study.init({$,esc,Sfx,modal,Store,Pts,Adm,show,render,avSvg,ptChip,stOf});
 const API={
   sfx:Sfx,modal,closeModal,esc,
@@ -749,6 +757,7 @@ const API={
   setTitle:t=>{$('playTitle').textContent=t}
 };
 function openGame(id,vs){
+  if(!gameAccessAllowed()){try{vs&&vs.close&&vs.close()}catch(e){}denyGameAccess();return}
   const g=GAMES.find(x=>x.id===id);const mod=window.ChoiGames[id];
   if(!mod){modal('잠깐만요','게임을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.',[{label:'알겠어요',primary:true}]);return}
   if(!Pts.charge(g.name+' 시작')){try{vs&&vs.close&&vs.close()}catch(e){}Pts.empty();return}
@@ -792,13 +801,14 @@ const VS_GAMES=[
 ];
 const VS={ws:null,game:null,timer:0,botT:0,ping:0,
   open(){
-    if(!Store.me()){openWho();return}
+    if(!gameAccessAllowed()){denyGameAccess();return}
     const v=Store.me().games?.vs||{};
     $('vsRec').textContent=`${Store.me().name}의 대전 기록: ${v.w||0}승 ${v.l||0}패${v.d?' '+v.d+'무':''}`;
     $('vsGames').innerHTML=VS_GAMES.map(g=>`<button class="vsgame" data-g="${g.id}" style="--c:${g.c};--d:${g.d}">${g.name}<small>${g.desc}</small></button>`).join('');
     $('vsPick').hidden=false;$('vsWait').hidden=true;show('vsv');
   },
   find(game){
+    if(!gameAccessAllowed()){this.cancel();denyGameAccess();return}
     this.cancel(true);this.game=game;
     $('vsPick').hidden=true;$('vsWait').hidden=false;$('vsBot').hidden=true;
     $('vsWaitT').textContent=`${VS_GAMES.find(g=>g.id===game).name} 상대를 찾고 있어요`;
@@ -816,8 +826,9 @@ const VS={ws:null,game:null,timer:0,botT:0,ping:0,
   },
   fail(){clearTimeout(this.botT);$('vsBot').hidden=false;$('vsWaitS').textContent='대전 서버에 연결하지 못했어요. 인터넷을 확인하거나 컴퓨터 친구와 해 보세요.'},
   cancel(keepView){clearTimeout(this.botT);clearInterval(this.ping);if(this.ws){const w=this.ws;this.ws=null;try{w.close()}catch(e){}}this.session=null;if(!keepView){$('vsPick').hidden=false;$('vsWait').hidden=true}},
-  bot(){const names=['로봇 똑똑이','삐빅이','깡통 대장','번개 로봇'],avs=Object.keys(AV);this.cancel(true);this.begin({seed:Math.floor(Math.random()*2147483646)+1,side:0,opp:{name:names[Math.floor(Math.random()*names.length)],av:avs[Math.floor(Math.random()*avs.length)]},startAt:Date.now()+4000,bot:true})},
+  bot(){if(!gameAccessAllowed()){this.cancel();denyGameAccess();return}const names=['로봇 똑똑이','삐빅이','깡통 대장','번개 로봇'],avs=Object.keys(AV);this.cancel(true);this.begin({seed:Math.floor(Math.random()*2147483646)+1,side:0,opp:{name:names[Math.floor(Math.random()*names.length)],av:avs[Math.floor(Math.random()*avs.length)]},startAt:Date.now()+4000,bot:true})},
   begin(o){
+    if(!gameAccessAllowed()){this.cancel();denyGameAccess();return}
     const ws=o.ws||null;const handlers=[];let closed=false;
     const sess={seed:o.seed,side:o.side,opp:o.opp,bot:!!o.bot,startAt:o.startAt,
       send(m){if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(m))}catch(e){}},
@@ -866,13 +877,14 @@ const CROWN='<svg class="crown" viewBox="0 0 34 22" aria-hidden="true"><path d="
 const gInfo=id=>{const g=GAMES.find(x=>x.id===id)||{name:id,c:'#888',d:'#555'};return g};
 const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:null,cname:'',cg:'mole',ct:0,cb:0,cd:1,ping:0,retry:0,
   open(){
-    if(!Store.me()){openWho();return}
+    if(!gameAccessAllowed()){denyGameAccess();return}
     show('lobby');this.err('');
     const p=Store.me(),key=p.name+'|'+p.av;
     if(this.ws&&this.cname!==key){this.disconnect()}
     this.mode(this.room?'room':'list');this.connect();
   },
   connect(){
+    if(!gameAccessAllowed()){this.disconnect();denyGameAccess();return}
     if(this.ws&&this.ws.readyState<2)return;
     const p=Store.me();this.cname=p.name+'|'+p.av;
     let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/hall?name='+encodeURIComponent(p.name)+'&av='+encodeURIComponent(p.av))}catch(e){this.lost();return}
@@ -949,6 +961,7 @@ const Multi={ws:null,me:null,rooms:[],room:null,filter:'all',sess:null,pinRoom:n
   leave(){this.tx({t:'leave'});this.room=null;this.mode('list')},
   /* ----- 게임 시작 ----- */
   begin(m){
+    if(!gameAccessAllowed()){this.disconnect();denyGameAccess();return}
     if(this.sess&&!this.sess.done)return;
     const players=(m.players||[]).slice(0,5).map(p=>({id:String(p.id),name:String(p.name||'친구').slice(0,8),av:AV[p.av]?p.av:'bear',bot:!!p.bot}));
     const handlers=[],me=this.me,S={multi:true,me,dif:Math.max(0,Math.min(3,m.dif|0)),game:m.game,seed:m.seed|0,side:Math.max(0,players.findIndex(p=>p.id===me)),opp:{name:'친구들',av:'bear'},bot:false,
