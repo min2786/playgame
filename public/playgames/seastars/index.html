@@ -376,6 +376,31 @@ body{background:#153a5b}
 .profile-backup button{padding:8px 11px;border:2px solid #1c3150;border-radius:9px;background:linear-gradient(180deg,#527aa2,#2a456e);box-shadow:0 3px 0 #172b48;color:#fff;font-size:9px;font-weight:1000}
 .profile-backup button:first-of-type{background:linear-gradient(180deg,#ffe99a,#f0b83e);color:#263752}
 @media(max-width:560px){.profile-backup{grid-template-columns:1fr 1fr;padding:9px}.profile-backup button{padding:7px 5px;font-size:8px}}
+
+/* V92 — mobile safe-area and release stability */
+html,body{min-height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,.pick,.act{-webkit-tap-highlight-color:transparent}
+.mobile{bottom:calc(20px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+#stick,.act{touch-action:none}
+.overlay{padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-width:760px){
+ .lobby-topbar{top:calc(6px + env(safe-area-inset-top,0px))}
+ .lobby-footer{margin-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+ .home{top:calc(12px + env(safe-area-inset-top,0px))}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .lobby-topbar{height:48px}
+ .lobby-nav{top:74px;bottom:96px;gap:4px}
+ .lobby-nav button{height:49px}
+ .panel{top:76px;bottom:92px;padding:9px 11px}
+ .panel .logo{font-size:27px;margin:3px 0}
+ .panel .sub{margin:3px auto;font-size:9px}
+ .pick .hero-art{height:85px}
+ .lobby-footer{bottom:7px}
+ .mobile{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ .stick{width:104px;height:104px}
+ .act{width:58px;height:58px}
+}
 </style></head><body>
 <div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="match-clock" id="matchClock">3:00</span><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="combo-indicator" id="comboIndicator">DOUBLE K.O.</div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
@@ -529,6 +554,7 @@ body{background:#153a5b}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
+const GAME_VERSION='V92';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -572,10 +598,11 @@ try {
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd5d6);scene.fog=new THREE.Fog(0x8fd5d6,30,68);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(14,22,18);
+const lowPowerDevice=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4;
 let adaptiveRenderScale=1,renderPerfTime=0,renderPerfFrames=0;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 function applyRenderResolution(){
- const cap=innerWidth<760?1.5:1.9;
+ const cap=innerWidth<760?(lowPowerDevice?1.12:1.5):(lowPowerDevice?1.35:1.9);
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,cap)*adaptiveRenderScale);
  renderer.setSize(innerWidth,innerHeight);
 }
@@ -590,9 +617,11 @@ function updateRenderQuality(dt){
  renderPerfTime=0;renderPerfFrames=0;
 }
 applyRenderResolution();
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stopBGM();showToast('그래픽 장치 연결이 일시 중단되었습니다. 복구를 기다려 주세요.')});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{applyRenderResolution();showToast('그래픽 장치가 복구되었습니다.')});
 scene.add(new THREE.HemisphereLight(0xf2ffff,0x315f5a,1.85));scene.add(new THREE.AmbientLight(0xffffff,.32));
-const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(-9,20,12);sun.castShadow=true;sun.shadow.mapSize.set(innerWidth<760?1024:2048,innerWidth<760?1024:2048);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=innerWidth<760?2.6:4;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(-9,20,12);sun.castShadow=true;sun.shadow.mapSize.set(lowPowerDevice?512:innerWidth<760?1024:2048,lowPowerDevice?512:innerWidth<760?1024:2048);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=lowPowerDevice?1.4:innerWidth<760?2.6:4;scene.add(sun);
 const rimLight=new THREE.DirectionalLight(0x62dcff,1.35);rimLight.position.set(12,10,-12);scene.add(rimLight);
 const fillLight=new THREE.DirectionalLight(0xffd6a0,.72);fillLight.position.set(0,8,15);scene.add(fillLight);
 const topLight=new THREE.DirectionalLight(0xe5fff0,.45);topLight.position.set(0,16,1);scene.add(topLight);
@@ -1723,5 +1752,6 @@ document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();
 updateProfileUI();applyMapTheme(profile.map||'coral');reset();actors.forEach(a=>a.g.visible=false);buildLobbyStage();setupLobbyShowcase();requestAnimationFrame(loop);
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
 addEventListener('error',e=>{console.error(e.error||e.message);const d=document.getElementById('desc');if(d)d.textContent='게임 실행 오류: '+(e.message||'알 수 없는 오류');});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution();last=performance.now()});
+addEventListener('orientationchange',()=>{last=performance.now();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution();if(game)rayAim()});
 </script></body></html>
