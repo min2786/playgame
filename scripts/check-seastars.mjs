@@ -9,6 +9,7 @@ const html = readFileSync(join(root, 'public/playgames/seastars/index.html'), 'u
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
+const studyCss = readFileSync(join(root, 'public/study.css'), 'utf8');
 const bank = readFileSync(join(root, 'public/study-bank.js'), 'utf8');
 const worker = readFileSync(join(root, 'src/worker.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
@@ -89,7 +90,10 @@ const studyChecks = [
   ['Completed workbooks open a read-only archive view', study.includes("s === 'archive' ? vArchive()") && study.includes("V.s = 'archive'; draw();") && study.includes('function vArchive()')],
   ['Legacy completed records without snapshots are identified honestly', study.includes('이전 문제의 원본은 보관되어 있지 않아요.')],
   ['AIN question cards show an individual read-aloud button', study.includes("const tts = audOf()?.key === 'a'") && study.includes('data-tts=') && study.includes('🔊 듣기')],
-  ['Question reading includes multiple-choice options and browser speech fallback', study.includes("q.kind === 'mc' && Array.isArray(q.ch)") && study.includes('speakWithBrowser') && study.includes("utterance.lang = 'ko-KR'")],
+  ['Study room uses ClearType-friendly Malgun Gothic while preserving the home font', studyCss.includes('#study{font-family:"맑은 고딕","Malgun Gothic",sans-serif}') && studyCss.includes('#home{font-family:Jua,"Black Han Sans",sans-serif}')],
+  ['TTS control keeps its previous Jua display font', studyCss.includes('#study .stts{font-family:Jua,"Black Han Sans",sans-serif;')],
+
+  ['Question reading speaks only the question text with browser speech fallback', study.includes("const text = String(q.q || '').replace(/\\s+/g, ' ').trim();") && !study.includes("const parts = ['문제 '") && !study.includes("parts.push('보기.')") && study.includes('speakWithBrowser') && study.includes("utterance.lang = 'ko-KR'")],
   ['Generated Azure audio is cached locally to avoid repeated free-quota use', study.includes('choi-arcade-tts-v1') && study.includes('getTtsCache(cacheKey)') && study.includes('putTtsCache(cacheKey, blob)')],
   ['Question playback is cancelled on screen changes and another button action', study.includes('stopTts();') && study.includes("if (t.dataset.tts != null)")],
 

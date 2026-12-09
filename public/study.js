@@ -222,12 +222,7 @@ ${a.key === 'i' ? '<h3 class="sh">학습 코너</h3><button class="sspec off" ty
     stopTts();
     const run = ttsRun, c = S().cur, q = c && c.qs[i];
     if (!q) return;
-    const parts = ['문제 ' + (i + 1) + '.', String(q.q || '')];
-    if (q.kind === 'mc' && Array.isArray(q.ch) && q.ch.length) {
-      parts.push('보기.');
-      q.ch.forEach((choice, index) => parts.push((index + 1) + '번.', String(choice)));
-    }
-    const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+    const text = String(q.q || '').replace(/\s+/g, ' ').trim();
     if (button) { button.disabled = true; button.textContent = '⏳ 읽는 중'; }
     const cacheKey = 'ko-KR-SunHiNeural|' + text;
     let blob = await getTtsCache(cacheKey);

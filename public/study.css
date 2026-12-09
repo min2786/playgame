@@ -1,5 +1,7 @@
 /* 공부방: 공책 느낌의 화면 */
-#study,#home{--paper:#FFF8E4;--ink:#2a1c10;--navy:#1d2a7a;--red:#D93025;--teal:#0B7F75;--yel:#FFD447;--mut:#6b5a45;background:var(--paper);color:var(--ink);min-height:100vh;min-height:100dvh;font-family:Jua,"Black Han Sans",sans-serif}
+#study,#home{--paper:#FFF8E4;--ink:#2a1c10;--navy:#1d2a7a;--red:#D93025;--teal:#0B7F75;--yel:#FFD447;--mut:#6b5a45;background:var(--paper);color:var(--ink);min-height:100vh;min-height:100dvh}
+#study{font-family:"맑은 고딕","Malgun Gothic",sans-serif}
+#home{font-family:Jua,"Black Han Sans",sans-serif}
 #study button,#home button{font:inherit}
 #study .sbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 14px;background:var(--navy);color:#fff}
 #study .stt{flex:1;font-size:22px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -64,7 +66,7 @@
 #study .qn{width:32px;height:32px;border-radius:99px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
 #study .qt{font-style:normal;background:#FDE4E1;color:var(--red);border-radius:99px;padding:1px 10px;font-size:13px}
 #study .qq{font-size:22px;line-height:1.35;white-space:pre-line;flex:1;min-width:0;word-break:keep-all}
-#study .stts{flex:none;align-self:center;min-height:36px;border:1.5px solid #cbd6f0;border-radius:999px;background:#eef2ff;color:#294b9c;padding:5px 11px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}#study .stts:disabled{opacity:.72;cursor:wait}#study .stts:active{transform:translateY(1px)}
+#study .stts{font-family:Jua,"Black Han Sans",sans-serif;flex:none;align-self:center;min-height:36px;border:1.5px solid #cbd6f0;border-radius:999px;background:#eef2ff;color:#294b9c;padding:5px 11px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}#study .stts:disabled{opacity:.72;cursor:wait}#study .stts:active{transform:translateY(1px)}
 #study .qa{font-size:34px;line-height:1.5;text-align:center;margin:10px 0 0;white-space:pre-line;word-break:break-all}
 #study .chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 #study .chs.ch1{grid-template-columns:1fr}
