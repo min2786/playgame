@@ -65,7 +65,7 @@ const checks = [
   ['3D sky dome is generated from map palettes', html.includes('function createSkyTexture(colors)') && html.includes('const skyDome=new THREE.Mesh')],
   ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
   ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
-  ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')]
+  ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')],
   ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')]
 ];
 for (const [name, passed] of checks) {
