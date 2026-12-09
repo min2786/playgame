@@ -37,8 +37,8 @@ assert.equal(artBuffer.toString('ascii', 8, 12), 'WEBP', 'Arena artwork must be 
 
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const checks = [
-  ['V108 game version', html.includes("const GAME_VERSION='V108';")],
-  ['V108 service worker cache', sw.includes("choi-arcade-v108")],
+  ['V108 game version', html.includes("const GAME_VERSION='V109';")],
+  ['V108 service worker cache', sw.includes("choi-arcade-v109")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -50,7 +50,7 @@ const checks = [
   ['Mobile joystick dead zone', html.includes('if(l<5){x=0;y=0}')],
   ['Dead player inputs reset', html.includes('fireHeld=false;releaseStick();Object.keys(keys).forEach')],
   ['Premium arena floor loader', html.includes('async function loadPremiumArenaFloor()') && html.includes('floorTop.map=mapTextures[selectedMap]')],
-  ['All five floor artwork parts precached', ['01','02','03','04','05'].every(part => sw.includes('floor-coral-'+part+'.b64?v=108'))],
+  ['All five floor artwork parts precached', ['01','02','03','04','05'].every(part => sw.includes('floor-coral-'+part+'.b64?v=109'))],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
   ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
