@@ -604,7 +604,7 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];
-function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.map=mapTextures[id]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap}
+function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.map=mapTextures[id]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;if(mapLayoutColliders[id]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[id],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(30,30,0x438c75,0x4b9b78);grid.position.y=-.043;grid.material.transparent=true;grid.material.opacity=.16;grid.material.depthWrite=false;scene.add(grid);
 function buildGemSpawner(){
@@ -744,18 +744,24 @@ function arenaDecor(){
  }
 }
 arenaDecor();buildGemSpawner();buildMapSetPieces();
-const obstacles=[],breakables=[];
-function block(x,z,w,d,h=1.3,m=mat(0x588b79)){
+const obstacles=[],breakables=[],mapLayoutGroups={},mapLayoutColliders={coral:[],starlight:[],crystal:[]};let currentStaticLayout='coral';
+for(const id of ['coral','starlight','crystal']){mapLayoutGroups[id]=new THREE.Group();scene.add(mapLayoutGroups[id])}
+function block(x,z,w,d,h=1.3,m=mat(0x588b79),layout=currentStaticLayout){
  const g=new THREE.Group();g.position.set(x,0,z);
  const plinth=new THREE.Mesh(new THREE.BoxGeometry(w+.34,.22,d+.34),mat(0x285d62,.68,.08));plinth.position.y=.11;plinth.castShadow=true;plinth.receiveShadow=true;g.add(plinth);
  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.y=.22+h/2;o.castShadow=o.receiveShadow=true;g.add(o);
  const cap=new THREE.Mesh(new THREE.BoxGeometry(w+.16,.16,d+.16),mat(0xa4d5a2,.68));cap.position.y=.22+h+.08;cap.castShadow=true;g.add(cap);
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(w*.78,.055,d+.025),new THREE.MeshStandardMaterial({color:0xffdf92,emissive:0x775229,emissiveIntensity:.18,roughness:.4}));stripe.position.set(0,.22+h*.68,d/2+.014);g.add(stripe);
  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(Math.min(.24,Math.max(.12,Math.min(w,d)*.16)),0),new THREE.MeshStandardMaterial({color:0x7be7d6,emissive:0x237d76,emissiveIntensity:.48,roughness:.25,metalness:.12}));crystal.position.set(0,.22+h+.28,0);crystal.scale.y=1.35;g.add(crystal);
- scene.add(g);obstacles.push({x,z,w,d});
+ (mapLayoutGroups[layout]||scene).add(g);mapLayoutColliders[layout].push({x,z,w,d});
 }
 [[-6,-3,3,1.2],[-6,3,3,1.2],[6,-3,3,1.2],[6,3,3,1.2],[0,-6,3,1.2],[0,6,3,1.2],[-10,0,1,4],[10,0,1,4]].forEach(a=>block(...a));
 [[-3,0],[3,0],[-9,-7],[9,7],[-9,7],[9,-7]].forEach(([x,z])=>block(x,z,1,1,1,mat(0xd5a66c,.76)));
+currentStaticLayout='starlight';
+[[-8,-5,3.2,1.05],[7,-5,2.3,1.05],[-6,4.7,2.4,1.05],[9,5,3,1.05],[-11,0,1,3],[11,0,1,3],[0,-8,3,1],[0,8,3,1]].forEach(a=>block(...a,1.25,mat(0xd19b70,.78)));
+currentStaticLayout='crystal';
+[[-7,-4.5,2.6,1.05],[7,-4.5,2.6,1.05],[-7,4.5,2.6,1.05],[7,4.5,2.6,1.05],[-11,0,1,4.5],[11,0,1,4.5],[-2,-8,1.1,2.2],[2,8,1.1,2.2]].forEach(a=>block(...a,1.55,mat(0x8d83bc,.48,.16)));
+currentStaticLayout='coral';obstacles.push(...mapLayoutColliders.coral);
 function makeBreakableCrate(x,z,index=0){
  const g=new THREE.Group();g.position.set(x,0,z);
  const dark=new THREE.MeshStandardMaterial({color:0x65442f,roughness:.78});
@@ -772,7 +778,7 @@ function makeBreakableCrate(x,z,index=0){
  const collider={x,z,w:1.28,d:1.28};obstacles.push(collider);
  breakables.push({g,x,z,w:1.28,d:1.28,hp:76,maxHp:76,collider});
 }
-function buildBreakables(){[[-12,-7.4],[-12,7.4],[12,-7.4],[12,7.4]].forEach(([x,z],i)=>makeBreakableCrate(x,z,i))}
+function buildBreakables(){const sets={coral:[[-12,-7.4],[-12,7.4],[12,-7.4],[12,7.4]],starlight:[[-11,-6],[10,-6],[-10,6],[11,6]],crystal:[[-12,-6],[12,-6],[-12,6],[12,6]]};(sets[selectedMap]||sets.coral).forEach(([x,z],i)=>makeBreakableCrate(x,z,i))}
 function clearBreakables(){for(const b of breakables){const i=obstacles.indexOf(b.collider);if(i>=0)obstacles.splice(i,1);dispose3D(b.g)}breakables.length=0}
 
 const PROFILE_KEY='seastars.profile.v1';
@@ -1234,7 +1240,7 @@ window.__seastarsSetSkin=id=>{
  if(!profile.ownedSkins.includes(skin)){if(profile.coins<cost){showToast('코인이 부족합니다. 필요 코인: '+cost);return false}profile.coins-=cost;profile.ownedSkins.push(skin)}
  selectedSkin=skin;profile.skin=skin;saveProfile();updateProfileUI();rebuildLobbyShowcase();showToast('스킨 적용: '+(id==='neon'?'네온 서퍼':id==='sunset'?'선셋 스타':'클래식'));return true;
 };
-window.__seastarsSetMap=id=>{applyMapTheme(id);profile.map=id;saveProfile();showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
+window.__seastarsSetMap=id=>{clearBreakables();applyMapTheme(id);if(!game)buildBreakables();profile.map=id;saveProfile();showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
 function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.55&&Math.abs(z-o.z)<o.d/2+.55)||Math.abs(x)>14||Math.abs(z)>10}
 function shoot(a){
  if(!game||!a.alive||a.cd>0)return;
