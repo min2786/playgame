@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V122 game version', html.includes("const GAME_VERSION='V122';")],
-  ['V122 service worker cache', sw.includes("choi-arcade-v122")],
+  ['V140 game version', html.includes("const GAME_VERSION='V140';")],
+  ['V140 service worker cache', sw.includes("choi-arcade-v140")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -65,7 +65,7 @@ const checks = [
   ['3D sky dome is generated from map palettes', html.includes('function createSkyTexture(colors)') && html.includes('const skyDome=new THREE.Mesh')],
   ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
   ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
-  ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')],
+  ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.26')],
   ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')],
   ['Particle materials reused by color', html.includes('const particleMaterials=new Map()') && html.includes('particleMaterials.set(key,new THREE.MeshBasicMaterial')],
   ['Shared particle materials are not disposed per particle', !/if\(e\.type==='particle'\)e\.mesh\.material\.dispose\(\)/.test(html)],
@@ -89,7 +89,18 @@ const checks = [
   ['Eight edge landmarks are generated', (html.match(/addArenaLandmark\((?:coral|star|crystal|harbor),/g)||[]).length===8],
   ['Landmark animation is culled by active map', html.includes('mapPropMotion.push({mesh:satellite,mapGroup:group') && html.includes('mapPropMotion.push({mesh:beacon,mapGroup:group')],
   ['Landmarks do not alter collision layout', !html.slice(html.indexOf('function addArenaLandmark'),html.indexOf('addArenaLandmark(coral')).includes('mapLayoutColliders')],
-  ['Landmark decorative lights are disabled on low-power devices', html.includes('if(!lowPowerDevice){const light=new THREE.PointLight(p.glow,.22,3.2)')]
+  ['Landmark decorative lights are disabled on low-power devices', html.includes('if(!lowPowerDevice){const light=new THREE.PointLight(p.glow,.22,3.2)')],
+  ['Role-specific 3D armor builder exists', html.includes('function buildHeroIdentityArmor(') && html.includes('new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true') ],
+  ['Both rigged hero loaders use identity armor', (html.match(/identityRig=buildHeroIdentityArmor/g)||[]).length===2],
+  ['Fox, panda and medic receive distinct chest silhouettes', html.includes("if(role==='scout'){") && html.includes("}else if(role==='tank'){") && html.includes("}else{") && html.includes('glowMat,[0,1.02,.62]')],
+  ['Role-specific facial details attach to the animated head', html.includes('expressive, role-specific faces') && html.includes("obj.isBone&&obj.name==='Head'") && html.includes('headBone.attach(headGroup)')],
+  ['Continuous 3D arena perimeter builder exists', html.includes('function addThemedArenaBorder(') && html.includes('beam(29.8,.25,.42')],
+  ['All four themes receive modeled perimeter environments', [['coral','coral'],['star','starlight'],['crystal','crystal'],['harbor','harbor']].every(([group,id])=>html.includes("addThemedArenaBorder("+group+",'"+id+"')"))],
+  ['Low-power devices use reduced scenic detail density', html.includes('const markerCount=lowPowerDevice?3:7') && html.includes('lowPowerDevice?2:4')],
+  ['Hero identity crest has a subtle animation', html.includes('rig.identityRig?.crest') && html.includes('rig.identityRig.glowMat.emissiveIntensity')],
+  ['Impact effects add a ground shock ring', html.includes('ground shock ring reinforces a hit') && html.includes('ringFx(pos,color,Math.max(1.05,size*1.3))')],
+  ['V140 premium UI polish is present', html.includes('id="seastars-v140-polish"') && html.includes('backdrop-filter:blur(8px)')],
+  ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.26')],
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
