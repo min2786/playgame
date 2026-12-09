@@ -64,7 +64,7 @@ const checks = [
   ['Gem spawner has a raised 3D star', html.includes('const medallionStar=new THREE.Mesh') ],
   ['3D sky dome is generated from map palettes', html.includes('function createSkyTexture(colors)') && html.includes('const skyDome=new THREE.Mesh')],
   ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
-  ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
+  ['Adaptive render scale and capped shadows protect frame rate', html.includes('sun.shadow.mapSize.set(lowPowerDevice?512:1024,lowPowerDevice?512:1024)') && html.includes('renderer.shadowMap.enabled=!lowPowerDevice') && html.includes('adaptiveRenderScale')],
   ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.26')],
   ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')],
   ['Particle materials reused by color', html.includes('const particleMaterials=new Map()') && html.includes('particleMaterials.set(key,new THREE.MeshBasicMaterial')],
