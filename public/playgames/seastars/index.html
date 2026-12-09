@@ -671,7 +671,65 @@ function ensureProHeroAssets(){
  if(!proHeroLoadPromise)proHeroLoadPromise=loadHeroAssets();
  return proHeroLoadPromise;
 }
-async function loadHeroAssets(){proHeroLoadState='skipped';return false;}
+async function loadHeroAssets(){
+ const veryLowPower=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2||(navigator.connection&&navigator.connection.saveData);
+ if(veryLowPower){proHeroLoadState='skipped';return false}
+ if(proHeroLoadState==='ready')return true;
+ proHeroLoadState='loading';
+ try{
+  let GLTFLoader,clone;
+  try{
+   [{GLTFLoader},{clone}]=await Promise.all([
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+   ]);
+  }catch(primaryImportError){
+   [{GLTFLoader},{clone}]=await Promise.all([
+    import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://unpkg.com/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+   ]);
+  }
+  const loader=new GLTFLoader();
+  async function fetchGLTF(url){
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+   try{
+    const response=await fetch(url,{cache:'force-cache',signal:controller.signal});
+    if(!response.ok)throw new Error('Hero asset HTTP '+response.status+' · '+url);
+    const data=await response.arrayBuffer();
+    return await new Promise((resolve,reject)=>loader.parse(data,'',resolve,reject));
+   }finally{clearTimeout(timeout)}
+  }
+  const [armed,basic]=await Promise.all([
+   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=101'),
+   fetchGLTF('./assets/pro/seastars-hero-base.glb?v=101')
+  ]);
+  if(!armed.scene||!basic.scene)throw new Error('캐릭터 GLB 모델 데이터가 비어 있습니다.');
+  proHeroSources.scout=armed.scene;
+  proHeroSources.tank=armed.scene;
+  proHeroSources.medic=basic.scene;
+  proHeroClips.clear();
+  // Register the base rig clips first, then let the armed rig take priority
+  // for any identically named clips used by Spark and Bolt.
+  (basic.animations||[]).forEach(clip=>proHeroClips.set(clip.name,clip));
+  (armed.animations||[]).forEach(clip=>proHeroClips.set(clip.name,clip));
+  if(!proHeroClips.has(proHeroClipNames.idle)&&!proHeroClips.has(proHeroClipNames.idleBasic)){
+   throw new Error('캐릭터 리그의 기본 대기 애니메이션을 찾지 못했습니다.');
+  }
+  proHeroClone=clone;
+  proHeroLoadState='ready';
+  if(!game)rebuildLobbyShowcase();
+  console.info('[Seastars V111] Quaternius rigged heroes ready:',{
+   armedAnimations:(armed.animations||[]).length,
+   baseAnimations:(basic.animations||[]).length,
+   registeredClips:proHeroClips.size
+  });
+  return true;
+ }catch(error){
+  proHeroLoadState='failed';
+  console.warn('[Seastars V111] rigged hero assets unavailable; procedural fallback will be used',error);
+  return false;
+ }
+}
 
 function playProfessionalHero(actor,state,restart=false){
  if(!actor.proMixer||!actor.proActions)return;
@@ -836,7 +894,7 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];let selectedMap='coral';
-const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=141';
+const ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=142';
 async function loadPremiumArenaFloor(){
  let objectUrl=null;
  try{
@@ -1727,6 +1785,30 @@ function createGLBHero(team,idx,me,role,cfg){
  scene.add(g);
  return {g,team,me,role,cfg,hp,modelHolder,rig,eyes,accessoryRig,blinkTimer:2+Math.random()*3,blinkPulse:0,h:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,alive:true,cd:0,skill:0,invuln:0,flash:0,attackTimer:0,dashTimer:0,dashDir:new THREE.Vector3(0,0,1),dir:new THREE.Vector3(0,0,1),phase:Math.random()*6,moving:false,glb:true};
 }
+function applyHeroSurfaceStyle(root){
+ const materialMap=new Map();
+ root.traverse(object=>{
+  if(!object.isMesh)return;
+  const style=source=>{
+   if(!source||!source.isMeshStandardMaterial)return source;
+   if(!materialMap.has(source)){
+    const material=source.clone();
+    // Keep the original GLB meshes, UVs and texture maps; only grade the surface.
+    material.flatShading=true;
+    material.roughness=Math.max(material.roughness??.7,.8);
+    material.metalness=Math.min(material.metalness??0,.08);
+    if(material.color){
+     const hsl={};material.color.getHSL(hsl);
+     material.color.setHSL(hsl.h,hsl.s*.82,Math.min(.84,hsl.l+(0.58-hsl.l)*.12));
+    }
+    material.needsUpdate=true;
+    materialMap.set(source,material);
+   }
+   return materialMap.get(source);
+  };
+  object.material=Array.isArray(object.material)?object.material.map(style):style(object.material);
+ });
+}
 function createProfessionalHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
  const model=proHeroClone(proHeroSources[role]||proHeroSources.scout);
@@ -1759,6 +1841,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
  });
  modelHolder.add(model);
  const accessoryRig=buildHeroAccessories(modelHolder,role,team,me,model);const identityRig=buildHeroIdentityArmor(modelHolder,role,team,me,model);accessoryRig.identityRig=identityRig;
+ applyHeroSurfaceStyle(modelHolder);
  g.add(modelHolder);
  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.76,28),new THREE.MeshBasicMaterial({color:0x102f3c,transparent:true,opacity:.25,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;g.add(shadow);
@@ -1780,6 +1863,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
 }
 function hero(team,idx,me=false,role='scout'){
  const cfg=HEROES[role]||HEROES.scout,g=new THREE.Group(),blueTeam=team===0;
+ if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg);
  const teamColor=blueTeam?0x168fc5:0xd64e65,teamLight=blueTeam?0x77dfff:0xffa1ac,teamDark=blueTeam?0x124d72:0x6d2d43;
  const heroMat=(color,roughness=.84)=>new THREE.MeshStandardMaterial({color,roughness,metalness:0,flatShading:true});
  const bodyMat=heroMat(teamColor),armorMat=heroMat(blueTeam?0x57bfd7:0xe88b91,.78),trimMat=heroMat(role==='tank'?0xd9b56d:role==='medic'?0x9bd5b1:0xe9c477,.76),skinMat=heroMat(0xe9c9a9,.9),darkMat=heroMat(0x344354,.88),whiteMat=heroMat(0xf0e6cf,.72),teamGlow=new THREE.MeshStandardMaterial({color:teamLight,emissive:teamColor,emissiveIntensity:.12,roughness:.78,metalness:0,flatShading:true});
