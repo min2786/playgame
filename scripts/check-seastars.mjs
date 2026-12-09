@@ -7,6 +7,7 @@ import { join } from 'node:path';
 const root = process.cwd();
 const html = readFileSync(join(root, 'public/playgames/seastars/index.html'), 'utf8');
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
+const memory = readFileSync(join(root, 'public/games/memory.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
 const studyCss = readFileSync(join(root, 'public/study.css'), 'utf8');
@@ -41,7 +42,7 @@ const accessChecks = [
 ];
 for (const [name, passed] of accessChecks) {
   assert.ok(passed, name);
-  process.stdout.write('PASS  ' + name + '\\n');
+  process.stdout.write('PASS  ' + name + '['V160 service worker cache includes memory and latest study assets', sw.includes('choi-arcade-v161') && sw.includes('games/memory.js?v=20261210-1') && sw.includes('study.js?v=20261210-5') && sw.includes('study-bank.js?v=20261210-3')],);
 }
 
 const bankTempDir = mkdtempSync(join(tmpdir(), 'study-bank-syntax-'));
@@ -126,6 +127,34 @@ const ttsChecks = [
   ['Azure Speech SSML escapes text and returns MP3 audio', worker.includes('xmlEscape(text)') && worker.includes('audio/mpeg') && worker.includes('audio-24khz-48kbitrate-mono-mp3')],
 ];
 for (const [name, passed] of ttsChecks) {
+  assert.ok(passed, name);
+  process.stdout.write('PASS  ' + name + '\\n');
+}
+
+
+const memoryTempDir = mkdtempSync(join(tmpdir(), 'memory-pop-syntax-'));
+try {
+  const memoryFile = join(memoryTempDir, 'memory.mjs');
+  writeFileSync(memoryFile, memory, 'utf8');
+  const syntax = spawnSync(process.execPath, ['--check', memoryFile], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stdout || '');
+    process.stderr.write(syntax.stderr || '');
+    throw new Error('Memory Pop module syntax check failed');
+  }
+} finally {
+  rmSync(memoryTempDir, { recursive: true, force: true });
+}
+const memoryChecks = [
+  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261210-1') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
+  ['Memory Pop offers 4, 6, and 8 pairs for ages 6 to 9', memory.includes('4쌍 · 8장') && memory.includes('6쌍 · 12장') && memory.includes('8쌍 · 16장')],
+  ['Memory Pop supports solo and alternating two-player turns', memory.includes('2인 번갈아') && memory.includes('if (players === 2) turn = 1 - turn')],
+  ['Memory Pop has no countdown timer and can pause and resume', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs')],
+  ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
+  ['Memory Pop uses a lightweight responsive 4-column touch board', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && !memory.includes('getContext("webgl")')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v161') === false && sw.includes('choi-arcade-v161'),],
+];
+for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
   process.stdout.write('PASS  ' + name + '\\n');
 }

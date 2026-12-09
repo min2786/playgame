@@ -443,6 +443,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <div class="modal adm" id="adm" hidden><div class="dlg" id="admBox" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
+<script src="games/memory.js?v=20261210-1"></script>
 <script src="games/tblock.js"></script>
 <script src="games/tetris.js"></script>
 <script src="games/spot.js?v=20261209-storybookfinal3"></script>
@@ -538,6 +539,9 @@ const Store={profiles:{},cur:null,
 
 /* ================= 게임 목록 ================= */
 const GAMES=[
+ {id:'memory',name:'메모리팡',c:'#8B78E8',d:'#5C4CB5',desc:'동물 그림 카드를 뒤집어 똑같은 짝을 찾아요. 혼자 또는 친구와 함께 즐겨요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="mpc" x2="0" y2="1"><stop stop-color="#a697ff"/><stop offset="1" stop-color="#5b83db"/></linearGradient></defs><rect width="320" height="200" rx="18" fill="#edf4ff"/><g transform="rotate(-10 105 95)"><rect x="42" y="35" width="92" height="128" rx="13" fill="#fff" stroke="#9eb4ef" stroke-width="5"/><text x="88" y="116" font-size="54" text-anchor="middle">🐼</text></g><g transform="rotate(9 210 95)"><rect x="180" y="35" width="92" height="128" rx="13" fill="url(#mpc)" stroke="#fff" stroke-width="5"/><text x="226" y="115" font-size="47" fill="#fff" text-anchor="middle">✦</text></g><path d="M154 49l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#ffd56c"/></svg>`},
+ 
  {id:'tetris',name:'테트리스',c:'#12B5A6',d:'#0B7F75',desc:'떨어지는 블록을 돌리고 맞춰 줄을 없애요. 손가락으로 쓱쓱!',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true">${[[60,120,'#ffd23f'],[90,120,'#ffd23f'],[60,150,'#ffd23f'],[90,150,'#ffd23f'],[150,60,'#ff5d73'],[150,90,'#ff5d73'],[180,90,'#ff5d73'],[180,120,'#ff5d73'],[210,150,'#4cd4a0'],[240,150,'#4cd4a0'],[270,150,'#4cd4a0'],[240,120,'#4cd4a0'],[120,150,'#b07cff'],[150,150,'#b07cff'],[180,150,'#b07cff'],[120,120,'#b07cff']].map(([x,y,c])=>`<rect x="${x}" y="${y-30}" width="28" height="28" rx="5" fill="${c}"/><rect x="${x+3}" y="${y-27}" width="22" height="6" rx="3" fill="#fff" opacity=".35"/>`).join('')}<rect x="40" y="152" width="250" height="6" rx="3" fill="#1f4fa8"/></svg>`},
  {id:'spot',name:'틀린그림찾기',c:'#FF8A1F',d:'#C45F06',desc:'동화 속 그림에서 다른 곳을 찾아요. 17개 스테이지 대모험!',
@@ -565,6 +569,7 @@ const progressText=(id,g)=>{
   if(id==='fly'&&g.lvl)return `${g.lvl}스테이지까지 열림`;
   if(id==='mole'&&g.lvl)return `${g.lvl}단계까지 열림`;
   if(id==='baseball'&&g.lvl)return `${g.lvl}단계까지 열림${g.hr?`, 홈런 ${g.hr}개`:''}`;
+  if(id==='memory'&&g.completed)return `완료 ${g.completed}판 · 최근 ${g.pairs||4}쌍`;
   if(id==='rhythm'&&g.songs)return `${Object.keys(g.songs).length}곡 완주`;
   return '';
 };
