@@ -26,12 +26,13 @@ function mount(el,api){
  const root=el.firstElementChild,q=s=>root.querySelector(s),K=k=>q('[data-k="'+k+'"]'),canvas=K("canvas"),ctx=canvas.getContext("2d",{alpha:false});
  let W=360,H=560,dpr=1,raf=0,last=0,state="menu",lane=1,entities=[],spawn=0,distance=0,stars=0,lives=3,boost=0,roadOffset=0,elapsed=0,score=0;
  const TARGET=1500;
+ function roundedRect(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();}
  const best=()=>api.data("racer").best||0;
  function size(){
   const r=canvas.getBoundingClientRect();W=Math.max(280,r.width);H=Math.max(300,r.height);dpr=Math.min(1.5,window.devicePixelRatio||1);
   canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();
  }
- const ro=new ResizeObserver(size);ro.observe(canvas);
+ const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(size):null;if(ro)ro.observe(canvas);else window.addEventListener('resize',size);
  function overlay(mark,title,copy,buttons){
   K("overlay").hidden=false;
   K("overlay").innerHTML='<section class="kr-panel"><div class="kr-hero">'+mark+'</div><h2>'+title+'</h2><p>'+copy+'</p>'+buttons+'</section>';
@@ -67,13 +68,13 @@ function mount(el,api){
   for(const ob of entities){
    const p=Math.max(0,Math.min(1,(ob.y-topY)/(bottomY-topY))),x=roadX(ob.lane),sz=14+p*22;
    if(ob.kind==="star"){ctx.font=(sz*1.8)+"px system-ui";ctx.textAlign="center";ctx.fillText("⭐",x,ob.y+sz*.45)}
-   else{ctx.fillStyle=ob.kind==="cone"?"#ff914c":"#8b8fa4";ctx.beginPath();ctx.roundRect(x-sz*.6,ob.y-sz*.65,sz*1.2,sz*1.3,sz*.22);ctx.fill();ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(x-sz*.42,ob.y-sz*.18,sz*.84,sz*.19)}
+   else{ctx.fillStyle=ob.kind==="cone"?"#ff914c":"#8b8fa4";roundedRect(x-sz*.6,ob.y-sz*.65,sz*1.2,sz*1.3,sz*.22);ctx.fill();ctx.fillStyle="rgba(255,255,255,.55)";ctx.fillRect(x-sz*.42,ob.y-sz*.18,sz*.84,sz*.19)}
   }
   const py=H-75,px=roadX(lane),carW=Math.min(60,W*.16),carH=carW*1.34;
   ctx.fillStyle="rgba(20,38,72,.22)";ctx.beginPath();ctx.ellipse(px,py+carH*.42,carW*.62,carH*.22,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#263e67";ctx.fillRect(px-carW*.54,py-carH*.22,carW*.19,carH*.48);ctx.fillRect(px+carW*.35,py-carH*.22,carW*.19,carH*.48);
-  ctx.fillStyle=boost>0?"#ff9a52":"#4c8ee8";ctx.beginPath();ctx.roundRect(px-carW*.43,py-carH*.52,carW*.86,carH,carW*.23);ctx.fill();
-  ctx.fillStyle="#b8eaff";ctx.beginPath();ctx.roundRect(px-carW*.27,py-carH*.39,carW*.54,carH*.28,7);ctx.fill();
+  ctx.fillStyle=boost>0?"#ff9a52":"#4c8ee8";roundedRect(px-carW*.43,py-carH*.52,carW*.86,carH,carW*.23);ctx.fill();
+  ctx.fillStyle="#b8eaff";roundedRect(px-carW*.27,py-carH*.39,carW*.54,carH*.28,7);ctx.fill();
   ctx.fillStyle="#ffe47b";ctx.fillRect(px-carW*.33,py+carH*.29,carW*.18,5);ctx.fillRect(px+carW*.15,py+carH*.29,carW*.18,5);
   ctx.font="24px system-ui";ctx.textAlign="center";ctx.fillText("😊",px,py+carH*.12);
   if(state==="menu"){ctx.fillStyle="rgba(255,255,255,.35)";ctx.fillRect(0,0,W,H)}
@@ -96,6 +97,7 @@ function mount(el,api){
     ob.hit=true;
     if(ob.kind==="star"){stars++;score+=100;try{api.sfx.tone([720,930],.08,"triangle",.06)}catch(e){}}
     else{lives--;try{api.sfx.tone([220,160],.1,"sawtooth",.055)}catch(e){}}
+    entities.splice(i,1);continue;
    }
    if(ob.y>H+50)entities.splice(i,1);
   }
@@ -122,7 +124,7 @@ function mount(el,api){
  }
  function key(e){if(e.key==="ArrowLeft"||e.key==="a"){e.preventDefault();changeLane(-1)}if(e.key==="ArrowRight"||e.key==="d"){e.preventDefault();changeLane(1)}if(e.key===" "&&state==="play")boost=2.2}
  root.addEventListener("click",click);window.addEventListener("keydown",key);size();menu();
- return {pause(){pause()},destroy(){if(raf)cancelAnimationFrame(raf);raf=0;ro.disconnect();root.removeEventListener("click",click);window.removeEventListener("keydown",key)}};
+ return {pause(){pause()},destroy(){if(raf)cancelAnimationFrame(raf);raf=0;if(ro)ro.disconnect();else window.removeEventListener('resize',size);root.removeEventListener("click",click);window.removeEventListener("keydown",key)}};
 }
 window.ChoiGames=window.ChoiGames||{};window.ChoiGames.racer={mount};
 })();

@@ -54,7 +54,7 @@ function mount(el,api){
  function renderOrder(){
   state="order";q('[data-k="round"]').textContent=(round+1)+"/3 손님";
   main.innerHTML=progress()+title("주문을 확인해요", "손님이 원하는 재료를 모두 골라 주세요.")+customer()+
-   '<div class="ck-ingredients">'+PANTRY.map(p=>'<button class="ck-pick '+(selected.includes(p.n)?'on':'')+'" data-a="ingredient" data-name="'+p.n+'" '+(selected.length>=dish.items.length&&!selected.includes(p.n)?'disabled':'')+'><span class="emoji">'+p.e+'</span><b>'+p.n+'</b></button>').join('')+'</div><div class="ck-selected">고른 재료: '+(selected.join(" · ")||"아직 없어요")+' ('+selected.length+"/"+dish.items.length+')</div><button class="ck-primary" data-a="next" '+(selected.length!==dish.items.length?'disabled':'')+'>재료 준비하기</button></section>';
+   '<div class="ck-ingredients">'+PANTRY.map(p=>'<button class="ck-pick '+(selected.includes(p.n)?'on':'')+'" data-a="ingredient" data-name="'+p.n+'" '+(selected.length>=dish.items.length&&!selected.includes(p.n)?'disabled':'')+'><span class="emoji">'+p.e+'</span><b>'+p.n+'</b></button>').join('')+'</div><div class="ck-selected">고른 재료: '+(selected.join(" · ")||"아직 없어요")+' ('+selected.length+"/"+dish.items.length+')</div><button class="ck-primary" data-a="next" '+(!dish.items.every(x=>selected.includes(x))?'disabled':'')+'>재료 준비하기</button></section>';
  }
  function renderPrep(){
   state="prep";q('[data-k="round"]').textContent=(round+1)+"/3 손님";
