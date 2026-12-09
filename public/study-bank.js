@@ -166,7 +166,7 @@
 
   /* ===== 영어 (초등 1~2) ===== */
   G('e_alpha', 'eng', 'i', 1, '알파벳', lv => {
-    const t = lv === 1 ? R(0, 1) : lv === 2 ? R(1, 2) : R(2, 3);
+    const t = lv === 1 ? 0 : lv === 2 ? R(0, 1) : lv === 3 ? R(1, 2) : R(2, 3);
     if (t === 0) { const i = R(0, 24), a = ALPHA[i]; return MC(`${a.toUpperCase()} 다음에 오는 알파벳은?`, ALPHA[i + 1].toUpperCase(), mc(ALPHA[i + 1].toUpperCase(), [ALPHA[(i + 5) % 26], ALPHA[(i + 9) % 26], ALPHA[(i + 14) % 26]].map(x => x.toUpperCase())), { dg: 'alpha', hint: 'ABC 노래를 떠올려 봐요.' }); }
     if (t === 1) { const i = R(0, 25), a = ALPHA[i]; return MC(`대문자 ${a.toUpperCase()}의 소문자는?`, a, mc(a, [ALPHA[(i + 3) % 26], ALPHA[(i + 7) % 26], ALPHA[(i + 11) % 26]]), { dg: 'alpha', hint: '큰 글자의 작은 모양이에요.' }); }
     if (t === 2) { const i = R(0, 25), a = ALPHA[i]; return MC(`소문자 ${a}의 대문자는?`, a.toUpperCase(), mc(a.toUpperCase(), [ALPHA[(i + 3) % 26], ALPHA[(i + 7) % 26], ALPHA[(i + 11) % 26]].map(x => x.toUpperCase())), { dg: 'alpha', hint: '작은 글자의 큰 모양이에요.' }); }
@@ -181,7 +181,7 @@
     return MC(`${e.en} 은 우리말로 무엇일까요?`, e.k, mc(e.k, others), { dg: 'vocab', hint: `${e.e} 이 그림을 떠올려 봐요.` });
   });
   G('e_spell', 'eng', 'i', 1, '철자 쓰기', lv => {
-    const c = PICS.filter(x => (lv === 1 ? x.en.length <= 4 : lv === 2 ? x.en.length <= 6 : x.en.length >= 5) && x.lv <= lv + 1), e = pick(c.length ? c : PICS), m = e.en[0] + e.en.slice(1).replace(/./g, ' _');
+    const c = PICS.filter(x => (lv === 1 ? x.en.length <= 4 : lv === 2 ? x.en.length <= 6 : x.en.length >= 5) && x.lv <= lv + 1), e = pick(c.length ? c : PICS), visible = lv === 1 ? 2 : 1, m = e.en.slice(0, visible) + e.en.slice(visible).replace(/./g, ' _');
     return IN(`${e.e}  영어로 써 보세요.\n${m}`, e.en, { dg: 'spellEn', hint: `첫 글자는 ‘${e.en[0]}’ 이고 모두 ${e.en.length}글자예요.` });
   });
   G('e_fill', 'eng', 'i', 1, '빈칸 문장', lv => {
