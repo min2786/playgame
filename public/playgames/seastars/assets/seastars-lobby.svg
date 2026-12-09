@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Seastars cartoon tropical arena background">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5bc9f4"/><stop offset=".58" stop-color="#b3f1e7"/><stop offset="1" stop-color="#f5dfaa"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#42c9d4"/><stop offset="1" stop-color="#167ea9"/></linearGradient>
+ <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#f5d28b"/><stop offset="1" stop-color="#bf8857"/></linearGradient>
+ <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#7de0aa"/><stop offset="1" stop-color="#218c7b"/></linearGradient>
+ <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#b8a9e9"/><stop offset="1" stop-color="#635eaa"/></linearGradient>
+ <linearGradient id="gem" x2="0" y2="1"><stop stop-color="#bcfff3"/><stop offset=".4" stop-color="#55e7df"/><stop offset="1" stop-color="#2690ca"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff7bb"/><stop offset="1" stop-color="#ffd36a" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
+ <pattern id="tile" width="118" height="84" patternUnits="userSpaceOnUse"><path d="M0 1H117M1 1V83" stroke="#8d644c" stroke-opacity=".22" stroke-width="3"/><path d="M12 12l13 -4M70 57l18 -3" stroke="#fff3c5" stroke-opacity=".28" stroke-width="4" stroke-linecap="round"/></pattern>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<circle cx="940" cy="125" r="180" fill="url(#sun)"/>
+<circle cx="940" cy="115" r="38" fill="#fff0a6" opacity=".9"/>
+<g fill="#fff" opacity=".72">
+ <path d="M90 155c-29-34 12-74 49-57 5-44 77-50 95-5 39-9 65 36 40 63H90z"/>
+ <path d="M690 95c-18-27 10-54 39-42 11-35 61-33 73 2 34-6 50 30 31 48H690z" opacity=".65"/>
+ <path d="M1020 260c-22-27 8-53 36-42 10-33 59-31 70 2 32-5 46 28 28 45h-134z" opacity=".6"/>
+</g>
+<path d="M0 315Q118 223 230 300T470 286T720 297T960 276T1200 295V530H0Z" fill="#51b6a1"/>
+<path d="M0 345Q150 270 288 340T560 326T840 338T1200 318V550H0Z" fill="#2a9c91"/>
+<path d="M0 385Q180 315 350 378T690 365T1000 371T1200 354V590H0Z" fill="url(#sea)"/>
+<g fill="none" stroke="#d0fff1" stroke-width="5" opacity=".36" stroke-linecap="round">
+ <path d="M65 430q65-18 125 0M220 470q80-23 152-3M760 425q75-23 145-4M930 486q55-16 108 1"/>
+ <path d="M360 398q44-12 85 2M1020 380q55-12 105 0"/>
+</g>
+<!-- distant islands -->
+<path d="M0 340l90-105 56 18 67-70 90 110 65-25 63 74z" fill="#4b9c86"/>
+<path d="M0 322l90-87 25 8 31-39 66 79-35-3-50 43z" fill="#95d99b"/>
+<path d="M780 347l72-100 53 20 86-98 56 68 76-12 77 111z" fill="#438f7f"/>
+<path d="M872 287l33-40 38-70 52 60-25-2-26 32-25-3z" fill="#9cdaa1"/>
+<!-- star arch -->
+<path d="M838 318v-95q0-76 75-76 76 0 76 76v96" fill="none" stroke="#f6cb6a" stroke-width="25" stroke-linecap="round"/>
+<path d="M839 315v-93q0-59 74-59 75 0 75 59v93" fill="none" stroke="#fff0a8" stroke-width="8" stroke-linecap="round"/>
+<path d="M911 103l15 29 32 5-24 22 6 32-29-15-29 15 6-32-24-22 32-5z" fill="#ffdb72" stroke="#a76c47" stroke-width="7" stroke-linejoin="round"/>
+<ellipse cx="600" cy="700" rx="500" ry="60" fill="#143e56" opacity=".18" filter="url(#shadow)"/>
+<!-- arena floor -->
+<path d="M0 485Q160 405 310 425L600 400 890 425Q1050 400 1200 485V800H0Z" fill="url(#sand)"/>
+<path d="M0 505Q170 433 315 452L600 424 885 452Q1030 430 1200 505V800H0Z" fill="#e5b977"/>
+<path d="M0 520Q170 445 315 466L600 437 885 466Q1030 447 1200 520V800H0Z" fill="url(#tile)" opacity=".95"/>
+<path d="M0 570Q300 480 600 478T1200 570" fill="none" stroke="#fff1c4" stroke-width="9" opacity=".28"/>
+<ellipse cx="600" cy="608" rx="252" ry="112" fill="#8c624e" opacity=".18"/>
+<ellipse cx="600" cy="590" rx="238" ry="104" fill="#eac888" stroke="#9d704d" stroke-width="12"/>
+<ellipse cx="600" cy="590" rx="193" ry="79" fill="#c99a61" stroke="#f7dfa2" stroke-width="8"/>
+<path d="M600 527l22 39 43 7-31 30 7 43-41-21-41 21 8-43-32-30 43-7z" fill="#f8d878" stroke="#aa7445" stroke-width="8" stroke-linejoin="round"/>
+<path d="M0 687Q95 638 197 683T405 690M790 690Q916 637 1018 684T1200 675" fill="none" stroke="#fff2bd" stroke-width="8" opacity=".25" stroke-linecap="round"/>
+<!-- stone walls and crates -->
+<g stroke="#4b507e" stroke-width="7" stroke-linejoin="round">
+ <g><rect x="72" y="410" width="110" height="70" rx="13" fill="url(#stone)"/><path d="M84 430h85M125 417v54" stroke="#ded4ff" stroke-opacity=".5" stroke-width="5"/></g>
+ <g><rect x="198" y="440" width="100" height="62" rx="12" fill="#817ec2"/><path d="M209 452h78M248 447v47" stroke="#ddd5ff" stroke-opacity=".5" stroke-width="5"/></g>
+ <g><rect x="1014" y="420" width="115" height="72" rx="13" fill="url(#stone)"/><path d="M1027 441h87M1072 428v57" stroke="#ded4ff" stroke-opacity=".5" stroke-width="5"/></g>
+ <g><rect x="900" y="455" width="92" height="58" rx="12" fill="#7779bb"/><path d="M910 468h72M946 462v43" stroke="#ded4ff" stroke-opacity=".5" stroke-width="5"/></g>
+</g>
+<g stroke="#754c43" stroke-width="7" stroke-linejoin="round">
+ <path d="M40 585l65-35 68 35v80l-68 35-65-35z" fill="#d9934f"/><path d="M40 585l65 35 68-35M105 620v80" fill="none" stroke="#f7ca77" stroke-width="8"/>
+ <path d="M1030 592l60-33 67 34v76l-67 35-60-34z" fill="#dc9853"/><path d="M1030 592l60 35 67-34M1090 627v77" fill="none" stroke="#f7ca77" stroke-width="8"/>
+</g>
+<!-- bushes -->
+<g fill="#2eaa79" stroke="#1c805f" stroke-width="7">
+ <path d="M0 468q22-65 78-49 8-64 76-43 43-63 96-11 54-15 61 48 50 34 12 76H0z"/>
+ <path d="M875 470q26-62 79-43 12-61 74-39 47-62 91-8 54-10 59 45 45 35 12 72H875z"/>
+ <path d="M80 744q28-70 86-44 18-67 85-39 43-58 91-8 50-11 62 54H80z"/>
+ <path d="M795 755q22-68 79-43 20-61 87-35 45-63 94-5 46-9 62 45z"/>
+</g>
+<g fill="#72d28f"><circle cx="67" cy="437" r="25"/><circle cx="132" cy="418" r="30"/><circle cx="211" cy="444" r="25"/><circle cx="918" cy="446" r="28"/><circle cx="1010" cy="425" r="26"/><circle cx="1126" cy="446" r="32"/></g>
+<!-- coral, leaves, star flowers -->
+<g stroke="#1d806f" stroke-width="8" stroke-linecap="round" fill="none">
+ <path d="M245 730v-72m0 34-27-30m27 10 31-39m-31 66 38-13M955 735v-88m0 36-31-33m31 4 28-39m-28 78 37-13"/>
+</g>
+<g fill="#ff8aa5" stroke="#aa4b71" stroke-width="5"><circle cx="217" cy="694" r="14"/><circle cx="276" cy="668" r="15"/><circle cx="924" cy="681" r="15"/><circle cx="983" cy="656" r="14"/></g>
+<g fill="#ffe37a" stroke="#b47a46" stroke-width="4"><path d="M330 748l10 19 21 3-15 14 4 21-20-10-18 10 3-21-15-14 21-3z"/><path d="M875 746l9 17 20 3-14 13 3 20-18-10-18 10 4-20-15-13 20-3z"/></g>
+<!-- crystals -->
+<g stroke="#246a9b" stroke-width="7" stroke-linejoin="round">
+ <path d="M45 742l35-102 33 102z" fill="url(#gem)"/><path d="M88 752l41-130 39 130z" fill="#64dce7"/><path d="M1145 752l39-111 34 111z" fill="url(#gem)"/><path d="M1084 750l36-131 37 131z" fill="#78e6d9"/>
+</g>
+<g fill="#fff" opacity=".52"><path d="M78 657l-16 67h16z"/><path d="M124 638l-15 94h18z"/><path d="M1122 647l-16 89h18z"/></g>
+<!-- sparkles -->
+<g fill="#fff5bd" stroke="#b57b4b" stroke-width="3"><path d="M365 365l9 21 22 4-17 15 4 22-18-11-20 11 4-22-16-15 22-4z"/><path d="M810 390l7 16 18 3-13 13 3 18-15-8-16 8 3-18-13-13 18-3z"/></g>
+<rect x="10" y="10" width="1180" height="780" rx="35" fill="none" stroke="#fff5d5" stroke-opacity=".46" stroke-width="8"/>
+</svg>

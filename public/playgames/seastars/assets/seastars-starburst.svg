@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<defs><radialGradient id="burst"><stop stop-color="#fff7b8" stop-opacity=".92"/><stop offset=".45" stop-color="#ffd75c" stop-opacity=".28"/><stop offset="1" stop-color="#ffd75c" stop-opacity="0"/></radialGradient></defs>
+<circle cx="150" cy="150" r="150" fill="url(#burst)"/>
+<g fill="#fff3ae" stroke="#e5a33a" stroke-width="5" stroke-linejoin="round">
+<path d="M150 12l19 91 80-48-48 80 91 15-91 18 48 81-80-48-19 91-18-91-81 48 49-81-92-18 92-15-49-80 81 48z"/>
+</g>
+</svg>
