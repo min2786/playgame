@@ -133,6 +133,49 @@ async function api(req, env, url) {
   return err("not_found", 404, "없는 주소예요.");
 }
 
+
+const xmlEscape = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
+async function tts(req, env) {
+  if (req.method !== "POST") return err("method", 405, "음성 요청은 POST 방식만 사용할 수 있어요.");
+  const me = await auth(req, env);
+  if (!me) return err("auth", 401, "가족 계정에 로그인한 뒤 다시 시도해 주세요.");
+  const b = await readBody(req, 5000);
+  const text = String(b.text || "").trim();
+  const profileId = String(b.profileId || "");
+  if (!PID_RE.test(profileId)) return err("bad_profile", 400, "회원 정보를 확인할 수 없어요.");
+  if (!text || text.length > 600) return err("bad_text", 400, "읽을 문장은 1~600자로 보내 주세요.");
+  const row = await env.DB.prepare("SELECT data FROM profiles WHERE family_id = ? AND id = ?")
+    .bind(me.familyId, profileId).first();
+  if (!row) return err("profile", 403, "가족 계정의 회원만 사용할 수 있어요.");
+  let profile;
+  try { profile = JSON.parse(row.data); } catch { return err("profile", 403, "회원 정보를 확인할 수 없어요."); }
+  if (profile?.study?.mode !== "ain") return err("mode", 403, "아인이 모드에서만 문제 읽기를 사용할 수 있어요.");
+  const region = String(env.AZURE_SPEECH_REGION || "").trim().toLowerCase();
+  const key = String(env.AZURE_SPEECH_KEY || "");
+  if (!key || !/^[a-z0-9-]{2,30}$/.test(region)) {
+    return err("tts_unconfigured", 503, "고품질 음성 설정이 아직 연결되지 않았어요.");
+  }
+  const ssml = '<speak version="1.0" xml:lang="ko-KR"><voice name="ko-KR-SunHiNeural"><prosody rate="-5%" pitch="+2%">' +
+    xmlEscape(text) + '</prosody></voice></speak>';
+  const upstream = await fetch("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1", {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": key,
+      "Content-Type": "application/ssml+xml",
+      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+      "User-Agent": "choi-arcade"
+    },
+    body: ssml
+  });
+  if (!upstream.ok) {
+    if (upstream.status === 429) return err("tts_limit", 429, "무료 음성 요청이 잠시 많아요. 잠시 후 다시 눌러 주세요.");
+    return err("tts_upstream", 502, "고품질 음성을 가져오지 못했어요.");
+  }
+  return new Response(await upstream.arrayBuffer(), {
+    headers: { "content-type": "audio/mpeg", "cache-control": "private, max-age=86400" }
+  });
+}
+
 /* ---------- 1:1 대전 ---------- */
 const VS_GAMES = ["spot", "tetris", "rhythm", "fly", "mole"];
 const AVATARS = ["bear", "rabbit", "cat", "dog", "penguin", "fox", "frog", "chick"];
@@ -349,6 +392,10 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (url.pathname === "/api/tts") {
+      try { return await tts(req, env); }
+      catch (e) { if (e && e.status) return err("bad_request", e.status, "요청을 처리할 수 없어요."); console.error(e); return err("tts_server", 502, "음성을 준비하지 못했어요."); }
+    }
     if (url.pathname === "/api/hall") {
       if (req.headers.get("Upgrade") !== "websocket") return err("websocket", 426, "웹소켓 연결이 필요해요.");
       return env.HALL.get(env.HALL.idFromName("hall")).fetch(req);

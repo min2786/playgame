@@ -10,6 +10,7 @@ const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
 const bank = readFileSync(join(root, 'public/study-bank.js'), 'utf8');
+const worker = readFileSync(join(root, 'src/worker.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
 const mainScriptOpen = indexHtml.lastIndexOf('<script>');
 const mainScriptClose = indexHtml.indexOf('</script>', mainScriptOpen);
@@ -87,6 +88,11 @@ const studyChecks = [
   ['Completed workbooks save questions, choices, answers and correctness', study.includes("review: c.qs.map((q, i) => ({ q: q.q, ans: String(q.ans), given: c.res?.[i]?.given ?? c.a?.[i] ?? '', ok: !!c.res?.[i]?.ok")],
   ['Completed workbooks open a read-only archive view', study.includes("s === 'archive' ? vArchive()") && study.includes("V.s = 'archive'; draw();") && study.includes('function vArchive()')],
   ['Legacy completed records without snapshots are identified honestly', study.includes('이전 문제의 원본은 보관되어 있지 않아요.')],
+  ['AIN question cards show an individual read-aloud button', study.includes("const tts = audOf()?.key === 'a'") && study.includes('data-tts=') && study.includes('🔊 듣기')],
+  ['Question reading includes multiple-choice options and browser speech fallback', study.includes("q.kind === 'mc' && Array.isArray(q.ch)") && study.includes('speakWithBrowser') && study.includes("utterance.lang = 'ko-KR'")],
+  ['Generated Azure audio is cached locally to avoid repeated free-quota use', study.includes('choi-arcade-tts-v1') && study.includes('getTtsCache(cacheKey)') && study.includes('putTtsCache(cacheKey, blob)')],
+  ['Question playback is cancelled on screen changes and another button action', study.includes('stopTts();') && study.includes("if (t.dataset.tts != null)")],
+
 
 ];
 for (const [name, passed] of studyChecks) {
@@ -94,6 +100,30 @@ for (const [name, passed] of studyChecks) {
   process.stdout.write('PASS  ' + name + '\\n');
 }
 process.stdout.write('Study source checks: ' + studyChecks.length + ' passed.\\n');
+
+
+const workerTempDir = mkdtempSync(join(tmpdir(), 'worker-syntax-'));
+try {
+  const workerFile = join(workerTempDir, 'worker.mjs');
+  writeFileSync(workerFile, worker, 'utf8');
+  const syntax = spawnSync(process.execPath, ['--check', workerFile], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stdout || '');
+    process.stderr.write(syntax.stderr || '');
+    throw new Error('Worker module syntax check failed');
+  }
+} finally {
+  rmSync(workerTempDir, { recursive: true, force: true });
+}
+const ttsChecks = [
+  ['TTS endpoint is authenticated and checks that the member is in AIN mode', worker.includes('url.pathname === "/api/tts"') && worker.includes('const me = await auth(req, env)') && worker.includes('profile?.study?.mode !== "ain"')],
+  ['Azure credentials are read only from Worker environment secrets', worker.includes('env.AZURE_SPEECH_KEY') && worker.includes('env.AZURE_SPEECH_REGION') && worker.includes('ko-KR-SunHiNeural')],
+  ['Azure Speech SSML escapes text and returns MP3 audio', worker.includes('xmlEscape(text)') && worker.includes('audio/mpeg') && worker.includes('audio-24khz-48kbitrate-mono-mp3')],
+];
+for (const [name, passed] of ttsChecks) {
+  assert.ok(passed, name);
+  process.stdout.write('PASS  ' + name + '\\n');
+}
 
 const moduleTag = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .find((match) => /\btype=["']module["']/.test(match[1] || ''));
@@ -126,7 +156,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V157 service worker cache includes updated study assets', sw.includes('choi-arcade-v157') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-3') && sw.includes('study-bank.js?v=20261210-3')],
+  ['V158 service worker cache includes updated study and TTS assets', sw.includes('choi-arcade-v158') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-4') && sw.includes('study-bank.js?v=20261210-3')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],

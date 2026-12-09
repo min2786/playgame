@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const B = window.StudyBank, R = B.R, pick = B.pick, shuf = B.shuf;
-  let A = null, root = null;
+  let A = null, root = null, ttsAudio = null, ttsUrl = null, ttsRun = 0;
   const SUBS = { kor: { n: '국어', c: '#D93025', d: '#9c1f17' }, eng: { n: '영어', c: '#2E4BD6', d: '#1b2f9a' }, mat: { n: '수학', c: '#0B7F75', d: '#075a53' } };
   const AUD = { inwoo: { key: 'i', name: '인우', mode: '인우 모드', desc: '초등 1~2학년 · 국어 영어 수학', subs: ['kor', 'eng', 'mat'] }, ain: { key: 'a', name: '아인이', mode: '아인이 모드', desc: '6~7살 · 국어 수학', subs: ['kor', 'mat'] } };
   const BOOKS = 30, PER = 6, PAGES = 5, NQ = 15;
@@ -111,6 +111,7 @@
   const chipR = () => A.ptChip();
   function draw() {
     if (!root) return;
+    stopTts();
     const s = V.s;
     root.innerHTML = s === 'report' ? vReport() : s === 'home' ? vHome() : s === 'shelf' ? vShelf() : s === 'archive' ? vArchive() : s === 'solve' ? vSolve() : s === 'result' ? vResult() : s === 'review' ? vReview() : vSettle();
     window.scrollTo(0, 0);
@@ -156,8 +157,116 @@ ${a.key === 'i' ? '<h3 class="sh">학습 코너</h3><button class="sspec off" ty
     const num = /^-?\d+$/.test(String(q.ans)) ? 'inputmode="numeric"' : '';
     const wide = q.ch && q.ch.some(c => String(c).length > 7) ? ' ch1' : '';
     const body = q.kind === 'mc' ? `<div class="chs${wide}">${q.ch.map(c => `<button class="ch" data-v="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>` : `<div class="qin"><input class="qi" ${num} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${i + 1}번 답" placeholder="답을 써요"></div>`;
-    return `<section class="qc" data-i="${i}"><div class="qh"><span class="qn">${i + 1}</span>${q.src === 'w' ? '<em class="qt">다시 도전!</em>' : ''}<span class="qq">${esc(q.q)}</span></div>${q.art ? `<div class="qa">${esc(q.art)}</div>` : ''}${body}</section>`;
+    const tts = audOf()?.key === 'a' ? `<button class="stts" type="button" data-tts="${i}" aria-label="${i + 1}번 문제 읽기">🔊 듣기</button>` : '';
+    return `<section class="qc" data-i="${i}"><div class="qh"><span class="qn">${i + 1}</span>${q.src === 'w' ? '<em class="qt">다시 도전!</em>' : ''}<span class="qq">${esc(q.q)}</span>${tts}</div>${q.art ? `<div class="qa">${esc(q.art)}</div>` : ''}${body}</section>`;
   };
+  function resetTtsButtons() {
+    if (root) root.querySelectorAll('.stts').forEach(b => { b.disabled = false; b.textContent = '🔊 듣기'; });
+  }
+  function stopTts() {
+    ttsRun++;
+    if (ttsAudio) { try { ttsAudio.pause(); ttsAudio.src = ''; } catch (e) {} ttsAudio = null; }
+    if (ttsUrl) { try { URL.revokeObjectURL(ttsUrl); } catch (e) {} ttsUrl = null; }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    resetTtsButtons();
+  }
+  function openTtsCache() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open('choi-arcade-tts-v1', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('audio')) req.result.createObjectStore('audio'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('TTS cache unavailable'));
+    });
+  }
+  async function getTtsCache(key) {
+    let db;
+    try {
+      db = await openTtsCache();
+      const value = await new Promise((resolve, reject) => {
+        const req = db.transaction('audio', 'readonly').objectStore('audio').get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      return value;
+    } catch (e) { return null; }
+    finally { if (db) db.close(); }
+  }
+  async function putTtsCache(key, blob) {
+    let db;
+    try {
+      db = await openTtsCache();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('audio', 'readwrite');
+        tx.objectStore('audio').put(blob, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {}
+    finally { if (db) db.close(); }
+  }
+  function speakWithBrowser(text, run, button) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      if (button) { button.disabled = false; button.textContent = '음성 미지원'; }
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ko-KR'; utterance.rate = 0.9; utterance.pitch = 1.03;
+    const voices = window.speechSynthesis.getVoices();
+    utterance.voice = voices.find(v => /^ko[-_]KR$/i.test(v.lang) && /female|yuna|sun.?hi|seo.?hyeon/i.test(v.name)) || voices.find(v => /^ko[-_]KR$/i.test(v.lang)) || null;
+    utterance.onend = () => { if (run === ttsRun) resetTtsButtons(); };
+    utterance.onerror = () => { if (run === ttsRun) resetTtsButtons(); };
+    window.speechSynthesis.speak(utterance);
+  }
+  async function speakQuestion(i, button) {
+    stopTts();
+    const run = ttsRun, c = S().cur, q = c && c.qs[i];
+    if (!q) return;
+    const parts = ['문제 ' + (i + 1) + '.', String(q.q || '')];
+    if (q.kind === 'mc' && Array.isArray(q.ch) && q.ch.length) {
+      parts.push('보기.');
+      q.ch.forEach((choice, index) => parts.push((index + 1) + '번.', String(choice)));
+    }
+    const text = parts.join(' ').replace(/\s+/g, ' ').trim();
+    if (button) { button.disabled = true; button.textContent = '⏳ 읽는 중'; }
+    const cacheKey = 'ko-KR-SunHiNeural|' + text;
+    let blob = await getTtsCache(cacheKey);
+    if (run !== ttsRun) return;
+    if (!blob) {
+      let family = null;
+      try { family = JSON.parse(localStorage.getItem('choi-arcade-family') || 'null'); } catch (e) {}
+      const profileId = A && A.Store && A.Store.cur;
+      if (family && family.token && profileId) {
+        try {
+          const response = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', authorization: 'Bearer ' + family.token },
+            body: JSON.stringify({ text, profileId })
+          });
+          if (response.ok) {
+            blob = await response.blob();
+            await putTtsCache(cacheKey, blob);
+          }
+        } catch (e) {}
+      }
+    }
+    if (run !== ttsRun) return;
+    if (blob) {
+      try {
+        ttsUrl = URL.createObjectURL(blob);
+        const audio = new Audio(ttsUrl);
+        ttsAudio = audio;
+        audio.onended = () => { if (run === ttsRun) { stopTts(); } };
+        audio.onerror = () => { if (run === ttsRun) { ttsAudio = null; if (ttsUrl) URL.revokeObjectURL(ttsUrl); ttsUrl = null; speakWithBrowser(text, run, button); } };
+        await audio.play();
+        return;
+      } catch (e) {
+        if (ttsUrl) { URL.revokeObjectURL(ttsUrl); ttsUrl = null; }
+        ttsAudio = null;
+      }
+    }
+    if (run === ttsRun) speakWithBrowser(text, run, button);
+  }
   function vSolve() {
     const c = S().cur;
     return bar(esc(c.title), 'tohome2', '<span class="scnt" id="sCnt"></span>') + `<div class="sprog"><i id="sProg"></i></div><div class="sbody sheet">${c.qs.map((q, i) => qCard(q, i)).join('')}<div class="sdots">· · ·</div><button class="ssubmit" id="sSubmit" data-a="submit" disabled>제출하기</button></div>`;
@@ -360,6 +469,8 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
   function onClick(e) {
     const t = e.target.closest('button'); if (!t || t.disabled) return;
     if (V.s === 'report') { repAct(t.dataset.a, t); return; }
+    if (t.dataset.tts != null) { speakQuestion(+t.dataset.tts, t); return; }
+    stopTts();
     const st = S(), c = st.cur, a = t.dataset.a;
     if (t.classList.contains('ch') && !t.classList.contains('rv')) { const qc = t.closest('.qc'), i = +qc.dataset.i; c.a[i] = t.dataset.v; save(); updCount(); A.Sfx.tone([660], .04, 'sine', .06); return; }
     if (t.classList.contains('rv')) { recheck(t.dataset.v); return; }
