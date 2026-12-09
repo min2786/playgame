@@ -33,11 +33,11 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V143 game version', html.includes("const GAME_VERSION='V143';")],
+  ['V144 game version', html.includes("const GAME_VERSION='V144';")],
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=true') && html.includes('material.roughness=Math.max(material.roughness??.7,.8)')],
-  ['Versioned service worker cache', new RegExp(`choi-arcade-v\\d+`).test(sw)],
+  ['V144 service worker cache', sw.includes('choi-arcade-v144') && sw.includes('seastars-arena-master.svg?v=144')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -52,6 +52,7 @@ const checks = [
   ['Master arena SVG precached', /seastars-arena-master\.svg\?v=\d+/.test(sw)],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
+  ['Gem spawns are balanced across 12 arena sectors', html.includes('const GEM_SPAWN_GRID_COLS=4,GEM_SPAWN_GRID_ROWS=3') && html.includes('function findDistributedGemPosition()') && html.includes('gemSpawnRecent.length=0') && html.includes('dropX===null&&dropZ===null?findDistributedGemPosition()')],
   ['Pastel garden props and modeled foliage', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(') && html.includes('mat(0x668f78,.9)')],
   ['Mobile combat control visual pass', html.includes('.blue-score{justify-self:start') && html.includes('.act.skill{width:68px')],
   ['Hero accessory white material declared locally', heroAccessories.includes('const whiteMat=new THREE.MeshStandardMaterial')],

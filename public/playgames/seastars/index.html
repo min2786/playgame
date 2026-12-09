@@ -637,7 +637,7 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V143';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V144';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -2095,6 +2095,50 @@ function clearEffects(){
 
 
 function dispose3D(o){scene.remove(o);o.traverse?.(x=>{x.geometry?.dispose();if(Array.isArray(x.material))x.material.forEach(m=>m.dispose());else x.material?.dispose()})}
+// Divide the walkable arena into 12 sectors and rotate spawns through the least-used areas.
+const GEM_SPAWN_GRID_COLS=4,GEM_SPAWN_GRID_ROWS=3;
+let gemSpawnRecent=[];
+function gemSpawnSectorIndex(x,z){
+ const col=clamp(Math.floor((x+13.4)/6.7),0,GEM_SPAWN_GRID_COLS-1);
+ const row=clamp(Math.floor((z+9.4)/(18.8/GEM_SPAWN_GRID_ROWS)),0,GEM_SPAWN_GRID_ROWS-1);
+ return row*GEM_SPAWN_GRID_COLS+col;
+}
+function findDistributedGemPosition(){
+ const sectorCount=GEM_SPAWN_GRID_COLS*GEM_SPAWN_GRID_ROWS,occupancy=Array(sectorCount).fill(0);
+ for(const gem of gems){const p=gem.mesh.position;occupancy[gemSpawnSectorIndex(p.x,p.z)]++}
+ const order=Array.from({length:sectorCount},(_,sector)=>({
+  sector,
+  score:occupancy[sector]*18+(gemSpawnRecent.includes(sector)?(5-gemSpawnRecent.indexOf(sector))*4:0)+Math.random()*.8
+ })).sort((a,b)=>a.score-b.score);
+ const valid=(x,z,minGemDistance=3,minActorDistance=1.8)=>{
+  if(blocked(x,z,.82)||Math.hypot(x,z)<3.4||isInBush({x,z}))return false;
+  const gemLimit=minGemDistance*minGemDistance;
+  for(const gem of gems){const dx=x-gem.mesh.position.x,dz=z-gem.mesh.position.z;if(dx*dx+dz*dz<gemLimit)return false}
+  const actorLimit=minActorDistance*minActorDistance;
+  for(const actor of actors){if(!actor.alive)continue;const dx=x-actor.g.position.x,dz=z-actor.g.position.z;if(dx*dx+dz*dz<actorLimit)return false}
+  return true;
+ };
+ for(const entry of order){
+  const col=entry.sector%GEM_SPAWN_GRID_COLS,row=Math.floor(entry.sector/GEM_SPAWN_GRID_COLS);
+  const minX=-13.4+col*6.7,maxX=minX+6.7,minZ=-9.4+row*(18.8/GEM_SPAWN_GRID_ROWS),maxZ=minZ+18.8/GEM_SPAWN_GRID_ROWS;
+  for(let attempt=0;attempt<26;attempt++){
+   const x=minX+.48+Math.random()*(maxX-minX-.96),z=minZ+.48+Math.random()*(maxZ-minZ-.96);
+   if(!valid(x,z))continue;
+   gemSpawnRecent.unshift(entry.sector);if(gemSpawnRecent.length>6)gemSpawnRecent.length=6;
+   return {x,z};
+  }
+ }
+ // Dense layouts can make one sector unusable; search the entire board before using a safe fallback.
+ for(let attempt=0;attempt<180;attempt++){
+  const x=-13.25+Math.random()*26.5,z=-9.25+Math.random()*18.5;
+  if(!valid(x,z,2.25,1.35))continue;
+  const sector=gemSpawnSectorIndex(x,z);gemSpawnRecent.unshift(sector);if(gemSpawnRecent.length>6)gemSpawnRecent.length=6;
+  return {x,z};
+ }
+ const fallback=findFreeActorPosition(-12.4,8.3,.45),sector=gemSpawnSectorIndex(fallback.x,fallback.z);
+ gemSpawnRecent.unshift(sector);if(gemSpawnRecent.length>6)gemSpawnRecent.length=6;
+ return fallback;
+}
 function spawnGem(dropX=null,dropZ=null){
  const g=new THREE.Group();
  const glow=new THREE.Mesh(new THREE.SphereGeometry(.44,18,14),new THREE.MeshBasicMaterial({color:0x9e6bff,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false}));
@@ -2102,8 +2146,10 @@ function spawnGem(dropX=null,dropZ=null){
  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.31,1),gemMat);gem.castShadow=true;gem.position.y=.52;gem.scale.set(.86,1.25,.86);
  const base=new THREE.Mesh(new THREE.TorusGeometry(.37,.035,8,32),new THREE.MeshStandardMaterial({color:0xe5caff,emissive:0x8b5ae6,emissiveIntensity:.65,roughness:.3}));
  base.rotation.x=Math.PI/2;base.position.y=.15;
- g.add(glow,gem,base);g.position.set(dropX===null?(Math.random()-.5)*4.5:dropX,.03,dropZ===null?(Math.random()-.5)*4.5:dropZ);
- scene.add(g);gems.push({mesh:g,phase:Math.random()*6,core:gem});
+ g.add(glow,gem,base);
+ const position=dropX===null&&dropZ===null?findDistributedGemPosition():{x:dropX===null?(Math.random()-.5)*4.5:dropX,z:dropZ===null?(Math.random()-.5)*4.5:dropZ};
+ g.position.set(position.x,.03,position.z);
+ scene.add(g);gems.push({mesh:g,phase:Math.random()*6,core:gem,spawnSector:dropX===null&&dropZ===null?gemSpawnSectorIndex(position.x,position.z):-1});
 }
 function clearGems(){gems.splice(0).forEach(g=>dispose3D(g.mesh))}
 function updateGems(dt){
@@ -2139,7 +2185,7 @@ function finishMatch(winner){
  tone(won?880:140,.3,won?'sine':'triangle',.05,won?1.5:.6);
  if(won){burst(new THREE.Vector3(0,1,0),0xffdc72,42,5);ringFx(new THREE.Vector3(0,0,0),0xffdc72,5);const confetti=[0xffd36b,0x75e1ff,0xff8fb5];lobbyHeroes.forEach((a,i)=>{burst(a.g.position,confetti[i],24,3.6);impactFx(a.g.position,confetti[i],1.15);ringFx(a.g.position,confetti[i],1.7)});if(playerKills>=2)floatText(player.g.position,'MVP!','#ffe68d')}else{lobbyHeroes.forEach((a,i)=>{floatText(a.g.position,i===0?'TRY AGAIN':'TEAM UP','#bed2e6')})}
 }
-function reset(){killStreak=0;killStreakTimer=0;hitStopTimer=0;const combo=document.getElementById('comboIndicator');if(combo){combo.classList.remove('active');combo.textContent=''}celebrationMode='idle';celebrationTimer=0;document.getElementById('resultPanel').classList.remove('win','loss');clearEffects();clearGems();clearBreakables();buildBreakables();blue=red=0;matchTimeLeft=180;overtime=false;document.getElementById('matchClock').textContent='3:00';document.getElementById('matchClock').classList.remove('overtime');gemSpawnTimer=1.2;playerKills=botKills=0;cameraShake=0;actors.splice(0).forEach(a=>dispose3D(a.g));clearBullets();lowHealthWas=false;document.getElementById('dangerVignette').classList.remove('show');document.querySelector('.hp').classList.remove('danger');blue=red=0;document.getElementById('blue').textContent=0;document.getElementById('red').textContent=0;document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');player=hero(0,0,true,selectedHero);placeActorAtFreeSpawn(player,-8,0);actors.push(player);const allyRoles=selectedHero==='scout'?['tank','medic']:selectedHero==='tank'?['scout','medic']:['scout','tank'];for(let i=0;i<2;i++){const a=hero(0,i,false,allyRoles[i]);placeActorAtFreeSpawn(a,-7,i?5:-5);actors.push(a)}const enemyRoles=['scout','tank','medic'];for(let i=0;i<3;i++){const a=hero(1,i,false,enemyRoles[i]);placeActorAtFreeSpawn(a,7,(i-1)*5);actors.push(a)}document.getElementById('heroName').textContent=HEROES[selectedHero].emoji+' '+HEROES[selectedHero].name+' · '+HEROES[selectedHero].role;spawnGem();spawnGem();}
+function reset(){killStreak=0;killStreakTimer=0;hitStopTimer=0;const combo=document.getElementById('comboIndicator');if(combo){combo.classList.remove('active');combo.textContent=''}celebrationMode='idle';celebrationTimer=0;document.getElementById('resultPanel').classList.remove('win','loss');clearEffects();clearGems();clearBreakables();buildBreakables();blue=red=0;matchTimeLeft=180;overtime=false;document.getElementById('matchClock').textContent='3:00';document.getElementById('matchClock').classList.remove('overtime');gemSpawnTimer=1.2;gemSpawnRecent.length=0;playerKills=botKills=0;cameraShake=0;actors.splice(0).forEach(a=>dispose3D(a.g));clearBullets();lowHealthWas=false;document.getElementById('dangerVignette').classList.remove('show');document.querySelector('.hp').classList.remove('danger');blue=red=0;document.getElementById('blue').textContent=0;document.getElementById('red').textContent=0;document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');player=hero(0,0,true,selectedHero);placeActorAtFreeSpawn(player,-8,0);actors.push(player);const allyRoles=selectedHero==='scout'?['tank','medic']:selectedHero==='tank'?['scout','medic']:['scout','tank'];for(let i=0;i<2;i++){const a=hero(0,i,false,allyRoles[i]);placeActorAtFreeSpawn(a,-7,i?5:-5);actors.push(a)}const enemyRoles=['scout','tank','medic'];for(let i=0;i<3;i++){const a=hero(1,i,false,enemyRoles[i]);placeActorAtFreeSpawn(a,7,(i-1)*5);actors.push(a)}document.getElementById('heroName').textContent=HEROES[selectedHero].emoji+' '+HEROES[selectedHero].name+' · '+HEROES[selectedHero].role;spawnGem();spawnGem();}
 function buildLobbyStage(){
  if(lobbyStageGroup)return;
  lobbyStageGroup=new THREE.Group();scene.add(lobbyStageGroup);
