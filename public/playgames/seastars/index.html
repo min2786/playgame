@@ -475,6 +475,8 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
  const desc=document.getElementById('desc');
  window.__seastarsSetStart=fn=>{
   startGame=fn;engineFailed=false;start.disabled=false;
+  start.innerHTML='<span>★</span> 전투 시작 <b>➜</b>';
+  if(desc)desc.textContent='히어로를 선택하고 산호 요새에서 보석 쟁탈전에 참가하세요!';
   if(pending){pending=false;startGame(selected)}
  };
  start.addEventListener('click',()=>{
@@ -543,8 +545,13 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
  };
  window.__seastarsShowFailure=showLoadError;
  window.addEventListener('error',e=>{
-  const message=e.message||(e.target&&e.target.src?'리소스 로딩 오류':'');
-  if(!startGame&&message) showLoadError(message);
+  // A failed decorative/resource request must not disable the whole game.
+  // Only an uncaught JavaScript exception before engine registration is fatal.
+  const message=e.message;
+  if(!startGame&&e.error&&message){
+   const where=e.filename?(' · '+e.filename.split('/').pop()+':'+(e.lineno||0)):'';
+   showLoadError(message+where);
+  }
  },true);
  window.addEventListener('unhandledrejection',e=>{
   if(!startGame)showLoadError(e.reason&&e.reason.message?e.reason.message:String(e.reason||''));
@@ -555,7 +562,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V98';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V99';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -1844,7 +1851,7 @@ function loop(now){
   frameErrorStreak=0;
  }catch(error){
   frameErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V98] simulation pipeline error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V99] simulation pipeline error',error);frameErrorLastNotice=now}
  }
  // Rendering is isolated: a gameplay/lobby update exception must not freeze the canvas.
  try{
@@ -1853,7 +1860,7 @@ function loop(now){
   renderErrorStreak=0;
  }catch(error){
   renderErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V98] renderer error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V99] renderer error',error);frameErrorLastNotice=now}
  }
  if(frameErrorStreak>=3&&game){
   game=false;document.body.classList.remove('playing');
