@@ -45,7 +45,8 @@ function mount(el,api){
  function hud(){
   K("dist").textContent=Math.min(TARGET,Math.floor(distance))+"m";K("stars").textContent=stars;K("life").textContent="♥".repeat(lives)+"♡".repeat(3-lives);K("meter").style.width=Math.min(100,distance/TARGET*100)+"%";
  }
- function roadX(l){return W*.5+(l-1)*W*.28}\n function laneX(l,y){const topW=W*.24,botW=W*.84,topY=H*.12,p=Math.max(0,Math.min(1,(y-topY)/(H-topY)));return W*.5+(l-1)*(topW+(botW-topW)*p)/3}
+ function roadX(l){return W*.5+(l-1)*W*.28}
+ function laneX(l,y){const topW=W*.24,botW=W*.84,topY=H*.12,p=Math.max(0,Math.min(1,(y-topY)/(H-topY)));return W*.5+(l-1)*(topW+(botW-topW)*p)/3}
  function draw(){
   if(!ctx)return;
   const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#87d7ff");sky.addColorStop(.52,"#d9f2ff");sky.addColorStop(.53,"#8bd17b");sky.addColorStop(1,"#4eaa65");
