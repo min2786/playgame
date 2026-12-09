@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V121 game version', html.includes("const GAME_VERSION='V121';")],
-  ['V121 service worker cache', sw.includes("choi-arcade-v121")],
+  ['V122 game version', html.includes("const GAME_VERSION='V122';")],
+  ['V122 service worker cache', sw.includes("choi-arcade-v122")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -83,7 +83,13 @@ const checks = [
   ['Panda facial details are head-mounted', html.includes('addHead(new THREE.SphereGeometry(.095,12,10),trimMat') && html.includes('addHead(new THREE.SphereGeometry(.13,16,12),whiteMat')],
   ['Rabbit ears are head-mounted', html.includes('addHead(new THREE.CapsuleGeometry(.095,.58,6,12)') && html.includes('addHead(new THREE.CapsuleGeometry(.045,.43,5,10)')],
   ['Tower models gain metallic trim and rivets', html.includes('const footRing=new THREE.Mesh(new THREE.TorusGeometry(.64,.045') && html.includes('const capRing=new THREE.Mesh')],
-  ['Crystal clusters gain layered rings and accent beads', html.includes('const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale') && html.includes('bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale')]
+  ['Crystal clusters gain layered rings and accent beads', html.includes('const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale') && html.includes('bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale')],
+  ['Map-specific 3D landmark builder exists', html.includes('function addArenaLandmark(group,x,z,kind)')],
+  ['All four arena themes receive dedicated landmarks', ['coral','starlight','crystal','harbor'].every(kind=>html.includes("addArenaLandmark("+(kind==='coral'?'coral':kind==='starlight'?'star':kind)+",-.35,-10.25,'"+kind+"')"))],
+  ['Eight edge landmarks are generated', (html.match(/addArenaLandmark\((?:coral|star|crystal|harbor),/g)||[]).length===8],
+  ['Landmark animation is culled by active map', html.includes('mapPropMotion.push({mesh:satellite,mapGroup:group') && html.includes('mapPropMotion.push({mesh:beacon,mapGroup:group')],
+  ['Landmarks do not alter collision layout', !html.slice(html.indexOf('function addArenaLandmark'),html.indexOf('addArenaLandmark(coral')).includes('mapLayoutColliders')],
+  ['Landmark decorative lights are disabled on low-power devices', html.includes('if(!lowPowerDevice){const light=new THREE.PointLight(p.glow,.22,3.2)')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
