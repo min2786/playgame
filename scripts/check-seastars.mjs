@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V115 game version', html.includes("const GAME_VERSION='V115';")],
-  ['V115 service worker cache', sw.includes("choi-arcade-v115")],
+  ['V120 game version', html.includes("const GAME_VERSION='V120';")],
+  ['V120 service worker cache', sw.includes("choi-arcade-v120")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -66,7 +66,16 @@ const checks = [
   ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
   ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
   ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')],
-  ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')]
+  ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')],
+  ['Particle materials reused by color', html.includes('const particleMaterials=new Map()') && html.includes('particleMaterials.set(key,new THREE.MeshBasicMaterial')],
+  ['Shared particle materials are not disposed per particle', !/if\(e\.type==='particle'\)e\.mesh\.material\.dispose\(\)/.test(html)],
+  ['Ring geometry reused across combat effects', html.includes('ringEffectGeometry=new THREE.RingGeometry') && html.includes('new THREE.Mesh(ringEffectGeometry')],
+  ['Impact textures cached by color', html.includes('impactTextureCache=new Map()') && html.includes('function getImpactTexture(color)')],
+  ['Floating combat text cache is bounded', html.includes('const cached=floatTextTextureCache.size<64')],
+  ['Only selected map props animate', html.includes('mapGroup:group') && html.includes('if(p.mapGroup&&!p.mapGroup.visible)continue')],
+  ['Lobby showcase animation pauses during matches', html.includes('if(!game){animateLobbyShowcase(dt);animateLobbyStage(dt)}')],
+  ['Hero glow has subtle pulse animation', html.includes('rig.glowMat.emissiveIntensity=.66+Math.sin')],
+  ['WebGL context handle is reused', html.includes('const webglContext=renderer.getContext()') && html.includes('if(webglContext&&!webglContext.isContextLost())renderer.render(scene,camera)')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
