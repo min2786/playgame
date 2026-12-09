@@ -123,13 +123,13 @@
     const cur = st.cur ? `<button class="sresume" data-a="resume"><b>풀던 학습지가 있어요</b><span>${esc(st.cur.title)} · 이어서 하기</span></button>` : '';
     const sc = a.subs.map(k => { const d = doneCount(k), c = SUBS[k]; return `<button class="ssub" data-a="subj" data-s="${k}" style="--c:${c.c};--d:${c.d}"><span class="sic">${c.n[0]}</span><span class="sin"><b>${c.n}</b><small>${d}권 완료 · 전체 ${BOOKS}권</small><i class="sbar2"><i style="width:${Math.round(d * 100 / BOOKS)}%"></i></i></span></button>`; }).join('');
     const nrev = revPool().length;
-    const rev = nrev >= count ? `<button class="sspec" data-a="rev" style="--c:#e07a14;--d:#a85608"><b>복습왕 ${a.name}</b><span>지금까지 푼 문제 ${count}개를 다시 풀어요</span><em>3P에서 틀릴 때마다 −1</em></button>` : `<button class="sspec off" data-a="revlock"><b>복습왕 ${a.name}</b><span>문제를 ${count}개 이상 풀면 열려요 (${nrev}/${count})</span><em>${LOCKI}</em></button>`;
+    const rev = nrev >= count ? `<button class="sspec" data-a="rev" style="--c:#e07a14;--d:#a85608"><b>복습왕 ${a.name}</b><span>지금까지 푼 문제 ${count}개를 다시 풀어요</span><em>최대 2P · 틀릴 때마다 −1P</em></button>` : `<button class="sspec off" data-a="revlock"><b>복습왕 ${a.name}</b><span>문제를 ${count}개 이상 풀면 열려요 (${nrev}/${count})</span><em>${LOCKI}</em></button>`;
     const log = (st.log || []).slice(-4).reverse().map(l => `<div class="slog"><span>${esc(l.why)}</span><b class="${l.d > 0 ? 'up' : 'dn'}">${l.d > 0 ? '+' : ''}${l.d}P</b></div>`).join('') || '<div class="slog"><span>아직 내역이 없어요</span></div>';
     return bar('공부방', 'back', chipR() + gear) + `<div class="sbody">
 <div class="smode"><span class="tag">${a.mode}</span><small>${a.desc}</small></div>
 <div class="spt"><div><small>내 포인트</small><b class="ptv2">${A.Pts.n()} P</b></div><div class="r">게임 1판 = 1포인트<br>목숨이 다하면 끝!</div></div>
 ${cur}<h3 class="sh">학습지 풀기</h3><div class="sgrid1">${sc}</div>
-<h3 class="sh">특별 도전</h3><div class="sgrid2"><button class="sspec" data-a="chal" style="--c:#7a3fd1;--d:#522594"><b>도전 ${a.name}</b><span>${a.key === 'a' ? '새로운 유형 10개' : '새로운 유형 10개와 어려운 문제 5개'}</span><em>모두 맞으면 +4P</em></button>${rev}</div>
+<h3 class="sh">특별 도전</h3><div class="sgrid2"><button class="sspec" data-a="chal" style="--c:#7a3fd1;--d:#522594"><b>도전 ${a.name}</b><span>${a.key === 'a' ? '새로운 유형 10개' : '새로운 유형 10개와 어려운 문제 5개'}</span><em>만점 시 +2P</em></button>${rev}</div>
 <div class="scard log"><h4>포인트 내역</h4>${log}</div></div>`;
   }
   function vShelf() {
@@ -243,8 +243,8 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
       const lv = st.lv[c.subj] || 1, upScore = Math.ceil(c.qs.length * 13 / 15), downScore = Math.floor(c.qs.length * 7 / 15);
       if (score >= upScore && lv < 3) { st.lv[c.subj] = lv + 1; note = '점수가 아주 좋아요! 다음 학습지부터 조금 더 어려운 문제가 나와요.'; }
       else if (score <= downScore && lv > 1) { st.lv[c.subj] = lv - 1; note = '다음 학습지는 조금 더 쉬운 문제로 천천히 다져 봐요.'; }
-    } else if (c.kind === 'chal') { pts = wrong ? 0 : 4; line = wrong ? `${wrong}개를 틀려서 이번에는 포인트가 없어요` : '모두 맞혔어요! 정말 대단해요'; if (wrong) note = '틀린 문제는 다음 학습지에서 다시 만나요. 다시 도전해 봐요!'; }
-    else { pts = 3 - wrong; line = wrong === 0 ? '하나도 안 틀렸어요! 복습왕이에요' : wrong === 1 ? '1개 틀려서 2포인트예요' : `${wrong}개 틀려서 3포인트에서 ${wrong}포인트를 뺐어요`; }
+    } else if (c.kind === 'chal') { pts = wrong ? 0 : 2; line = wrong ? `${wrong}개를 틀려서 이번에는 포인트가 없어요` : '모두 맞혀서 2포인트를 받았어요! 정말 대단해요'; if (wrong) note = '틀린 문제는 다음 학습지에서 다시 만나요. 다시 도전해 봐요!'; }
+    else { pts = Math.max(0, Math.min(2, 3 - wrong)); line = wrong === 0 ? '하나도 안 틀렸어요! 복습왕 보상 2포인트를 받았어요' : wrong === 1 ? '1개 틀렸지만 최대 보상인 2포인트를 받았어요' : `${wrong}개 틀려서 ${pts}포인트를 받았어요`; }
     A.Pts.add(pts, c.title);
     st.hist.push({ t: Date.now(), title: c.title, kind: c.kind, subj: c.subj, score, total: c.qs.length, pts, rep: c.rep.length, meta: c.meta || null }); if (st.hist.length > 20) st.hist.shift();
     V.info = { title, pts, line, note, before, after: A.Pts.n(), rep: c.rep.map(x => ({ n: x.n, q: x.q, prev: x.prev, now: x.now, ans: x.ans })) };
@@ -333,7 +333,7 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
     const fut = a.subs.map(sj => `<div class="rpast"><div class="rph"><b style="color:${SUBS[sj].c}">${SUBS[sj].n}</b></div><ul class="rlist">${planFor(st, sj, a.key).map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
     const rv = Object.keys(st.qs).length;
     const count = questionCount(a), challengeText = a.key === 'a' ? '도전: 새로운 유형 10문제로 실력을 재요.' : '도전: 새로운 유형 10문제 + 어려운 문제 5문제로 실력을 재요.';
-    const futS = `<div class="rpast"><div class="rph"><b>특별 도전</b></div><ul class="rlist"><li>${challengeText} 모두 맞으면 +4P.</li><li>${rv >= count ? `복습왕: 지금까지 푼 문제 ${count}개를 다시 풀어요.` : `복습왕: 푼 문제가 ${count}개가 되면 열려요 (지금 ${rv}개).`}</li></ul></div>`;
+    const futS = `<div class="rpast"><div class="rph"><b>특별 도전</b></div><ul class="rlist"><li>${challengeText} 만점 시 +2P.</li><li>${rv >= count ? `복습왕: 지금까지 푼 문제 ${count}개를 다시 풀어요.` : `복습왕: 푼 문제가 ${count}개가 되면 열려요 (지금 ${rv}개).`}</li></ul></div>`;
     const mg = `<section class="rsec"><h3>관리</h3>${a.subs.map(sj => `<div class="rmg"><span>${SUBS[sj].n} 단계</span><span class="step"><button type="button" data-a="rlv" data-s="${sj}" data-d="-1" aria-label="${SUBS[sj].n} 단계 낮추기">−</button><b>${LVN[st.lv[sj] || 1]}</b><button type="button" data-a="rlv" data-s="${sj}" data-d="1" aria-label="${SUBS[sj].n} 단계 높이기">+</button></span></div>`).join('')}
 <div class="rbtns">${st.cur ? '<button type="button" class="sbt" data-a="rcur">풀던 학습지 지우기</button>' : ''}<button type="button" class="sbt dn" data-a="rreset">학습 기록 처음부터</button></div><p class="rtxt sm">단계를 바꾸면 다음 문제집부터 적용돼요. 포인트는 그대로예요.</p></section>`;
     return bar('학습 리포트', 'repback') + `<div class="sbody rep">${head}${sum}${ana}${subs}${pat}<section class="rsec"><h3>지난 출제 의도</h3>${past}</section><section class="rsec"><h3>앞으로 출제 의도</h3>${fut}${futS}</section>${mg}</div>`;
