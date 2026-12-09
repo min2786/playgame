@@ -1,6 +1,6 @@
-/* V111: master arena artwork and animated character details. */
-const CACHE = 'choi-arcade-v114';
-const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=111','playgames/seastars/assets/art/seastars-emote-atlas.svg?v=112'];
+/* V115: remove unused emote UI, runtime and artwork. */
+const CACHE = 'choi-arcade-v115';
+const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=111'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
   .then(cache=>Promise.allSettled(CORE.map(path=>cache.add(path))))
