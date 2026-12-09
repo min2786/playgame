@@ -562,7 +562,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V102';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V103';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -714,10 +714,7 @@ for(let i=0;i<125;i++){
  g.addColorStop(1,'rgba(255,255,255,0)');
  floorCtx.fillStyle=g;floorCtx.beginPath();floorCtx.arc(x,y,r,0,Math.PI*2);floorCtx.fill();
 }
-floorCtx.save();floorCtx.strokeStyle='rgba(31,111,101,.16)';floorCtx.lineWidth=3;
-for(let x=0;x<=1024;x+=128){floorCtx.beginPath();floorCtx.moveTo(x,0);floorCtx.lineTo(x,768);floorCtx.stroke()}
-for(let y=0;y<=768;y+=128){floorCtx.beginPath();floorCtx.moveTo(0,y);floorCtx.lineTo(1024,y);floorCtx.stroke()}
-floorCtx.restore();
+// Arena surface kept seamless: square canvas grid removed.
 for(let i=0;i<520;i++){
  const x=floorRand()*1024,y=floorRand()*768,r=.6+floorRand()*2.2;
  floorCtx.fillStyle=floorRand()>.52?'rgba(238,249,190,.22)':'rgba(33,104,92,.12)';
@@ -793,9 +790,9 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];let selectedMap='coral';
-function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.map=mapTextures[id]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapBushGroups))group.visible=key===selectedMap;if(mapLayoutColliders[id]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[id],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
+function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.map=mapTextures[id]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapBushGroups))group.visible=key===selectedMap;if(mapLayoutColliders[id]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[id],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
-const grid=new THREE.GridHelper(30,30,0x438c75,0x4b9b78);grid.position.y=-.043;grid.material.transparent=true;grid.material.opacity=.16;grid.material.depthWrite=false;scene.add(grid);
+// Floor GridHelper removed for a clean arena surface.
 function buildGemSpawner(){
  gemSpawner=new THREE.Group();gemSpawner.position.set(0,0,0);scene.add(gemSpawner);
  const baseMat=new THREE.MeshStandardMaterial({color:0x334e70,roughness:.38,metalness:.24});
