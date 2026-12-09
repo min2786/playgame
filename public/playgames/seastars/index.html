@@ -528,11 +528,95 @@ for(let i=0;i<520;i++){
 const floorTexture=new THREE.CanvasTexture(floorCanvas);floorTexture.colorSpace=THREE.SRGBColorSpace;floorTexture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const floorGeo=new THREE.BoxGeometry(30,.5,22);
 const floorSide=mat(0x639b78,.88),floorTop=new THREE.MeshStandardMaterial({map:floorTexture,roughness:.94,metalness:0});
-const MAP_THEMES={coral:{floor:0xffffff,side:0x639b78,base:0x245e64,sky:0x8fd5d6,fog:0x8fd5d6,sun:0xfff2d8,rim:0x62dcff,grid:0x438c75},starlight:{floor:0xe6b9a0,side:0x9c6e68,base:0x513d68,sky:0x7c9de0,fog:0x7c9de0,sun:0xffcc9c,rim:0xff9acb,grid:0xa477aa},crystal:{floor:0xc4dfe4,side:0x5d91a6,base:0x234d73,sky:0x6dacc4,fog:0x6dacc4,sun:0xd6f6ff,rim:0x9c8bff,grid:0x59b7ba}};
+const MAP_THEMES={coral:{floor:0xffffff,side:0x639b78,base:0x245e64,sky:0x8fd5d6,fog:0x8fd5d6,sun:0xfff2d8,rim:0x62dcff,grid:0x438c75,gem:0x68dff0},starlight:{floor:0xffffff,side:0x9c6e68,base:0x513d68,sky:0x7c9de0,fog:0x7c9de0,sun:0xffcc9c,rim:0xff9acb,grid:0xa477aa,gem:0xffa6ca},crystal:{floor:0xffffff,side:0x5d91a6,base:0x234d73,sky:0x6dacc4,fog:0x6dacc4,sun:0xd6f6ff,rim:0x9c8bff,grid:0x59b7ba,gem:0xb9a5ff}};
+function createArenaTexture(theme){
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=768;
+ const ctx=canvas.getContext('2d');
+ const palettes={
+  coral:{base:'#76b982',dark:'#4e9a79',light:'#c4d99a',line:'rgba(35,105,84,.19)',spark:'#eff5bd'},
+  starlight:{base:'#e6bd91',dark:'#c99770',light:'#f5d8a8',line:'rgba(151,94,72,.18)',spark:'#fff0d0'},
+  crystal:{base:'#7d86b2',dark:'#545f98',light:'#b3b2dc',line:'rgba(43,53,104,.24)',spark:'#e9e7ff'}
+ };
+ const p=palettes[theme]||palettes.coral;
+ ctx.fillStyle=p.base;ctx.fillRect(0,0,768,768);
+ let seed=theme==='coral'?1701:theme==='starlight'?2701:3701;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ if(theme==='coral'){
+  for(let i=0;i<120;i++){
+   const x=rand()*768,y=rand()*768,r=18+rand()*64;
+   const grad=ctx.createRadialGradient(x,y,1,x,y,r);
+   grad.addColorStop(0,rand()>.5?'rgba(201,229,147,.34)':'rgba(37,126,99,.2)');
+   grad.addColorStop(1,'rgba(255,255,255,0)');
+   ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.strokeStyle=p.line;ctx.lineWidth=2;
+  for(let i=0;i<22;i++){
+   const x=rand()*768,y=rand()*768;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+45,y-25,x+70,y+25,x+115,y+rand()*30);ctx.stroke();
+  }
+ }else if(theme==='starlight'){
+  ctx.strokeStyle='rgba(255,242,208,.32)';ctx.lineWidth=4;
+  for(let y=24;y<768;y+=54){
+   ctx.beginPath();ctx.moveTo(0,y);
+   for(let x=0;x<=768;x+=48)ctx.quadraticCurveTo(x+24,y+(rand()-.5)*18,x+48,y);
+   ctx.stroke();
+  }
+  for(let i=0;i<48;i++){
+   const x=rand()*768,y=rand()*768,r=3+rand()*8;
+   ctx.fillStyle=i%2?'rgba(255,244,218,.48)':'rgba(167,112,82,.19)';
+   ctx.beginPath();ctx.ellipse(x,y,r,r*.62,rand()*Math.PI,0,Math.PI*2);ctx.fill();
+  }
+ }else{
+  const size=64;
+  for(let y=-size;y<768+size;y+=size*.86){
+   for(let x=-size;x<768+size;x+=size*1.5){
+    const ox=x+(Math.floor(y/(size*.86))%2)*size*.75,oy=y;
+    ctx.beginPath();
+    for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6,px=ox+Math.cos(a)*size*.66,py=oy+Math.sin(a)*size*.66;if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}
+    ctx.closePath();ctx.fillStyle=rand()>.5?'rgba(177,196,237,.10)':'rgba(38,51,106,.10)';ctx.fill();ctx.strokeStyle=p.line;ctx.lineWidth=2;ctx.stroke();
+   }
+  }
+  for(let i=0;i<52;i++){
+   const x=rand()*768,y=rand()*768;
+   ctx.strokeStyle='rgba(235,241,255,.34)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x-8,y+12);ctx.lineTo(x,y-12);ctx.lineTo(x+8,y+12);ctx.stroke();
+  }
+ }
+ for(let i=0;i<theme==='crystal'?600:900;i++){
+  const x=rand()*768,y=rand()*768,r=.5+rand()*2.2;
+  ctx.fillStyle=rand()>.55?'rgba(255,255,255,.18)':'rgba(20,48,68,.10)';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+ return texture;
+}
+const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTexture('starlight'),crystal:createArenaTexture('crystal')};
+let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
+
 const mapSetPieceGroups={},mapPropMotion=[];
-function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.color.setHex(t.floor);floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap}
+function applyMapTheme(id){const t=MAP_THEMES[id]||MAP_THEMES.coral;selectedMap=id;floorTop.map=mapTextures[id]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);grid.material.color.setHex(t.grid);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 const grid=new THREE.GridHelper(30,30,0x438c75,0x4b9b78);grid.position.y=-.043;grid.material.transparent=true;grid.material.opacity=.16;grid.material.depthWrite=false;scene.add(grid);
+function buildGemSpawner(){
+ gemSpawner=new THREE.Group();gemSpawner.position.set(0,0,0);scene.add(gemSpawner);
+ const baseMat=new THREE.MeshStandardMaterial({color:0x334e70,roughness:.38,metalness:.24});
+ const trimMat=new THREE.MeshStandardMaterial({color:0xffdf91,roughness:.26,metalness:.34,emissive:0x8c5d2b,emissiveIntensity:.24});
+ const glowMat=new THREE.MeshStandardMaterial({color:0x68dff0,emissive:0x2a9fba,emissiveIntensity:1.25,roughness:.16,metalness:.18,clearcoat:.9});
+ const foot=new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.58,.25,12),baseMat);foot.position.y=.08;foot.castShadow=true;foot.receiveShadow=true;gemSpawner.add(foot);
+ const deck=new THREE.Mesh(new THREE.CylinderGeometry(1.18,1.34,.16,12),new THREE.MeshStandardMaterial({color:0x5d7799,roughness:.42,metalness:.18}));deck.position.y=.25;deck.castShadow=true;gemSpawner.add(deck);
+ gemSpawnerRing=new THREE.Mesh(new THREE.TorusGeometry(1.06,.075,12,64),trimMat);gemSpawnerRing.rotation.x=Math.PI/2;gemSpawnerRing.position.y=.36;gemSpawner.add(gemSpawnerRing);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,8,48),glowMat);ring2.rotation.x=Math.PI/2;ring2.position.y=.43;gemSpawner.add(ring2);
+ for(let i=0;i<4;i++){
+  const a=Math.PI/2*i+Math.PI/4,x=Math.cos(a)*.92,z=Math.sin(a)*.92;
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.15,.72,8),baseMat);p.position.set(x,.62,z);p.castShadow=true;gemSpawner.add(p);
+  const cap=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),glowMat);cap.position.set(x,1.03,z);cap.scale.y=1.35;gemSpawner.add(cap);
+ }
+ gemSpawnerCore=new THREE.Group();gemSpawnerCore.position.y=1.03;gemSpawner.add(gemSpawnerCore);
+ const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.43,1),glowMat);crystal.scale.set(.82,1.35,.82);crystal.castShadow=true;gemSpawnerCore.add(crystal);
+ const crown=new THREE.Mesh(new THREE.TorusGeometry(.53,.035,8,32),trimMat);crown.rotation.x=Math.PI/2;gemSpawnerCore.add(crown);
+ gemSpawnerMat=glowMat;gemSpawnerLight=new THREE.PointLight(0x68dff0,1.25,8);gemSpawnerLight.position.y=1.1;gemSpawner.add(gemSpawnerLight);
+}
 function buildMapSetPieces(){
  const coral=new THREE.Group();scene.add(coral);mapSetPieceGroups.coral=coral;
  const star=new THREE.Group();scene.add(star);mapSetPieceGroups.starlight=star;
@@ -584,6 +668,7 @@ function buildMapSetPieces(){
 }
 function animateMapProps(dt){
  for(const p of mapPropMotion){p.mesh.rotation.y+=dt*p.spin;p.mesh.position.y=p.baseY+Math.sin(performance.now()*.0018+p.phase)*p.amplitude}
+ if(gemSpawner){gemSpawner.rotation.y+=dt*.07;gemSpawnerRing.rotation.z+=dt*.55;gemSpawnerCore.rotation.y-=dt*.9;gemSpawnerCore.position.y=1.02+Math.sin(performance.now()*.0017)*.055;gemSpawnerLight.intensity=1.05+Math.sin(performance.now()*.0022)*.22}
 }
 function arenaDecor(){
  const decals=new THREE.Group();scene.add(decals);
@@ -649,7 +734,7 @@ function arenaDecor(){
   const light=new THREE.PointLight(x<0?0x54d3ff:0xff748f,.7,5);light.position.set(x,1.2,0);scene.add(light);
  }
 }
-arenaDecor();buildMapSetPieces();
+arenaDecor();buildGemSpawner();buildMapSetPieces();
 const obstacles=[],breakables=[];
 function block(x,z,w,d,h=1.3,m=mat(0x588b79)){
  const g=new THREE.Group();g.position.set(x,0,z);
@@ -1251,7 +1336,7 @@ function loop(now){
  renderer.render(scene,camera);requestAnimationFrame(loop)
 }window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
-updateProfileUI();if(profile.map)applyMapTheme(profile.map);reset();actors.forEach(a=>a.g.visible=false);setupLobbyShowcase();requestAnimationFrame(loop);
+updateProfileUI();applyMapTheme(profile.map||'coral');reset();actors.forEach(a=>a.g.visible=false);setupLobbyShowcase();requestAnimationFrame(loop);
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
 addEventListener('error',e=>{console.error(e.error||e.message);const d=document.getElementById('desc');if(d)d.textContent='게임 실행 오류: '+(e.message||'알 수 없는 오류');});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution()});
