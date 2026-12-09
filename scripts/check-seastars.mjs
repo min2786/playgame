@@ -58,7 +58,7 @@ const checks = [
   ['GLB accessories animate during combat', html.includes('a.proMixer.update(dt);animateAccessoryRig(a,dt,a.phase)')],
   ['Combat effects use additive glow', html.includes('blending:THREE.AdditiveBlending,toneMapped:false')],
   ['Emote atlas is precached', sw.includes('seastars-emote-atlas.svg?v=112')],
-  ['Six-button emote dock is present', html.includes('id="emoteDock"') && (html.match(/data-emote="[0-5]"/g)||[]).length===6],
+  ['Six-button emote dock is present', html.includes('id="emoteDock"') && html.split('data-emote="').length-1===6],
   ['Emotes render above the player', html.includes('function showEmote(index)') && html.includes("e.type==='emote'")],
   ['Role-specific special ability symbol', html.includes('skillBtn.dataset.role=selectedHero') && html.includes('#skill[data-role="scout"]')],
   ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ]
