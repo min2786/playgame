@@ -36,6 +36,7 @@ assert.equal(artBuffer.toString('ascii', 0, 4), 'RIFF', 'Arena artwork must be a
 assert.equal(artBuffer.toString('ascii', 8, 12), 'WEBP', 'Arena artwork must be WebP');
 
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
+const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
   ['V110 game version', html.includes("const GAME_VERSION='V110';")],
   ['V110 service worker cache', sw.includes("choi-arcade-v109")],
@@ -55,7 +56,7 @@ const checks = [
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
   ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
   ['Mobile combat control visual pass', html.includes('.blue-score{justify-self:start') && html.includes('.act.skill{width:68px')],
-  ['Hero accessory white material declared locally', /function buildHeroAccessories\([\\s\\S]*?const whiteMat=new THREE\\.MeshStandardMaterial/.test(html)]
+  ['Hero accessory white material declared locally', heroAccessories.includes('const whiteMat=new THREE.MeshStandardMaterial')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
