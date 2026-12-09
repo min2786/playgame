@@ -149,14 +149,14 @@ try {
   rmSync(memoryTempDir, { recursive: true, force: true });
 }
 const memoryChecks = [
-  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261210-1') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
+  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261210-2') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
   ['Memory Pop offers 4, 6, and 8 pairs for ages 6 to 9', memory.includes('4쌍 · 8장') && memory.includes('6쌍 · 12장') && memory.includes('8쌍 · 16장')],
   ['Memory Pop supports solo and alternating two-player turns', memory.includes('2인 번갈아') && memory.includes('if (players === 2) turn = 1 - turn')],
   ['Memory Pop has no countdown timer and can pause and resume', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs')],
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
   ['Memory Pop uses a lightweight responsive 4-column touch board', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && !memory.includes('getContext("webgl")')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v164') && sw.includes('games/memory.js?v=20261210-1')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v165') && sw.includes('games/memory.js?v=20261210-2')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -186,7 +186,7 @@ const newGameChecks = [
   ['Racer is a lightweight Canvas 2D game with touch and keyboard controls', racer.includes('getContext("2d"') && racer.includes('data-a="left"') && racer.includes('data-a="right"') && racer.includes('ArrowLeft') && !racer.includes('getContext("webgl")')],
   ['Racer has a finish distance, collectibles, obstacles, pause and resume', racer.includes('const TARGET=1500') && racer.includes('function laneX(l,y)') && racer.includes('x=laneX(ob.lane,ob.y)') && racer.includes('px=laneX(lane,py)') && racer.includes('ob.kind==="star"') && racer.includes('lives<=0||distance>=TARGET') && racer.includes('function pause()') && racer.includes('function resume()')],
   ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes("else window.addEventListener('resize',size)")],
-  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-1') && indexHtml.includes('games/decorate.js?v=20261210-1') && indexHtml.includes('games/racer.js?v=20261210-1') && sw.includes('games/chef.js?v=20261210-1') && sw.includes('games/decorate.js?v=20261210-1') && sw.includes('games/racer.js?v=20261210-1')],
+  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-2') && indexHtml.includes('games/decorate.js?v=20261210-2') && indexHtml.includes('games/racer.js?v=20261210-2') && sw.includes('games/chef.js?v=20261210-2') && sw.includes('games/decorate.js?v=20261210-2') && sw.includes('games/racer.js?v=20261210-2')],
 ];
 for (const [name, passed] of newGameChecks) {
   assert.ok(passed, name);
