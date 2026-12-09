@@ -1,6 +1,6 @@
-/* V110: fix hero accessory material and refresh V110 runtime cache. */
-const CACHE = 'choi-arcade-v110';
-const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/floor-coral-01.b64?v=110','playgames/seastars/assets/art/floor-coral-02.b64?v=110','playgames/seastars/assets/art/floor-coral-03.b64?v=110','playgames/seastars/assets/art/floor-coral-04.b64?v=110','playgames/seastars/assets/art/floor-coral-05.b64?v=110'];
+/* V111: master arena artwork and animated character details. */
+const CACHE = 'choi-arcade-v111';
+const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp','playgames/seastars/assets/art/seastars-arena-master.svg?v=111'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
   .then(cache=>Promise.allSettled(CORE.map(path=>cache.add(path))))
