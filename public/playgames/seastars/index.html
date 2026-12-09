@@ -509,7 +509,7 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
   <div class="pick-info" id="pickInfo">빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.</div>
   <div class="mode-strip"><div class="mode-strip-thumb preview-coral" id="lobbyMapPreview"></div><div class="mode-strip-copy"><b id="modeName">젬 그랩 · 산호 요새</b><small id="modeDesc">3 VS 3 · 보석 10개를 먼저 모으세요</small></div><span class="mode-star">★</span></div>
   <button class="btn" id="start" type="button"><span>★</span> 전투 시작 <b>➜</b></button>
-  <div class="small">플레이 1회당 포인트 1개 차감 · 포인트가 부족하면 공부방에서 모아 주세요.<br>3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div>
+  <div class="small">플레이 1회당 포인트 1개 차감 · 포인트가 부족하면 공부방에서 모아 주세요.<br>플레이 1회당 포인트 1개 차감 · 3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div>
  </div>
  <section class="lobby-footer">
   <div class="pass-card"><div class="pass-icon">★</div><div class="pass-copy"><b>스타 패스</b><small>시즌 보상 진행도</small><div class="pass-track"><i></i></div></div><strong><span id="passProgress">420</span> <small>/ 500</small></strong></div>
@@ -537,10 +537,18 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
    family=JSON.parse(localStorage.getItem('choi-arcade-family')||'null');
   }catch(e){throw new Error('회원 정보를 읽을 수 없습니다. 게임장에 다시 접속해 주세요.')}
   if(!profileId||!profile)throw new Error('회원 로그인이 필요합니다. 게임장으로 돌아가 회원을 선택해 주세요.');
+  if(family&&family.token){
+   const sync=await fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}});
+   if(!sync.ok)throw new Error('회원 포인트 서버 확인에 실패했습니다. 게임장에 다시 접속해 주세요.');
+   const data=await sync.json(),latest=data.profiles&&data.profiles[profileId];
+   if(!latest)throw new Error('회원 정보를 찾을 수 없습니다. 게임장에서 회원을 다시 선택해 주세요.');
+   profile=latest;store.p=store.p||{};store.p[profileId]=profile;
+  }
   const study=profile.study||{mode:null,pts:0,pin:null,log:[]};
   if(study.mode){
-   if((Number(study.pts)||0)<1)throw new Error('포인트가 부족합니다. 공부방에서 포인트를 모아 주세요.');
-   const next={...profile,study:{...study,pts:(Number(study.pts)||0)-1,log:[...(study.log||[]),{t:Date.now(),d:-1,why:'씨스타즈 플레이'}].slice(-30)},u:Date.now()};
+   const balance=Math.max(0,Number(study.pts)||0);
+   if(balance<1)throw new Error('포인트가 부족합니다. 공부방에서 포인트를 모아 주세요.');
+   const next={...profile,study:{...study,pts:balance-1,log:[...(study.log||[]),{t:Date.now(),d:-1,why:'씨스타즈 플레이'}].slice(-30)},u:Date.now()};
    if(family&&family.token){
     const response=await fetch('/api/profiles/'+encodeURIComponent(profileId),{method:'PUT',headers:{'content-type':'application/json','authorization':'Bearer '+family.token},body:JSON.stringify(next)});
     if(!response.ok){let data={};try{data=await response.json()}catch(e){}throw new Error(data.message||'포인트 차감에 실패했습니다. 다시 시도해 주세요.')}
@@ -670,7 +678,7 @@ button:hover,.home:hover{filter:brightness(1.1)}button:active,.home:active{trans
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V146';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V154';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -705,8 +713,9 @@ function ensureProHeroAssets(){
  return proHeroLoadPromise;
 }
 async function loadHeroAssets(){
- const veryLowPower=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2||(navigator.connection&&navigator.connection.saveData);
- if(veryLowPower){proHeroLoadState='skipped';return false}
+ // V148: keep the original rigged GLB heroes on every device. Rendering
+ // quality adapts separately; skipping the character model made the heroes
+ // fall back to the visibly inferior primitive silhouettes.
  if(proHeroLoadState==='ready')return true;
  proHeroLoadState='loading';
  try{
@@ -784,10 +793,10 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd5d6);scene.f
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(14,22,18);const lobbyCameraPosition=new THREE.Vector3(-2.5,17.5,22.5);
 const lowPowerDevice=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4||(navigator.connection&&navigator.connection.saveData);
 let adaptiveRenderScale=lowPowerDevice?.82:1,renderPerfTime=0,renderPerfFrames=0;
-const renderer=new THREE.WebGLRenderer({antialias:!lowPowerDevice,powerPreference:lowPowerDevice?'low-power':'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:lowPowerDevice?'low-power':'high-performance'});
 const webglContext=renderer.getContext();
 function applyRenderResolution(){
- const cap=lowPowerDevice?.88:1.0;
+ const cap=lowPowerDevice?.92:1.15;
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,cap)*adaptiveRenderScale);
  renderer.setSize(innerWidth,innerHeight);
 }
@@ -802,7 +811,7 @@ function updateRenderQuality(dt){
  renderPerfTime=0;renderPerfFrames=0;
 }
 applyRenderResolution();
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.26;renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stopBGM();showToast('그래픽 장치 연결이 일시 중단되었습니다. 복구를 기다려 주세요.')});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{applyRenderResolution();showToast('그래픽 장치가 복구되었습니다.')});
 scene.add(new THREE.HemisphereLight(0xf2ffff,0x315f5a,1.85));scene.add(new THREE.AmbientLight(0xffffff,.32));
@@ -1828,12 +1837,14 @@ function applyHeroSurfaceStyle(root){
    if(!materialMap.has(source)){
     const material=source.clone();
     // Keep the original GLB meshes, UVs and texture maps; only grade the surface.
-    material.flatShading=true;
-    material.roughness=Math.max(material.roughness??.7,.8);
-    material.metalness=Math.min(material.metalness??0,.08);
+    // V149: retain smooth shading and source albedo maps from the hero GLBs.
+    // Only soften excessive shine; do not flatten or wash out the character art.
+    material.flatShading=false;
+    material.roughness=Math.max(material.roughness??.58,.48);
+    material.metalness=Math.min(material.metalness??0,.12);
     if(material.color){
      const hsl={};material.color.getHSL(hsl);
-     material.color.setHSL(hsl.h,hsl.s*.82,Math.min(.84,hsl.l+(0.58-hsl.l)*.12));
+     material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l);
     }
     material.needsUpdate=true;
     materialMap.set(source,material);
