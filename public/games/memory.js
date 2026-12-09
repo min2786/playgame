@@ -14,7 +14,7 @@ const CSS = [
 ".mp-pause{width:42px;height:42px;border:0;border-radius:13px;background:#536bc5;color:#fff;font:inherit;font-size:19px;box-shadow:0 3px 0 #354b9b;cursor:pointer}",
 ".mp-board-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px 4px}",
 ".mp-board{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.6vw,13px);align-content:center}",
-".mp-card{position:relative;display:block;width:100%;height:clamp(76px,calc((100dvh - 210px)/4),142px);min-width:0;max-height:142px;padding:0;border:0;border-radius:17px;background:transparent;perspective:700px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
+".mp-card{position:relative;display:block;width:100%;height:min(clamp(76px,calc((100dvh - 210px)/4),142px),calc((100vw - 58px)/4 * 1.05));min-width:0;max-height:142px;padding:0;border:0;border-radius:17px;background:transparent;perspective:700px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}",
 ".mp-card-inner{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.75,.25,1)}",
 ".mp-card.is-open .mp-card-inner,.mp-card.is-matched .mp-card-inner{transform:rotateY(180deg)}",
 ".mp-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}",
@@ -49,7 +49,7 @@ const CSS = [
 "@media(max-width:390px){.mp-top{gap:6px;padding-left:8px;padding-right:8px}.mp-brand{gap:6px}.mp-logo{width:34px;height:34px}.mp-brand b{font-size:18px}.mp-stat{min-width:48px;padding:5px 6px}.mp-stat b{font-size:15px}.mp-pause{width:38px;height:38px}.mp-card{border-radius:13px}.mp-face{border-radius:13px}}",
 "@media(orientation:landscape) and (max-height:520px){.mp-board-wrap{padding-top:3px}.mp-card{height:clamp(50px,calc((100dvh - 132px)/4),82px)}.mp-panel{width:min(520px,90%);padding:12px 18px}.mp-hero{display:none}.mp-panel p{margin:4px 0 8px}.mp-label{margin:6px 0 4px}.mp-option{min-height:48px}.mp-start{min-height:46px;margin-top:10px}}",
 "@media(prefers-reduced-motion:reduce){.mp-card-inner{transition:none}.mp-start:active,.mp-action:active{transform:none}}"
-].join("\\n");
+].join("\n");
 const SET = [
   { e:"🐼", n:"판다" }, { e:"🦊", n:"여우" }, { e:"🐸", n:"개구리" }, { e:"🐰", n:"토끼" },
   { e:"🐻", n:"곰" }, { e:"🐱", n:"고양이" }, { e:"🐧", n:"펭귄" }, { e:"🦁", n:"사자" },

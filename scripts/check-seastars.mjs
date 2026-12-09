@@ -152,7 +152,8 @@ const memoryChecks = [
   ['Memory Pop has no countdown timer and can pause and resume', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs')],
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
   ['Memory Pop uses a lightweight responsive 4-column touch board', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && !memory.includes('getContext("webgl")')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v161') && sw.includes('games/memory.js?v=20261210-1')],
+  ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v162') && sw.includes('games/memory.js?v=20261210-1')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -190,7 +191,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V161 service worker cache includes memory and latest study assets', sw.includes('choi-arcade-v161') && sw.includes('games/memory.js?v=20261210-1') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-5') && sw.includes('study-bank.js?v=20261210-3')],
+  ['V162 service worker cache includes memory and latest study assets', sw.includes('choi-arcade-v161') && sw.includes('games/memory.js?v=20261210-1') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-5') && sw.includes('study-bank.js?v=20261210-3')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
