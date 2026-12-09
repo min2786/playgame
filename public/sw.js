@@ -1,5 +1,5 @@
-/* V106: invalidate stale runtime cache after Seastars recovery fixes. */
-const CACHE = 'choi-arcade-v106';
+/* V107: invalidate stale runtime cache after Seastars recovery fixes. */
+const CACHE = 'choi-arcade-v107';
 const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
