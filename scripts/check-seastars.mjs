@@ -9,6 +9,37 @@ const html = readFileSync(join(root, 'public/playgames/seastars/index.html'), 'u
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
+const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
+const inlineScripts = [...indexHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+  .filter((match) => !/\\bsrc\\s*=/.test(match[1] || '') && match[2].trim());
+const mainInlineScript = inlineScripts[inlineScripts.length - 1];
+assert.ok(mainInlineScript, 'Main game hall script must exist');
+const indexTempDir = mkdtempSync(join(tmpdir(), 'game-hall-syntax-'));
+try {
+  const indexFile = join(indexTempDir, 'game-hall.mjs');
+  writeFileSync(indexFile, mainInlineScript[2], 'utf8');
+  const syntax = spawnSync(process.execPath, ['--check', indexFile], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stdout || '');
+    process.stderr.write(syntax.stderr || '');
+    throw new Error('Main game hall script syntax check failed');
+  }
+} finally {
+  rmSync(indexTempDir, { recursive: true, force: true });
+}
+const accessChecks = [
+  ['Only admins and members assigned Inwoo or AIN mode pass game access', indexHtml.includes("if(p.admin)return !Adm.need(Store.cur)") && indexHtml.includes("return ['inwoo','ain'].includes(p.study?.mode)")],
+  ['Game hub, play view, versus and multiplayer lobby are guarded', indexHtml.includes("['hub','play','vsv','lobby'].includes(v)&&!gameAccessAllowed()")],
+  ['Game button is disabled for members without an assigned mode', indexHtml.includes("playable?'':'disabled title=") && indexHtml.includes('관리자에게 모드 설정을 요청해 주세요.')],
+  ['Single-player game start checks membership before charging points', indexHtml.includes("if(!gameAccessAllowed()){try{vs&&vs.close&&vs.close()}catch(e){}denyGameAccess();return}")],
+  ['Versus and multiplayer sockets and start handlers check membership', indexHtml.includes("if(!gameAccessAllowed()){this.cancel();denyGameAccess();return}") && indexHtml.includes("if(!gameAccessAllowed()){this.disconnect();denyGameAccess();return}")],
+  ['Direct SeaStars URL rejects members without an assigned mode', html.includes("if(!adminAllowed&&!['inwoo','ain'].includes(study.mode))throw new Error") && html.includes('auth[profileId]===profile.apin')],
+];
+for (const [name, passed] of accessChecks) {
+  assert.ok(passed, name);
+  process.stdout.write('PASS  ' + name + '\\n');
+}
+
 const studyTempDir = mkdtempSync(join(tmpdir(), 'study-syntax-'));
 try {
   const studyFile = join(studyTempDir, 'study.mjs');
@@ -32,6 +63,8 @@ const studyChecks = [
   ['Completed book records retain their original question total', study.includes("total: c.qs.length, p: pts") && study.includes("d.total || NQ")],
   ['Existing unfinished AIN sheets are trimmed to ten questions on resume', study.includes("c.qs = c.qs.slice(0, count)") && study.includes("if (+k >= count) delete c.a[k]")],
   ['AIN challenge label reflects ten questions without the Inwoo extra five', study.includes("a.key === 'a' ? '새로운 유형 10개'")],
+  ['Challenge perfect score reward is capped at two points', study.includes('pts = wrong ? 0 : 2') && study.includes('만점 시 +2P') && !study.includes('pts = wrong ? 0 : 4')],
+  ['Review reward cannot exceed two or drop below zero', study.includes('Math.max(0, Math.min(2, 3 - wrong))') && study.includes('복습왕 보상 2포인트') && study.includes('최대 2P · 틀릴 때마다 −1P')],
 ];
 for (const [name, passed] of studyChecks) {
   assert.ok(passed, name);
@@ -64,8 +97,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V154 game version', html.includes("const GAME_VERSION='V154';")],
-  ['V154 point charging syncs the latest server profile before deduction', html.includes("fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}})") && html.includes("why:'씨스타즈 플레이'") && html.includes("pts:balance-1")],
+  ['V155 game version', html.includes("const GAME_VERSION='V155';")],
+  ['V154 point charging syncs the latest server profile before deduction', html.includes("fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}})") && html.includes("why:'씨스타즈 플레이'") && html.includes("pts:balance-1") && html.includes("!['inwoo','ain'].includes(study.mode)")],
   ['Rigged GLB heroes are not skipped on low-power devices', !html.includes("if(veryLowPower){proHeroLoadState='skipped';return false}") && html.includes("fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=101')")],
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
