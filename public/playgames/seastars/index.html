@@ -401,8 +401,51 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
  .stick{width:104px;height:104px}
  .act{width:58px;height:58px}
 }
+
+/* V108: reference-art direction — bright arena, polished combat HUD and clear team identity */
+body{background:radial-gradient(ellipse at 50% 18%,#80c9df 0%,#275a86 65%,#122c4a 100%)}
+canvas{filter:saturate(1.12) contrast(1.035)}
+#hud .score{top:13px;left:50%;transform:translateX(-50%);width:min(66vw,780px);padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr);gap:12px;align-items:center}
+#hud .score:before,#hud .score:after{display:none;content:none}
+.team-score{height:42px;min-width:104px;display:flex;align-items:center;gap:9px;padding:3px 13px;border:3px solid #142744;border-radius:12px;box-shadow:0 5px 0 #10213d,0 0 0 2px #ffffff38 inset;line-height:1}
+.blue-score{justify-self:start;background:linear-gradient(180deg,#55caff,#1767c4);color:#fff}
+.red-score{justify-self:end;background:linear-gradient(180deg,#ff7d8b,#c62d52);color:#fff}
+.team-score .team-star{font-size:22px;color:#fff4a4;text-shadow:0 2px 0 #9d622b,0 0 10px #fff5}
+.team-score b{font-size:25px;font-weight:1000;color:#fff;text-shadow:0 2px 0 #152b4a}
+.clock-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;padding:6px 15px;border:3px solid #162849;border-radius:13px;background:linear-gradient(180deg,#f8fbff,#c9dff0);box-shadow:0 4px 0 #233956,0 0 0 2px #ffffff8a inset;color:#1b3151}
+.clock-pill .match-clock{font-size:22px;font-weight:1000;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock-pill small{margin-top:2px;font-size:8px;font-weight:1000;letter-spacing:.8px;color:#4a6a8b;white-space:nowrap}
+.hp{border:3px solid #152846;background:linear-gradient(180deg,#385b85,#1d355b);box-shadow:0 6px 0 #0c1b35,0 0 0 2px #ffffff35 inset,0 8px 24px #06172d77}
+.hp .bar{border:2px solid #152846;background:#122441}
+#hp{box-shadow:0 1px 0 #fff9 inset,0 0 10px #9cffc577}
+.toast{border:2px solid #c4efff;background:linear-gradient(180deg,#2e5e86f5,#142c4df5);box-shadow:0 5px 0 #0d1d36,0 0 22px #5bdcff55}
+.mobile{padding:0 22px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.stick{width:126px;height:126px;border:3px solid #c9f2ff99;background:radial-gradient(circle at 35% 28%,#a1eaff66,#195a9dbb 72%);box-shadow:0 0 0 5px #163f7866 inset,0 8px 24px #071b3f88}
+.nub{left:37px;top:37px;width:46px;height:46px;border:3px solid #e5faff;background:radial-gradient(circle at 35% 28%,#fff,#76d9ff 70%);box-shadow:0 4px 0 #1b5d9d,0 0 18px #8de7ff99}
+.acts{gap:13px}
+.act{width:78px;height:78px;border:3px solid #142846;background:linear-gradient(145deg,#ffdf79,#f49d3c);box-shadow:0 6px 0 #8a4f31,0 0 0 2px #ffffff55 inset,0 0 20px #ffc45c66;color:#173052;font-size:13px;text-shadow:0 1px #fff}
+.act.skill{width:68px;height:68px;border-color:#24315a;background:linear-gradient(145deg,#eea8ff,#8e50e5);box-shadow:0 6px 0 #53328d,0 0 0 2px #ffffff55 inset,0 0 20px #c58aff88;color:#fff}
+.act:active,.stick:active{filter:brightness(1.1)}
+#stealthIndicator{border:2px solid #a6efbf;background:linear-gradient(180deg,#1a694c,#123e40);box-shadow:0 0 16px #66ed9d77}
+@media(max-width:800px),(pointer:coarse){
+ #hud .score{top:8px;width:94vw;gap:5px;grid-template-columns:minmax(58px,1fr) auto minmax(58px,1fr)}
+ .team-score{height:34px;min-width:0;padding:2px 7px;border-width:2px;border-radius:9px;gap:5px}
+ .team-score .team-star{font-size:16px}.team-score b{font-size:20px}
+ .clock-pill{min-width:72px;padding:4px 9px;border-width:2px;border-radius:9px}
+ .clock-pill .match-clock{font-size:18px}.clock-pill small{font-size:6px;letter-spacing:.35px}
+ .stick{width:108px;height:108px}.nub{left:31px;top:31px;width:42px;height:42px}
+ .act{width:68px;height:68px}.act.skill{width:60px;height:60px}
+}
+@media(max-width:390px){
+ #hud .score{width:96vw;gap:3px}
+ .team-score{padding:2px 5px}.team-score b{font-size:18px}
+ .clock-pill{min-width:64px;padding:4px 6px}
+ .clock-pill .match-clock{font-size:16px}
+ .mobile{padding:0 12px}
+ .stick{width:100px;height:100px}.nub{left:27px;top:27px}
+}
 </style></head><body>
-<div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="match-clock" id="matchClock">3:00</span><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="combo-indicator" id="comboIndicator">DOUBLE K.O.</div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
+<div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score" aria-label="경기 점수"><div class="team-score blue-score"><span class="team-star">★</span><b class="blue" id="blue">0</b></div><div class="clock-pill"><span class="match-clock" id="matchClock">3:00</span><small>GEMS · FIRST TO 10</small></div><div class="team-score red-score"><b class="red" id="red">0</b><span class="team-star">★</span></div></div><div class="combo-indicator" id="comboIndicator">DOUBLE K.O.</div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
 <div class="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="acts"><div class="act skill" id="skill">SKILL</div><div class="act" id="fire">FIRE</div></div></div>
 <div class="toast" id="toast"></div><div class="overlay" id="overlay">
@@ -562,7 +605,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V107';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V108';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -643,7 +686,7 @@ async function loadHeroAssets(){
   proHeroClone=clone;
   proHeroLoadState='ready';
   if(!game)rebuildLobbyShowcase();
-  console.info('[Seastars V101] Quaternius rigged heroes ready:',{
+  console.info('[Seastars V108] Quaternius rigged heroes ready:',{
    armedAnimations:(armed.animations||[]).length,
    baseAnimations:(basic.animations||[]).length,
    registeredClips:proHeroClips.size
@@ -651,7 +694,7 @@ async function loadHeroAssets(){
   return true;
  }catch(error){
   proHeroLoadState='failed';
-  console.warn('[Seastars V101] rigged hero assets unavailable; procedural fallback will be used',error);
+  console.warn('[Seastars V108] rigged hero assets unavailable; procedural fallback will be used',error);
   return false;
  }
 }
@@ -795,6 +838,43 @@ const mapTextures={coral:createArenaTexture('coral'),starlight:createArenaTextur
 let gemSpawner=null,gemSpawnerCore=null,gemSpawnerRing=null,gemSpawnerMat=null,gemSpawnerLight=null;
 
 const mapSetPieceGroups={},mapPropMotion=[];let selectedMap='coral';
+const ARENA_ART_PARTS=[1,2,3,4,5].map(i=>'./assets/art/floor-coral-0'+i+'.b64?v=108');
+async function loadPremiumArenaFloor(){
+ let objectUrl=null;
+ try{
+  const parts=await Promise.all(ARENA_ART_PARTS.map(async url=>{
+   const response=await fetch(url,{cache:'force-cache'});
+   if(!response.ok)throw new Error('Arena artwork HTTP '+response.status);
+   return (await response.text()).trim();
+  }));
+  const encoded=parts.join('');
+  if(encoded.length<26000)throw new Error('Arena artwork is incomplete.');
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  objectUrl=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));
+  const image=await new Promise((resolve,reject)=>{
+   const source=new Image();source.decoding='async';
+   source.onload=()=>resolve(source);source.onerror=()=>reject(new Error('Arena artwork decode failed.'));
+   source.src=objectUrl;
+  });
+  const filters={coral:'none',starlight:'hue-rotate(18deg) saturate(1.12) brightness(1.02)',crystal:'hue-rotate(155deg) saturate(1.13) brightness(.96)',harbor:'hue-rotate(142deg) saturate(1.1) brightness(.98)'};
+  for(const [id,filter] of Object.entries(filters)){
+   const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)continue;
+   ctx.filter=filter;ctx.drawImage(image,0,0,canvas.width,canvas.height);ctx.filter='none';
+   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+   texture.anisotropy=Math.min(lowPowerDevice?2:6,renderer.capabilities.getMaxAnisotropy());
+   texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;
+   const previous=mapTextures[id];mapTextures[id]=texture;previous?.dispose?.();
+  }
+  floorTop.map=mapTextures[selectedMap]||mapTextures.coral;floorTop.needsUpdate=true;
+  console.info('[Seastars V108] premium arena floor artwork ready:',image.naturalWidth+'x'+image.naturalHeight);
+ }catch(error){
+  console.warn('[Seastars V108] premium arena art unavailable; procedural floor retained',error);
+ }finally{if(objectUrl)URL.revokeObjectURL(objectUrl)}
+}
+
+void loadPremiumArenaFloor();
 function applyMapTheme(id){const mapId=MAP_THEMES[id]?id:'coral',t=MAP_THEMES[mapId];selectedMap=mapId;floorTop.map=mapTextures[mapId]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapBushGroups))group.visible=key===selectedMap;if(mapLayoutColliders[mapId]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[mapId],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 // Floor GridHelper removed for a clean arena surface.
@@ -936,7 +1016,42 @@ function arenaDecor(){
   const light=new THREE.PointLight(x<0?0x54d3ff:0xff748f,.7,5);light.position.set(x,1.2,0);scene.add(light);
  }
 }
-arenaDecor();buildGemSpawner();buildMapSetPieces();
+function buildPremiumArenaProps(){
+ const leafMaterials=[mat(0x247d62,.78),mat(0x399b72,.76),mat(0x70bd83,.72),mat(0x9acb8b,.74)];
+ const rockMaterials=[mat(0x697d86,.92),mat(0x85969a,.88),mat(0x526d76,.9)];
+ const flowerMaterials=[mat(0xffc66f,.5),mat(0xff8fb6,.5),mat(0x9ddff0,.5)];
+ function plant(x,z,scale=1,variant=0){
+  const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.82*scale,24),new THREE.MeshBasicMaterial({color:0x203f45,transparent:true,opacity:.22,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.022;group.add(shadow);
+  const base=new THREE.Mesh(new THREE.DodecahedronGeometry(.48*scale,1),leafMaterials[variant%leafMaterials.length]);
+  base.scale.set(1.42,.7,1.12);base.position.y=.36*scale;base.castShadow=!lowPowerDevice;group.add(base);
+  const count=lowPowerDevice?5:9;
+  for(let i=0;i<count;i++){
+   const a=i/count*Math.PI*2,leaf=new THREE.Mesh(new THREE.IcosahedronGeometry((.24+(i%3)*.045)*scale,1),leafMaterials[(variant+i)%leafMaterials.length]);
+   leaf.position.set(Math.cos(a)*.43*scale,.47*scale+(i%3)*.09*scale,Math.sin(a)*.37*scale);
+   leaf.scale.set(1.15,.82,.92);leaf.rotation.set(.13*i,.31*i,.12*(i-3));leaf.castShadow=!lowPowerDevice;group.add(leaf);
+  }
+  for(let i=0;i<3;i++){
+   const a=i*Math.PI*2/3,flower=new THREE.Mesh(new THREE.OctahedronGeometry(.1*scale,1),flowerMaterials[(variant+i)%flowerMaterials.length]);
+   flower.position.set(Math.cos(a)*.28*scale,.72*scale,Math.sin(a)*.24*scale);flower.scale.y=1.35;group.add(flower);
+  }
+ }
+ function rocks(x,z,scale=1,variant=0){
+  const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+  for(let i=0;i<(lowPowerDevice?3:5);i++){
+   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry((.28+(i%3)*.1)*scale,0),rockMaterials[(variant+i)%rockMaterials.length]);
+   const a=i*Math.PI*2/5;rock.position.set(Math.cos(a)*.35*scale,.19*scale+(i%2)*.07*scale,Math.sin(a)*.3*scale);
+   rock.scale.set(1.25,.72,.96);rock.rotation.set(.1*i,.55*i,.12*i);rock.castShadow=!lowPowerDevice;rock.receiveShadow=true;group.add(rock);
+  }
+  const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.19*scale,1),new THREE.MeshStandardMaterial({color:variant%2?0x83e7e1:0x9ed9ff,emissive:variant%2?0x287b7e:0x3274aa,emissiveIntensity:.5,roughness:.2,metalness:.1}));
+  crystal.position.set(.06,.42*scale,.03);crystal.scale.set(.75,1.65,.75);group.add(crystal);
+ }
+ const plants=[[-13.35,-2.4,1.12,0],[13.3,2.3,1.08,1],[-8.8,-9.55,.72,2],[8.8,9.55,.72,1],[-3.5,9.65,.68,0],[3.5,-9.65,.68,2]];
+ const stones=[[-13.65,4.2,.82,0],[13.65,-4.2,.82,1],[-10.2,-9.6,.62,2],[10.2,9.6,.62,1]];
+ plants.forEach(p=>plant(...p));stones.forEach(p=>rocks(...p));
+}
+arenaDecor();buildPremiumArenaProps();buildGemSpawner();buildMapSetPieces();
 const obstacles=[],breakables=[],mapLayoutGroups={},mapLayoutColliders={coral:[],starlight:[],crystal:[],harbor:[]},mapBushGroups={},mapBushAreas={coral:[],starlight:[],crystal:[],harbor:[]};let currentStaticLayout='coral';
 for(const id of ['coral','starlight','crystal','harbor']){mapLayoutGroups[id]=new THREE.Group();scene.add(mapLayoutGroups[id])}
 function addBushCluster(group,layout,x,z,r,leafColor,lightColor,bloomColor){
@@ -954,6 +1069,15 @@ function addBushCluster(group,layout,x,z,r,leafColor,lightColor,bloomColor){
  for(let i=0;i<3;i++){
   const flower=new THREE.Mesh(new THREE.OctahedronGeometry(.105+(i%2)*.035,0),bloomMat);
   flower.position.set((i-1)*r*.42,.82+(i%2)*.08,(i%2?1:-1)*r*.34);flower.scale.y=1.4;cluster.add(flower);
+ }
+ for(let i=0;i<(lowPowerDevice?3:6);i++){
+  const angle=i*Math.PI*2/(lowPowerDevice?3:6),dist=r*(.58+(i%2)*.12);
+  const pebble=new THREE.Mesh(new THREE.DodecahedronGeometry(r*(.13+(i%3)*.025),0),new THREE.MeshStandardMaterial({color:i%2?0x9caa9b:0x718f8a,roughness:.9}));
+  pebble.position.set(Math.cos(angle)*dist,.12,Math.sin(angle)*dist*.78);pebble.scale.set(1,.48,.86);pebble.rotation.set(.12*i,.4*i,.1*i);pebble.castShadow=!lowPowerDevice;cluster.add(pebble);
+ }
+ if(!lowPowerDevice){
+  const accent=new THREE.Mesh(new THREE.OctahedronGeometry(.14,0),new THREE.MeshStandardMaterial({color:bloomColor,emissive:bloomColor,emissiveIntensity:.72,roughness:.22,metalness:.08}));
+  accent.position.set(0,.9,0);accent.scale.set(.7,1.55,.7);cluster.add(accent);
  }
  mapBushAreas[layout].push({x,z,r:r*1.03});
 }
@@ -1147,6 +1271,30 @@ window.__seastarsClaimMission=claimMission;
 window.__seastarsClaimDaily=claimDaily;
 const SKIN_PALETTES={neon:{primary:0x168db7,light:0x8af3e3,glow:0x32dcf6},sunset:{primary:0xb34d9a,light:0xffb0ad,glow:0xffcb66}};let selectedSkin=profile.skin||'classic';
 const HEROES={scout:{name:'스파크',emoji:'⚡',role:'돌격형',hp:100,speed:5.8,damage:22,fireRate:.34,bulletSpeed:15,bulletRadius:.17,skillLabel:'DASH',skillCooldown:6,info:'빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.'},tank:{name:'볼트',emoji:'🛡️',role:'탱커형',hp:155,speed:4.2,damage:38,fireRate:.72,bulletSpeed:10,bulletRadius:.28,skillLabel:'SLAM',skillCooldown:7,info:'튼튼한 체력과 강한 포탄으로 적진을 흔듭니다.'},medic:{name:'루미',emoji:'💚',role:'지원형',hp:110,speed:5,damage:16,fireRate:.28,bulletSpeed:14,bulletRadius:.14,skillLabel:'HEAL',skillCooldown:8,info:'빠른 에너지탄으로 견제하고 주변 아군을 회복합니다.'}};let selectedHero=window.__seastarsSelectedHero||'scout';const actors=[],bullets=[],keys={},effects=[],lobbyHeroes=[],gems=[];let lobbyStageGroup=null;const lobbyStagePedestals=[],lobbyStageShards=[];let player,blue=0,red=0,playerKills=0,botKills=0,killStreak=0,killStreakTimer=0,hitStopTimer=0,gemSpawnTimer=1.3,matchTimeLeft=180,overtime=false,celebrationMode='idle',celebrationTimer=0,game=false,mouseDown=false,fireHeld=false,cameraShake=0,lowHealthWas=false;const aim=new THREE.Vector3(0,0,0),pointer=new THREE.Vector2(),ray=new THREE.Raycaster(),touch={x:0,y:0};
+const actorNameplateTextures=new Map();
+function getActorNameplateTexture(role,team){
+ const key=role+':'+team;if(actorNameplateTextures.has(key))return actorNameplateTextures.get(key);
+ const canvas=document.createElement('canvas');canvas.width=320;canvas.height=84;
+ const ctx=canvas.getContext('2d');const blue=team===0;
+ const accent=blue?'#75dcff':'#ff91a8',dark=blue?'#163b63':'#642d4d';
+ ctx.fillStyle='rgba(12,27,49,.91)';ctx.strokeStyle=accent;ctx.lineWidth=7;
+ ctx.beginPath();ctx.roundRect(5,5,310,74,22);ctx.fill();ctx.stroke();
+ ctx.fillStyle=accent;ctx.beginPath();ctx.arc(38,42,13,0,Math.PI*2);ctx.fill();
+ const label=({scout:'SPARK',tank:'BOLT',medic:'LUMI'}[role]||'HERO');
+ ctx.font='1000 42px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle=dark;ctx.strokeText(label,177,44);
+ ctx.fillStyle='#ffffff';ctx.fillText(label,177,44);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;
+ actorNameplateTextures.set(key,texture);return texture;
+}
+function addActorPresentation(group,role,team,nameplateY=2.96){
+ const blue=team===0,color=blue?0x62d9ff:0xff8299;
+ const plate=new THREE.Sprite(new THREE.SpriteMaterial({map:getActorNameplateTexture(role,team),transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+ plate.position.set(0,nameplateY,0);plate.scale.set(1.28,.34,1);plate.renderOrder=10;group.add(plate);
+ const glow=new THREE.Mesh(new THREE.CircleGeometry(.83,40),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,depthWrite:false}));
+ glow.rotation.x=-Math.PI/2;glow.position.y=.038;group.add(glow);
+ if(!lowPowerDevice){const light=new THREE.PointLight(color,.16,2.6);light.position.set(0,.48,0);group.add(light)}
+}
 function buildHeroAccessories(modelHolder,role,team,me){
  const group=new THREE.Group();modelHolder.add(group);
  const teamBlue=team===0,teamColor=teamBlue?0x56c8f4:0xf27c95;
@@ -1274,7 +1422,7 @@ function createGLBHero(team,idx,me,role,cfg){
  const hpBack=new THREE.Mesh(new THREE.BoxGeometry(1.18,.13,.08),new THREE.MeshStandardMaterial({color:0x203a50,roughness:.4}));
  hpBack.position.set(0,2.62,-.02);g.add(hpBack);
  const hp=new THREE.Mesh(new THREE.BoxGeometry(1.08,.078,.06),new THREE.MeshStandardMaterial({color:0x75ed9c,roughness:.38,emissive:0x1b6b38,emissiveIntensity:.12}));
- hp.position.set(0,2.63,.035);g.add(hp);
+ hp.position.set(0,2.63,.035);g.add(hp);addActorPresentation(g,role,team,2.98);
  scene.add(g);
  return {g,team,me,role,cfg,hp,modelHolder,rig,eyes,accessoryRig,blinkTimer:2+Math.random()*3,blinkPulse:0,h:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,alive:true,cd:0,skill:0,invuln:0,flash:0,attackTimer:0,dashTimer:0,dashDir:new THREE.Vector3(0,0,1),dir:new THREE.Vector3(0,0,1),phase:Math.random()*6,moving:false,glb:true};
 }
@@ -1318,7 +1466,7 @@ function createProfessionalHero(team,idx,me,role,cfg){
  const hpBack=new THREE.Mesh(new THREE.BoxGeometry(1.18,.13,.08),new THREE.MeshStandardMaterial({color:0x203a50,roughness:.4}));
  hpBack.position.set(0,2.62,-.02);g.add(hpBack);
  const hp=new THREE.Mesh(new THREE.BoxGeometry(1.08,.078,.06),new THREE.MeshStandardMaterial({color:0x75ed9c,roughness:.38,emissive:0x1b6b38,emissiveIntensity:.12}));
- hp.position.set(0,2.63,.035);g.add(hp);
+ hp.position.set(0,2.63,.035);g.add(hp);addActorPresentation(g,role,team,2.98);
  const proMixer=new THREE.AnimationMixer(model),proActions=new Map();
  ['idle','move','moveShoot','idleBasic','moveBasic','shoot','punch','hit','death','dash','win','loss'].forEach(state=>{
   const clip=proHeroClips.get(proHeroClipNames[state]);if(clip)proActions.set(proHeroClipNames[state],proMixer.clipAction(clip));
@@ -1403,7 +1551,7 @@ function hero(team,idx,me=false,role='scout'){
  }
  const hp=part(new THREE.BoxGeometry(1,.075,.06),new THREE.MeshStandardMaterial({color:0x74ed9c,roughness:.38,emissive:0x1b6b38,emissiveIntensity:.12}),[0,2.27,.02],[1,1,1],false);
  const hpBack=part(new THREE.BoxGeometry(1.12,.12,.08),darkMat,[0,2.27,-.01],[1,1,1],false);
- hp.position.z=.045;hpBack.position.z=-.005;
+ hp.position.z=.045;hpBack.position.z=-.005;addActorPresentation(g,role,team,2.55);
  scene.add(g);
  return {g,team,me,role,cfg,hp,bodyMesh,headMesh,leftArm,rightArm,leftBoot,rightBoot,chest,h:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,alive:true,cd:0,skill:0,invuln:0,flash:0,dashTimer:0,dashDir:new THREE.Vector3(0,0,1),dir:new THREE.Vector3(0,0,1),phase:Math.random()*6,moving:false};
 }
@@ -2030,7 +2178,7 @@ function loop(now){
   frameErrorStreak=0;
  }catch(error){
   frameErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V100] simulation pipeline error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V108] simulation pipeline error',error);frameErrorLastNotice=now}
  }
  // Rendering is isolated: a gameplay/lobby update exception must not freeze the canvas.
  try{
@@ -2039,7 +2187,7 @@ function loop(now){
   renderErrorStreak=0;
  }catch(error){
   renderErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V100] renderer error',error);frameErrorLastNotice=now}
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V108] renderer error',error);frameErrorLastNotice=now}
  }
  if(frameErrorStreak>=3&&game){
   game=false;document.body.classList.remove('playing');
@@ -2074,7 +2222,7 @@ window.__seastarsSetStart(async(role)=>{
   document.body.classList.add('playing');document.getElementById('overlay').style.display='none';
   startButton.textContent='전투 시작';
  }catch(e){
-  console.error('[Seastars V101] match start failed',e);
+  console.error('[Seastars V108] match start failed',e);
   document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);
   document.getElementById('overlay').style.display='grid';
   showToast('게임 시작에 실패했어요');
