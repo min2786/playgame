@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V113 game version', html.includes("const GAME_VERSION='V113';")],
-  ['V113 service worker cache', sw.includes("choi-arcade-v113")],
+  ['V114 game version', html.includes("const GAME_VERSION='V114';")],
+  ['V114 service worker cache', sw.includes("choi-arcade-v113")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -64,7 +64,11 @@ const checks = [
   ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ],
   ['Spark has 3D goggles and blue lenses', html.includes('new THREE.TorusGeometry(.18,.045,10,32)') && html.includes('lensMat')],
   ['Bolt has a bevelled 3D shield', html.includes('new THREE.ExtrudeGeometry(shieldShape')],
-  ['Gem spawner has a raised 3D star', html.includes('const medallionStar=new THREE.Mesh') ]
+  ['Gem spawner has a raised 3D star', html.includes('const medallionStar=new THREE.Mesh') ],
+  ['3D sky dome is generated from map palettes', html.includes('function createSkyTexture(colors)') && html.includes('const skyDome=new THREE.Mesh')],
+  ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
+  ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
+  ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
