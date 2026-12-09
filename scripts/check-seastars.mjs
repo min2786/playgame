@@ -34,6 +34,7 @@ const accessChecks = [
   ['Single-player game start checks membership before charging points', indexHtml.includes("if(!gameAccessAllowed()){try{vs&&vs.close&&vs.close()}catch(e){}denyGameAccess();return}")],
   ['Versus and multiplayer sockets and start handlers check membership', indexHtml.includes("if(!gameAccessAllowed()){this.cancel();denyGameAccess();return}") && indexHtml.includes("if(!gameAccessAllowed()){this.disconnect();denyGameAccess();return}")],
   ['Direct SeaStars URL rejects members without an assigned mode', html.includes("if(!adminAllowed&&!['inwoo','ain'].includes(study.mode))throw new Error") && html.includes('auth[profileId]===profile.apin')],
+  ['Direct SeaStars page is hidden until server-backed member access is verified', html.includes('const verifyMemberAccess=async()=>') && html.includes("document.body.style.visibility='hidden'") && html.includes('verifyMemberAccess().then(allowed=>')],
 ];
 for (const [name, passed] of accessChecks) {
   assert.ok(passed, name);
