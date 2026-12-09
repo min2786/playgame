@@ -98,12 +98,12 @@ const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
   ['V155 game version', html.includes("const GAME_VERSION='V155';")],
-  ['V154 point charging syncs the latest server profile before deduction', html.includes("fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}})") && html.includes("why:'씨스타즈 플레이'") && html.includes("pts:balance-1") && html.includes("!['inwoo','ain'].includes(study.mode)")],
+  ['V155 point charging syncs the latest server profile before deduction', html.includes("fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}})") && html.includes("why:'씨스타즈 플레이'") && html.includes("pts:balance-1") && html.includes("!['inwoo','ain'].includes(study.mode)")],
   ['Rigged GLB heroes are not skipped on low-power devices', !html.includes("if(veryLowPower){proHeroLoadState='skipped';return false}") && html.includes("fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=101')")],
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V155 service worker cache', sw.includes('choi-arcade-v155') && sw.includes('seastars-arena-master.svg?v=154') && sw.includes('study.js?v=20261210-1')],
+  ['V156 service worker cache includes game hall and study assets', sw.includes('choi-arcade-v156') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
