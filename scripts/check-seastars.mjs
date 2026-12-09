@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V111 game version', html.includes("const GAME_VERSION='V111';")],
-  ['V111 service worker cache', sw.includes("choi-arcade-v111")],
+  ['V112 game version', html.includes("const GAME_VERSION='V112';")],
+  ['V112 service worker cache', sw.includes("choi-arcade-v111")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -46,7 +46,7 @@ const checks = [
   ['Mobile joystick dead zone', html.includes('if(l<5){x=0;y=0}')],
   ['Dead player inputs reset', html.includes('fireHeld=false;releaseStick();Object.keys(keys).forEach')],
   ['Premium arena floor loader', html.includes("ARENA_ART_URL='./assets/art/seastars-arena-master.svg?v=111'") && html.includes('floorTop.map=mapTextures[selectedMap]') && !html.includes('ARENA_ART_PARTS')],
-  ['Master arena SVG precached', sw.includes('seastars-arena-master.svg?v=111')],
+  ['Master arena SVG precached', sw.includes('seastars-arena-master.svg?v=112')],
   ['Split team / clock scoreboard', html.includes('class="team-score blue-score"') && html.includes('class="clock-pill"') && html.includes('class="team-score red-score"')],
   ['3D hero nameplates', html.split('addActorPresentation(g,role,team').length - 1 === 3],
   ['Premium environment foliage props', html.includes('function buildPremiumArenaProps()') && html.includes('function addBushCluster(')],
@@ -56,7 +56,12 @@ const checks = [
   ['Panda muzzle and cheek accents', heroAccessories.includes('pinkMat,[side*.34,1.29,.455]') && heroAccessories.includes('whiteMat,[0,1.29,.49]')],
   ['Rabbit ears have pink inner detail', heroAccessories.includes('pinkMat,[side*.22,2.18,.018]')],
   ['GLB accessories animate during combat', html.includes('a.proMixer.update(dt);animateAccessoryRig(a,dt,a.phase)')],
-  ['Combat effects use additive glow', html.includes('blending:THREE.AdditiveBlending,toneMapped:false')]
+  ['Combat effects use additive glow', html.includes('blending:THREE.AdditiveBlending,toneMapped:false')],
+  ['Emote atlas is precached', sw.includes('seastars-emote-atlas.svg?v=112')],
+  ['Six-button emote dock is present', html.includes('id="emoteDock"') && (html.match(/data-emote="[0-5]"/g)||[]).length===6],
+  ['Emotes render above the player', html.includes('function showEmote(index)') && html.includes("e.type==='emote'")],
+  ['Role-specific special ability symbol', html.includes('skillBtn.dataset.role=selectedHero') && html.includes('#skill[data-role="scout"]')],
+  ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
