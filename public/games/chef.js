@@ -36,14 +36,14 @@ function mount(el,api){
  if(!document.getElementById("ck-css")){const s=document.createElement("style");s.id="ck-css";s.textContent=CSS;document.head.appendChild(s)}
  el.innerHTML='<div class="ck"><header class="ck-top"><span class="ck-logo">♨</span><span class="ck-brand"><b>꼬마 셰프 키친</b><small>맛있는 요리를 만들어 봐요!</small></span><span class="ck-badge" data-k="round">오늘의 주문</span></header><main class="ck-main" data-k="main"></main></div>';
  const root=el.firstElementChild,main=root.querySelector('[data-k="main"]'),q=s=>root.querySelector(s);
- let state="menu",round=0,score=0,selected=[],prep=0,cook=0,note="",dish=RECIPES[0],lastOrder=[];
+ let state="menu",round=0,score=0,selected=[],prep=0,cook=0,note="",dish=RECIPES[0],startIndex=0;
  const old=()=>api.data("chef");
  const title=(a,b)=>'<section class="ck-card"><h2 class="ck-title">'+a+'</h2><p class="ck-copy">'+b+'</p>';
  function renderMenu(){
   state="menu";q('[data-k="round"]').textContent="요리 주문";
   const best=old().best||0;
   main.innerHTML=title("오늘은 어떤 요리를 만들까요?","주문을 고르고 재료를 준비해 손님에게 맛있게 서빙해요!")+
-   '<div class="ck-hero"><span>👩‍🍳</span><span>🍓</span><span>🥕</span></div><div class="ck-dishes">'+RECIPES.map(r=>'<button class="ck-pick" data-a="dish" data-id="'+r.id+'"><span class="emoji">'+r.emoji+'</span><b>'+r.name+'</b></button>').join('')+'</div><div class="ck-selected">🏆 최고 점수 '+best+'점 · 한 번에 세 명의 손님을 만나 봐요.</div><button class="ck-primary" data-a="start">주방 열기!</button></section>';
+   '<div class="ck-hero"><span>👩‍🍳</span><span>🍓</span><span>🥕</span></div><div class="ck-dishes">'+RECIPES.map(r=>'<button class="ck-pick '+(RECIPES[startIndex].id===r.id?'on':'')+'" data-a="dish" data-id="'+r.id+'" aria-pressed="'+(RECIPES[startIndex].id===r.id)+'"><span class="emoji">'+r.emoji+'</span><b>'+r.name+'</b></button>').join('')+'</div><div class="ck-selected">🏆 최고 점수 '+best+'점 · 한 번에 세 명의 손님을 만나 봐요.</div><button class="ck-primary" data-a="start">주방 열기!</button></section>';
  }
  function progress(){
   return '<div class="ck-progress">'+[0,1,2,3].map(i=>'<i class="'+(i<=({order:0,prep:1,cook:2,serve:3}[state]??0)?'on':'')+'"></i>').join('')+'</div>';
@@ -82,13 +82,13 @@ function mount(el,api){
  function start(){round=0;score=0;chooseOrder()}
  function chooseOrder(){
   selected=[];prep=0;cook=0;
-  dish=RECIPES[round%RECIPES.length];
+  dish=RECIPES[(startIndex+round)%RECIPES.length];
   renderOrder();
  }
  function click(e){
   const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;
   const a=b.dataset.a;
-  if(a==="dish"){dish=RECIPES.find(r=>r.id===b.dataset.id)||RECIPES[0];document.querySelectorAll(".ck-dishes .ck-pick").forEach(x=>x.classList.toggle("on",x.dataset.id===dish.id));return}
+  if(a==="dish"){const idx=RECIPES.findIndex(r=>r.id===b.dataset.id);if(idx>=0){startIndex=idx;renderMenu()}return}
   if(a==="start"||a==="retry"){start();return}
   if(a==="menu"){renderMenu();return}
   if(a==="ingredient"){const n=b.dataset.name;if(selected.includes(n))selected=selected.filter(x=>x!==n);else if(selected.length<dish.items.length)selected.push(n);renderOrder();return}
