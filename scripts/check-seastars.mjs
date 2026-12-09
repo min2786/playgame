@@ -9,6 +9,7 @@ const html = readFileSync(join(root, 'public/playgames/seastars/index.html'), 'u
 const sw = readFileSync(join(root, 'public/sw.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
+const bank = readFileSync(join(root, 'public/study-bank.js'), 'utf8');
 const indexHtml = readFileSync(join(root, 'public/index.html'), 'utf8');
 const mainScriptOpen = indexHtml.lastIndexOf('<script>');
 const mainScriptClose = indexHtml.indexOf('</script>', mainScriptOpen);
@@ -41,6 +42,19 @@ for (const [name, passed] of accessChecks) {
   process.stdout.write('PASS  ' + name + '\\n');
 }
 
+const bankTempDir = mkdtempSync(join(tmpdir(), 'study-bank-syntax-'));
+try {
+  const bankFile = join(bankTempDir, 'study-bank.mjs');
+  writeFileSync(bankFile, bank, 'utf8');
+  const syntax = spawnSync(process.execPath, ['--check', bankFile], { encoding: 'utf8' });
+  if (syntax.status !== 0) {
+    process.stderr.write(syntax.stdout || '');
+    process.stderr.write(syntax.stderr || '');
+    throw new Error('Study bank syntax check failed');
+  }
+} finally {
+  rmSync(bankTempDir, { recursive: true, force: true });
+}
 const studyTempDir = mkdtempSync(join(tmpdir(), 'study-syntax-'));
 try {
   const studyFile = join(studyTempDir, 'study.mjs');
@@ -66,6 +80,14 @@ const studyChecks = [
   ['AIN challenge label reflects ten questions without the Inwoo extra five', study.includes("a.key === 'a' ? '새로운 유형 10개'")],
   ['Challenge perfect score reward is capped at two points', study.includes('pts = wrong ? 0 : 2') && study.includes('만점 시 +2P') && !study.includes('pts = wrong ? 0 : 4')],
   ['Review reward cannot exceed two or drop below zero', study.includes('Math.max(0, Math.min(2, 3 - wrong))') && study.includes('복습왕 보상 2포인트') && study.includes('최대 2P · 틀릴 때마다 −1P')],
+  ['Inwoo English generator is lowered by one level', study.includes("const levelFor = (g, lv) => audOf()?.key === 'i' && g.subj === 'eng' ? Math.max(1, lv - 1) : lv;") && study.includes("B.make(g, level)") && study.includes("levelFor(g, base(g))")],
+  ['Inwoo easiest alphabet questions are simplified', bank.includes("const t = lv === 1 ? 0 : lv === 2 ? R(0, 1) : lv === 3 ? R(1, 2) : R(2, 3)")],
+  ['Inwoo easiest spelling questions show an extra letter', bank.includes("visible = lv === 1 ? 2 : 1")],
+  ['Inwoo study home shows a disabled multiplication corner', study.includes("a.key === 'i' ? '<h3 class=\\"sh\\">학습 코너</h3><button class=\\"sspec off\\" type=\\"button\\" disabled") && study.includes('<b>구구단</b>') && study.includes('현재 비활성화')],
+  ['Completed workbooks save questions, choices, answers and correctness', study.includes("review: c.qs.map((q, i) => ({ q: q.q, ans: String(q.ans), given: c.res?.[i]?.given ?? c.a?.[i] ?? '', ok: !!c.res?.[i]?.ok")],
+  ['Completed workbooks open a read-only archive view', study.includes("s === 'archive' ? vArchive()") && study.includes("V.s = 'archive'; draw();") && study.includes('function vArchive()')],
+  ['Legacy completed records without snapshots are identified honestly', study.includes('이전 문제의 원본은 보관되어 있지 않아요.')],
+
 ];
 for (const [name, passed] of studyChecks) {
   assert.ok(passed, name);
@@ -104,7 +126,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V156 service worker cache includes game hall and study assets', sw.includes('choi-arcade-v156') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-2')],
+  ['V157 service worker cache includes updated study assets', sw.includes('choi-arcade-v157') && sw.includes('seastars-arena-master.svg?v=155') && sw.includes('study.js?v=20261210-3') && sw.includes('study-bank.js?v=20261210-3')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
