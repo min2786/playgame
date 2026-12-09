@@ -39,7 +39,7 @@ const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
   ['V110 game version', html.includes("const GAME_VERSION='V110';")],
-  ['V110 service worker cache', sw.includes("choi-arcade-v109")],
+  ['V110 service worker cache', sw.includes("choi-arcade-v110")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
