@@ -627,7 +627,7 @@ canvas{filter:saturate(1.12) contrast(1.035)}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V113';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V114';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -757,14 +757,36 @@ function updateRenderQuality(dt){
  renderPerfTime=0;renderPerfFrames=0;
 }
 applyRenderResolution();
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.enabled=!lowPowerDevice;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stopBGM();showToast('그래픽 장치 연결이 일시 중단되었습니다. 복구를 기다려 주세요.')});
 renderer.domElement.addEventListener('webglcontextrestored',()=>{applyRenderResolution();showToast('그래픽 장치가 복구되었습니다.')});
 scene.add(new THREE.HemisphereLight(0xf2ffff,0x315f5a,1.85));scene.add(new THREE.AmbientLight(0xffffff,.32));
-const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(-9,20,12);sun.castShadow=!lowPowerDevice;sun.shadow.mapSize.set(lowPowerDevice?256:innerWidth<760?512:1024,lowPowerDevice?256:innerWidth<760?512:1024);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=lowPowerDevice?1.4:innerWidth<760?2.6:4;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff2d8,3.0);sun.position.set(-9,20,12);sun.castShadow=!lowPowerDevice;sun.shadow.mapSize.set(lowPowerDevice?512:innerWidth<760?1024:2048,lowPowerDevice?512:innerWidth<760?1024:2048);sun.shadow.camera.left=-19;sun.shadow.camera.right=19;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.camera.near=.5;sun.shadow.camera.far=60;sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=lowPowerDevice?1.4:innerWidth<760?2.6:4;scene.add(sun);
 const rimLight=new THREE.DirectionalLight(0x62dcff,1.35);rimLight.position.set(12,10,-12);scene.add(rimLight);
 const fillLight=new THREE.DirectionalLight(0xffd6a0,.72);fillLight.position.set(0,8,15);scene.add(fillLight);
 const topLight=new THREE.DirectionalLight(0xe5fff0,.45);topLight.position.set(0,16,1);scene.add(topLight);
+const SKY_PALETTES={coral:['#456fb7','#87cde0','#f8d9b3'],starlight:['#4d5da8','#b7a0d6','#f4cfae'],crystal:['#394e8f','#7da9d1','#d6c8f3'],harbor:['#2e7584','#79c9c3','#f0d9b4']};
+const skyTextures={};
+function createSkyTexture(colors){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=512;
+ const ctx=canvas.getContext('2d');const gradient=ctx.createLinearGradient(0,0,0,512);
+ gradient.addColorStop(0,colors[0]);gradient.addColorStop(.58,colors[1]);gradient.addColorStop(1,colors[2]);
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,1024,512);
+ const sunGlow=ctx.createRadialGradient(760,142,5,760,142,220);sunGlow.addColorStop(0,'rgba(255,247,211,.72)');sunGlow.addColorStop(.34,'rgba(255,234,196,.25)');sunGlow.addColorStop(1,'rgba(255,234,196,0)');
+ ctx.fillStyle=sunGlow;ctx.fillRect(520,0,480,380);
+ for(let i=0;i<12;i++){
+  const x=(i*173+88)%1120-48,y=108+(i*61)%155,w=110+(i%4)*48,h=22+(i%3)*10;
+  const cloud=ctx.createRadialGradient(x,y,4,x,y,w*.65);cloud.addColorStop(0,'rgba(255,255,255,.25)');cloud.addColorStop(.68,'rgba(248,251,255,.12)');cloud.addColorStop(1,'rgba(248,251,255,0)');
+  ctx.fillStyle=cloud;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.ellipse(x+w*.34,y-h*.55,w*.34,h*.72,0,0,Math.PI*2);ctx.fill();
+ }
+ const mist=ctx.createLinearGradient(0,338,0,512);mist.addColorStop(0,'rgba(255,246,222,0)');mist.addColorStop(1,'rgba(255,236,210,.25)');ctx.fillStyle=mist;ctx.fillRect(0,338,1024,174);
+ for(let i=0;i<42;i++){const x=(i*233+41)%1024,y=(i*89+27)%205,r=1+(i%3)*.5;ctx.fillStyle='rgba(255,246,218,'+(.16+(i%4)*.045)+')';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;return texture;
+}
+for(const [id,colors] of Object.entries(SKY_PALETTES))skyTextures[id]=createSkyTexture(colors);
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(92,40,24),new THREE.MeshBasicMaterial({map:skyTextures.coral,side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false}));
+skyDome.position.y=8;skyDome.frustumCulled=false;skyDome.renderOrder=-100;scene.add(skyDome);
 const mat=(c,roughness=.58,metalness=.035)=>new THREE.MeshStandardMaterial({color:c,roughness,metalness});
 const floorBase=new THREE.Mesh(new THREE.BoxGeometry(31.1,.72,23.1),mat(0x245e64,.76));floorBase.position.y=-.48;floorBase.receiveShadow=true;scene.add(floorBase);
 // V59: hand-painted arena ground texture (generated locally, no external asset dependency)
@@ -895,7 +917,7 @@ async function loadPremiumArenaFloor(){
  }finally{if(objectUrl)URL.revokeObjectURL(objectUrl)}
 }
 void loadPremiumArenaFloor();
-function applyMapTheme(id){const mapId=MAP_THEMES[id]?id:'coral',t=MAP_THEMES[mapId];selectedMap=mapId;floorTop.map=mapTextures[mapId]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapBushGroups))group.visible=key===selectedMap;if(mapLayoutColliders[mapId]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[mapId],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
+function applyMapTheme(id){const mapId=MAP_THEMES[id]?id:'coral',t=MAP_THEMES[mapId];selectedMap=mapId;floorTop.map=mapTextures[mapId]||mapTextures.coral;floorTop.color.setHex(t.floor);floorTop.needsUpdate=true;floorSide.color.setHex(t.side);floorBase.material.color.setHex(t.base);scene.background.setHex(t.sky);scene.fog.color.setHex(t.fog);if(skyDome&&skyTextures[mapId]){skyDome.material.map=skyTextures[mapId];skyDome.material.needsUpdate=true;}sun.color.setHex(t.sun);rimLight.color.setHex(t.rim);if(gemSpawnerMat){gemSpawnerMat.color.setHex(t.gem);gemSpawnerMat.emissive.setHex(t.gem)}if(gemSpawnerLight)gemSpawnerLight.color.setHex(t.gem);for(const [key,group] of Object.entries(mapSetPieceGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapLayoutGroups))group.visible=key===selectedMap;for(const [key,group] of Object.entries(mapBushGroups))group.visible=key===selectedMap;if(mapLayoutColliders[mapId]){obstacles.splice(0,obstacles.length,...mapLayoutColliders[mapId],...breakables.filter(v=>v.hp>0).map(v=>v.collider))}}
 const floor=new THREE.Mesh(floorGeo,[floorSide,floorSide,floorTop,floorSide,floorSide,floorSide]);floor.position.y=-.3;floor.receiveShadow=true;scene.add(floor);
 // Floor GridHelper removed for a clean arena surface.
 function buildGemSpawner(){
