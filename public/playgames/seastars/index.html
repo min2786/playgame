@@ -254,6 +254,10 @@ body{background:#153a5b}
 .map-starlight{filter:hue-rotate(35deg) saturate(1.18) brightness(.98)}.map-crystal{filter:hue-rotate(100deg) saturate(1.1) brightness(.9)}
 .map-grid button{align-items:stretch;text-align:center}
 @media(max-width:560px){.pick .hero-art{height:86px}.collection-art{height:126px}.map-preview{height:92px}}
+
+.mission-claim{align-self:flex-start;margin-top:3px;padding:7px 12px;border:2px solid #1c3150;border-radius:9px;background:linear-gradient(180deg,#ffeb9d,#f8b93f);box-shadow:0 3px 0 #9d6332;color:#253957;font-size:10px;font-weight:1000}
+.mission-claim:disabled{border-color:#7189a3;background:linear-gradient(#d6e1e9,#aabccf);box-shadow:0 2px 0 #73889e;color:#4a6076;opacity:.9}
+.pass-card>strong{white-space:nowrap}
 </style></head><body>
 <div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
@@ -261,7 +265,7 @@ body{background:#153a5b}
 <div class="toast" id="toast"></div><div class="overlay" id="overlay">
  <header class="lobby-topbar">
   <div class="game-mark"><span class="mark-star">★</span><div><b>씨스타즈</b><small>SEA STARS</small></div></div>
-  <div class="profile-pill"><div class="profile-avatar">★</div><div><b>SEA PLAYER</b><small>리그 08 · 트로피 <strong>3,240</strong></small></div></div>
+  <div class="profile-pill"><div class="profile-avatar">★</div><div><b>SEA PLAYER</b><small>리그 <span id="leagueLevel">08</span> · 트로피 <strong id="trophyCount">3,240</strong></small></div></div>
   <div class="resource-rack"><div class="resource"><span class="resource-gem">◆</span><b class="gems-value">120</b><i>+</i></div><div class="resource"><span class="resource-coin">★</span><b class="coins-value">5,860</b><i>+</i></div><div class="resource"><span class="resource-crystal">✦</span><b>340</b><i>+</i></div></div>
   <div class="top-icons"><button type="button" data-feature="messages" aria-label="우편">✉<em>1</em></button><button type="button" data-feature="settings" aria-label="설정">⚙</button></div>
  </header>
@@ -290,7 +294,7 @@ body{background:#153a5b}
   <div class="small">3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div>
  </div>
  <section class="lobby-footer">
-  <div class="pass-card"><div class="pass-icon">★</div><div class="pass-copy"><b>스타 패스</b><small>시즌 보상 진행도</small><div class="pass-track"><i></i></div></div><strong>420 <small>/ 500</small></strong></div>
+  <div class="pass-card"><div class="pass-icon">★</div><div class="pass-copy"><b>스타 패스</b><small>시즌 보상 진행도</small><div class="pass-track"><i></i></div></div><strong><span id="passProgress">420</span> <small>/ 500</small></strong></div>
   <div class="mode-card"><div class="mode-thumb">◆</div><div><b>보석 쟁탈전</b><small id="footerMapName">산호 요새 · 3 VS 3</small></div><span>i</span></div>
  </section>
  <div class="feature-modal" id="featureModal" hidden>
@@ -352,13 +356,14 @@ body{background:#153a5b}
  function openFeature(key){
   const view=featureViews[key];if(!view)return;
   featureTitle.textContent=view.title;featureContent.innerHTML=view.html;featureModal.hidden=false;
+  if(window.__seastarsRenderFeature){const rendered=window.__seastarsRenderFeature(key);if(rendered)featureContent.innerHTML=rendered}
   featureContent.querySelectorAll('[data-pick]').forEach(btn=>btn.addEventListener('click',()=>{
    const target=document.querySelector('.pick[data-hero="'+btn.dataset.pick+'"]');
    if(target)target.click();featureModal.hidden=true;
   }));
   featureContent.querySelectorAll('[data-skin]').forEach(btn=>btn.addEventListener('click',()=>{
-   if(window.__seastarsSetSkin)window.__seastarsSetSkin(btn.dataset.skin);
-   featureModal.hidden=true;
+   const applied=window.__seastarsSetSkin?window.__seastarsSetSkin(btn.dataset.skin):false;
+   if(applied!==false)featureModal.hidden=true;
   }));
   featureContent.querySelectorAll('[data-map]').forEach(btn=>btn.addEventListener('click',()=>{
    if(window.__seastarsSetMap)window.__seastarsSetMap(btn.dataset.map);
@@ -366,6 +371,14 @@ body{background:#153a5b}
    document.getElementById('modeName').textContent='젬 그랩 · '+name;
    document.getElementById('footerMapName').textContent=name+' · 3 VS 3';
    featureModal.hidden=true;
+  }));
+  featureContent.querySelectorAll('[data-claim-mission]').forEach(btn=>btn.addEventListener('click',()=>{
+   const ok=window.__seastarsClaimMission&&window.__seastarsClaimMission(btn.dataset.claimMission);
+   if(ok){btn.textContent='수령 완료';btn.disabled=true;}
+  }));
+  featureContent.querySelectorAll('[data-claim-daily]').forEach(btn=>btn.addEventListener('click',()=>{
+   const ok=window.__seastarsClaimDaily&&window.__seastarsClaimDaily();
+   if(ok){btn.textContent='오늘 보급 완료';btn.disabled=true;}
   }));
  }
  document.querySelectorAll('[data-feature]').forEach(btn=>btn.addEventListener('click',()=>openFeature(btn.dataset.feature)));
@@ -620,7 +633,63 @@ function makeBreakableCrate(x,z,index=0){
 function buildBreakables(){[[-12,-7.4],[-12,7.4],[12,-7.4],[12,7.4]].forEach(([x,z],i)=>makeBreakableCrate(x,z,i))}
 function clearBreakables(){for(const b of breakables){const i=obstacles.indexOf(b.collider);if(i>=0)obstacles.splice(i,1);dispose3D(b.g)}breakables.length=0}
 
-const SKIN_PALETTES={neon:{primary:0x168db7,light:0x8af3e3,glow:0x32dcf6},sunset:{primary:0xb34d9a,light:0xffb0ad,glow:0xffcb66}};let selectedSkin='classic',selectedMap='coral';
+const PROFILE_KEY='seastars.profile.v1';
+const PROFILE_DEFAULT={name:'SEA PLAYER',trophies:3240,coins:5860,gems:120,seasonXp:420,wins:0,losses:0,lastDaily:'',ownedSkins:['classic'],skin:'classic',stats:{matches:0,gems:0,skills:0,kills:0},claimedMissions:[]};
+function loadProfile(){
+ try{
+  const raw=localStorage.getItem(PROFILE_KEY),stored=raw?JSON.parse(raw):{};
+  return {...PROFILE_DEFAULT,...stored,stats:{...PROFILE_DEFAULT.stats,...(stored.stats||{})},
+   ownedSkins:Array.isArray(stored.ownedSkins)?stored.ownedSkins:['classic'],
+   claimedMissions:Array.isArray(stored.claimedMissions)?stored.claimedMissions:[]};
+ }catch(e){return {...PROFILE_DEFAULT,stats:{...PROFILE_DEFAULT.stats},ownedSkins:['classic'],claimedMissions:[]}}
+}
+let profile=loadProfile();
+function saveProfile(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){console.warn('[Seastars] local save unavailable',e)}}
+function updateProfileUI(){
+ const fmt=n=>Math.max(0,Math.floor(Number(n)||0)).toLocaleString('ko-KR');
+ const gemsEl=document.querySelector('.gems-value'),coinsEl=document.querySelector('.coins-value');
+ if(gemsEl)gemsEl.textContent=fmt(profile.gems);if(coinsEl)coinsEl.textContent=fmt(profile.coins);
+ const trophyEl=document.getElementById('trophyCount');if(trophyEl)trophyEl.textContent=fmt(profile.trophies);
+ const leagueEl=document.getElementById('leagueLevel');if(leagueEl)leagueEl.textContent=String(Math.max(1,Math.floor(profile.trophies/400)+1)).padStart(2,'0');
+ const xp=profile.seasonXp%500,pass=document.getElementById('passProgress'),bar=document.querySelector('.pass-track i');
+ if(pass)pass.textContent=fmt(xp);if(bar)bar.style.width=(xp/500*100)+'%';
+}
+function recordStat(name,amount=1){profile.stats[name]=(profile.stats[name]||0)+amount;saveProfile();updateProfileUI()}
+const MISSION_DEFS=[
+ {id:'play',stat:'matches',title:'첫 전투 참가',desc:'전투에 한 번 참가하세요.',goal:1,reward:20},
+ {id:'gems',stat:'gems',title:'보석 수집가',desc:'아군이 보석 10개를 수집하세요.',goal:10,reward:30},
+ {id:'skills',stat:'skills',title:'특수 능력 사용',desc:'특수 능력을 세 번 사용하세요.',goal:3,reward:25}
+];
+function renderMissions(){
+ return '<div class="mission-list">'+MISSION_DEFS.map(m=>{
+  const value=Math.min(m.goal,profile.stats[m.stat]||0),claimed=profile.claimedMissions.includes(m.id),pct=Math.round(value/m.goal*100);
+  return '<article><b>'+m.title+'</b><small>'+m.desc+'</small><div class="mission-track"><i style="width:'+pct+'%"></i></div><strong>'+value+' / '+m.goal+' · ★ '+m.reward+'</strong><button class="mission-claim" type="button" data-claim-mission="'+m.id+'" '+(value<m.goal||claimed?'disabled':'')+'>'+(claimed?'수령 완료':value>=m.goal?'보상 받기':'진행 중')+'</button></article>';
+ }).join('')+'</div><p class="feature-note">임무 기록은 이 브라우저에 저장됩니다. 다른 기기와 자동 동기화되지는 않습니다.</p>';
+}
+function claimMission(id){
+ const m=MISSION_DEFS.find(x=>x.id===id);if(!m||profile.claimedMissions.includes(id)||(profile.stats[m.stat]||0)<m.goal)return false;
+ profile.claimedMissions.push(id);profile.coins+=m.reward;profile.seasonXp+=m.reward;saveProfile();updateProfileUI();showToast('임무 보상 +'+m.reward+' 코인');return true;
+}
+function localDay(){return new Date().toLocaleDateString('sv-SE')}
+function renderShop(){
+ const claimed=profile.lastDaily===localDay();
+ return '<div class="feature-balance"><span>◆ 보석 '+profile.gems+'</span><span>★ 코인 '+profile.coins.toLocaleString('ko-KR')+'</span></div><div class="mission-list"><article><b>일일 스타 보급 상자</b><small>매일 한 번 무료로 받을 수 있는 보급품</small><strong>+100 코인 · +2 보석</strong><button class="mission-claim" type="button" data-claim-daily '+(claimed?'disabled':'')+'>'+(claimed?'오늘 보급 완료':'무료 보급 받기')+'</button></article></div><div class="feature-grid"><article><b>스타 코인 묶음</b><strong>2,000 ★</strong><small>상점 UI 미리보기</small></article><article><b>보석 보급 팩</b><strong>120 ◆</strong><small>현금 결제는 연결되어 있지 않습니다.</small></article></div><p class="feature-note">일일 보급과 게임 보상만 실제 동작하는 로컬 재화입니다. 현금 결제나 서버 계정 연동은 포함하지 않습니다.</p>';
+}
+function claimDaily(){
+ if(profile.lastDaily===localDay())return false;
+ profile.lastDaily=localDay();profile.coins+=100;profile.gems+=2;saveProfile();updateProfileUI();showToast('일일 보급 +100 코인 · +2 보석');return true;
+}
+function renderSkins(){
+ const defs=[{id:'classic',title:'클래식',desc:'오리지널 팀 컬러',cost:0},{id:'neon',title:'네온 서퍼',desc:'아쿠아 블루 · 민트',cost:250},{id:'sunset',title:'선셋 스타',desc:'퍼플 · 핑크 · 골드',cost:500}];
+ return '<div class="feature-grid skin-grid">'+defs.map(s=>{
+  const owned=profile.ownedSkins.includes(s.id),active=profile.skin===s.id;
+  return '<button data-skin="'+s.id+'"><span class="collection-art collection-spark skin-'+s.id+'"></span><b>'+s.title+'</b><strong>'+(active?'장착 중':owned?'보유 · 장착':'구입 '+s.cost+' 코인')+'</strong><small>'+s.desc+'</small></button>';
+ }).join('')+'</div><p class="feature-note">스킨은 게임 내 코인으로 해금됩니다. 구매 내역은 이 브라우저에 저장됩니다.</p>';
+}
+window.__seastarsRenderFeature=key=>key==='missions'?renderMissions():key==='shop'?renderShop():key==='skins'?renderSkins():null;
+window.__seastarsClaimMission=claimMission;
+window.__seastarsClaimDaily=claimDaily;
+const SKIN_PALETTES={neon:{primary:0x168db7,light:0x8af3e3,glow:0x32dcf6},sunset:{primary:0xb34d9a,light:0xffb0ad,glow:0xffcb66}};let selectedSkin=profile.skin||'classic',selectedMap='coral';
 const HEROES={scout:{name:'스파크',emoji:'⚡',role:'돌격형',hp:100,speed:5.8,damage:22,fireRate:.34,bulletSpeed:15,bulletRadius:.17,skillLabel:'DASH',skillCooldown:6,info:'빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.'},tank:{name:'볼트',emoji:'🛡️',role:'탱커형',hp:155,speed:4.2,damage:38,fireRate:.72,bulletSpeed:10,bulletRadius:.28,skillLabel:'SLAM',skillCooldown:7,info:'튼튼한 체력과 강한 포탄으로 적진을 흔듭니다.'},medic:{name:'루미',emoji:'💚',role:'지원형',hp:110,speed:5,damage:16,fireRate:.28,bulletSpeed:14,bulletRadius:.14,skillLabel:'HEAL',skillCooldown:8,info:'빠른 에너지탄으로 견제하고 주변 아군을 회복합니다.'}};let selectedHero=window.__seastarsSelectedHero||'scout';const actors=[],bullets=[],keys={},effects=[],lobbyHeroes=[],gems=[];let player,blue=0,red=0,playerKills=0,botKills=0,gemSpawnTimer=1.3,game=false,mouseDown=false,fireHeld=false,cameraShake=0,lowHealthWas=false;const aim=new THREE.Vector3(0,0,0),pointer=new THREE.Vector2(),ray=new THREE.Raycaster(),touch={x:0,y:0};
 function createGLBHero(team,idx,me,role,cfg){
  const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
@@ -832,7 +901,7 @@ function updateGems(dt){
   const gem=gems[i];gem.phase+=dt*2.7;gem.mesh.position.y=.04+Math.sin(gem.phase)*.13;gem.core.rotation.y+=dt*1.5;
   const carrier=actors.find(a=>a.alive&&a.g.position.distanceTo(gem.mesh.position)<.98);
   if(!carrier)continue;
-  if(carrier.team===0)blue++;else red++;
+  if(carrier.team===0){blue++;recordStat('gems')}else red++;
   document.getElementById('blue').textContent=blue;document.getElementById('red').textContent=red;
   burst(gem.mesh.position,carrier.team===0?0x70eaff:0xff85c2,10,2.2);
   impactFx(gem.mesh.position,carrier.team===0?0x73ddff:0xff8fc0,.76);
@@ -847,6 +916,7 @@ function finishMatch(winner){
  game=false;actors.forEach(a=>a.g.visible=false);lobbyHeroes.forEach(a=>a.g.visible=innerWidth>=900);
  document.body.classList.remove('playing');
  const won=winner===0,overlay=document.getElementById('overlay');
+ if(won){profile.wins++;profile.trophies+=8;profile.coins+=30;profile.seasonXp+=25}else{profile.losses++;profile.trophies+=2;profile.coins+=10;profile.seasonXp+=10}saveProfile();updateProfileUI();
  document.getElementById('resultTitle').textContent=won?'승리!':'패배';
  document.getElementById('resultSub').textContent=({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[selectedMap]||'산호 요새')+' · 젬 그랩';
  document.getElementById('resultBlue').textContent=blue;document.getElementById('resultRed').textContent=red;
@@ -903,8 +973,12 @@ function animateLobbyShowcase(dt){
  });
 }
 window.__seastarsUpdateHero=role=>{selectedHero=role;rebuildLobbyShowcase()};
-window.__seastarsSetSkin=id=>{selectedSkin=SKIN_PALETTES[id]?id:'classic';rebuildLobbyShowcase();showToast('스킨 적용: '+(id==='neon'?'네온 서퍼':id==='sunset'?'선셋 스타':'클래식'))};
-window.__seastarsSetMap=id=>{applyMapTheme(id);showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
+window.__seastarsSetSkin=id=>{
+ const skin=SKIN_PALETTES[id]?id:'classic',cost={neon:250,sunset:500}[skin]||0;
+ if(!profile.ownedSkins.includes(skin)){if(profile.coins<cost){showToast('코인이 부족합니다. 필요 코인: '+cost);return false}profile.coins-=cost;profile.ownedSkins.push(skin)}
+ selectedSkin=skin;profile.skin=skin;saveProfile();updateProfileUI();rebuildLobbyShowcase();showToast('스킨 적용: '+(id==='neon'?'네온 서퍼':id==='sunset'?'선셋 스타':'클래식'));return true;
+};
+window.__seastarsSetMap=id=>{applyMapTheme(id);profile.map=id;saveProfile();showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
 function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.55&&Math.abs(z-o.z)<o.d/2+.55)||Math.abs(x)>14||Math.abs(z)>10}
 function shoot(a){
  if(!game||!a.alive||a.cd>0)return;
@@ -927,7 +1001,7 @@ function shoot(a){
  bullets.push({mesh,dir:d,team:a.team,life:1.4,owner:a,damage:a.cfg.damage,speed:a.cfg.bulletSpeed,trail:0});
 }function skill(){
  if(!game||player.skill>0||!player.alive)return;
- const p=player.g.position;player.skill=player.cfg.skillCooldown;
+ const p=player.g.position;player.skill=player.cfg.skillCooldown;recordStat('skills');
  if(player.role==='scout'){
   player.dashDir.copy(player.dir);if(player.dashDir.length()<.1)player.dashDir.set(1,0,0);
   lightningFx(p,player.dashDir,0x78eaff,3.1);lightningFx(p.clone().add(new THREE.Vector3(0,.22,0)),player.dashDir,0xffdf78,2.15);
@@ -954,7 +1028,7 @@ function shoot(a){
   showToast(healed?'루미 스타 힐링 파동!':'회복할 아군이 가까이 없어요');
  }
 }
-function kill(a,k,killer=null){tone(a===player?105:220,.19,'sawtooth',.045,.48);burst(a.g.position,a.team===0?0x62d6ff:0xff7088,24,4.2);impactFx(a.g.position,0xffe28a,1.65);ringFx(a.g.position,0xffe28a,2.8);floatText(a.g.position,'K.O.','#fff0a4');cameraShake=Math.max(cameraShake,a===player ? .34 : .18);a.alive=false;a.g.visible=false;if(killer===player)playerKills++;else botKills++;showToast(k===0?'적 팀 격파!':(a===player?'쓰러졌어요! 잠시 후 다시 시작합니다':'아군이 쓰러졌어요!'));}
+function kill(a,k,killer=null){tone(a===player?105:220,.19,'sawtooth',.045,.48);burst(a.g.position,a.team===0?0x62d6ff:0xff7088,24,4.2);impactFx(a.g.position,0xffe28a,1.65);ringFx(a.g.position,0xffe28a,2.8);floatText(a.g.position,'K.O.','#fff0a4');cameraShake=Math.max(cameraShake,a===player ? .34 : .18);a.alive=false;a.g.visible=false;if(killer===player){playerKills++;recordStat('kills')}else botKills++;showToast(k===0?'적 팀 격파!':(a===player?'쓰러졌어요! 잠시 후 다시 시작합니다':'아군이 쓰러졌어요!'));}
 function respawn(a){a.h=a.maxHp;a.alive=true;a.invuln=1.35;a.g.visible=true;a.g.position.set(a.team===0?-8:8,0,[-5,0,5][Math.floor(Math.random()*3)]);burst(a.g.position,a.team===0?0x73ddff:0xff8e9e,16,2.8);ringFx(a.g.position,a.team===0?0x73ddff:0xff8e9e,2.1)}
 function rayAim(){ray.setFromCamera(pointer,camera);ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),aim)}
 renderer.domElement.addEventListener('pointermove',e=>{pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rayAim()});renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){mouseDown=true;shoot(player)}});addEventListener('pointerup',()=>mouseDown=false);
@@ -999,9 +1073,9 @@ function loop(now){
  }
  if(cameraShake>0){camera.position.x+=(Math.random()-.5)*cameraShake;camera.position.y+=(Math.random()-.5)*cameraShake*.5;camera.position.z+=(Math.random()-.5)*cameraShake}
  renderer.render(scene,camera);requestAnimationFrame(loop)
-}window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
+}window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
-reset();actors.forEach(a=>a.g.visible=false);setupLobbyShowcase();requestAnimationFrame(loop);
+updateProfileUI();if(profile.map)applyMapTheme(profile.map);reset();actors.forEach(a=>a.g.visible=false);setupLobbyShowcase();requestAnimationFrame(loop);
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
 addEventListener('error',e=>{console.error(e.error||e.message);const d=document.getElementById('desc');if(d)d.textContent='게임 실행 오류: '+(e.message||'알 수 없는 오류');});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
