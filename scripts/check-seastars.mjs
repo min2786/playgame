@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V120 game version', html.includes("const GAME_VERSION='V120';")],
-  ['V120 service worker cache', sw.includes("choi-arcade-v120")],
+  ['V121 game version', html.includes("const GAME_VERSION='V121';")],
+  ['V121 service worker cache', sw.includes("choi-arcade-v121")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -75,7 +75,15 @@ const checks = [
   ['Only selected map props animate', html.includes('mapGroup:group') && html.includes('if(p.mapGroup&&!p.mapGroup.visible)continue')],
   ['Lobby showcase animation pauses during matches', html.includes('if(!game){animateLobbyShowcase(dt);animateLobbyStage(dt)}')],
   ['Hero glow has subtle pulse animation', html.includes('rig.glowMat.emissiveIntensity=.66+Math.sin')],
-  ['WebGL context handle is reused', html.includes('const webglContext=renderer.getContext()') && html.includes('if(webglContext&&!webglContext.isContextLost())renderer.render(scene,camera)')]
+  ['WebGL context handle is reused', html.includes('const webglContext=renderer.getContext()') && html.includes('if(webglContext&&!webglContext.isContextLost())renderer.render(scene,camera)')],
+  ['Hero accessory builder accepts skeleton rig', html.includes('function buildHeroAccessories(modelHolder,role,team,me,rigModel=null)')],
+  ['Role accessories attach to animated head bone', html.includes("obj.isBone&&obj.name==='Head'") && html.includes('headBone.attach(headGroup)')],
+  ['GLB hero creation passes rig to accessory builder', (html.match(/buildHeroAccessories\(modelHolder,role,team,me,model\)/g)||[]).length===2],
+  ['Fox ears and goggles are head-mounted', html.includes('addHead(new THREE.ConeGeometry(.155,.46,8)') && html.includes('addHead(new THREE.TorusGeometry(.18,.045,10,32)')],
+  ['Panda facial details are head-mounted', html.includes('addHead(new THREE.SphereGeometry(.095,12,10),trimMat') && html.includes('addHead(new THREE.SphereGeometry(.13,16,12),whiteMat')],
+  ['Rabbit ears are head-mounted', html.includes('addHead(new THREE.CapsuleGeometry(.095,.58,6,12)') && html.includes('addHead(new THREE.CapsuleGeometry(.045,.43,5,10)')],
+  ['Tower models gain metallic trim and rivets', html.includes('const footRing=new THREE.Mesh(new THREE.TorusGeometry(.64,.045') && html.includes('const capRing=new THREE.Mesh')],
+  ['Crystal clusters gain layered rings and accent beads', html.includes('const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale') && html.includes('bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
