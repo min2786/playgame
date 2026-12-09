@@ -1,5 +1,5 @@
 /* V93: fast, resilient offline cache. Large optional assets are cached only after first use. */
-const CACHE = 'choi-arcade-v93';
+const CACHE = 'choi-arcade-v94';
 const CORE = ['./','index.html','manifest.webmanifest','icons/icon.svg','playgames/seastars/index.html','playgames/seastars/assets/seastars-lobby.svg','playgames/seastars/assets/seastars-hero-atlas.webp'];
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE)
