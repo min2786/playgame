@@ -25,6 +25,8 @@
   };
   const S = () => ensure(A.Pts.st());
   const audOf = () => AUD[S().mode] || null;
+  const questionCount = (aud = audOf()) => aud && aud.key === 'a' ? 10 : NQ;
+  const scoreStars = (score, total) => score / Math.max(1, total) >= 13 / 15 ? '★★★' : score / Math.max(1, total) >= 9 / 15 ? '★★' : '★';
   const gensOf = subj => B.GEN.filter(g => g.subj === subj && g.aud.includes(audOf().key));
   const save = full => { full ? A.Store.touch(A.Store.cur) : A.Store.saveLocal(); };
   const doneCount = subj => Object.keys(S().books).filter(k => k.indexOf(subj + '-') === 0).length;
@@ -34,7 +36,7 @@
   function fresh(g, lv, used) { for (let i = 0; i < 25; i++) { const q = B.make(g, lv); if (!used.has(q.id)) return q; } return null; }
   function typeScore(st, g) { let n = 0, w = 0; for (let l = 1; l <= 4; l++) { const h = st.h[g.id + '@' + l]; if (h) { n += h.n; w += h.w; } } return n ? w / n : 0; }
   function buildBook(subj) {
-    const st = S(), lv = st.lv[subj] || 1, gs = gensOf(subj), used = new Set(), out = [];
+    const st = S(), lv = st.lv[subj] || 1, gs = gensOf(subj), used = new Set(), out = [], count = questionCount();
     const add = (q, src) => { if (!q || used.has(q.id)) return; used.add(q.id); out.push(Object.assign({}, q, { src })); };
     /* 약점 5: 전에 틀린 문제를 다시, 모자라면 자주 틀리는 유형으로 */
     Object.values(st.qs).filter(e => e.open && e.q.subj === subj).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(0, 5).forEach(e => { add(e.q, 'w'); if (out.length && out[out.length - 1].id === e.q.id) out[out.length - 1].re = true; });
@@ -45,23 +47,23 @@
     shuf(gs.filter(g => !seenK(g))).forEach(g => { if (out.length < 10) add(fresh(g, lv, used), 'n'); });
     /* 기존 문제 5: 풀어 본 유형 */
     const seen = shuf(gs.filter(g => seenK(g)));
-    for (let i = 0; out.length < 15 && seen.length && i < 30; i++) add(fresh(seen[i % seen.length], lv, used), 'o');
-    for (let i = 0; out.length < NQ && i < 80; i++) { const g = pick(gs); add(fresh(g, lv, used) || fresh(g, Math.min(4, lv + 1), used), 'n'); }
-    return shuf(out).slice(0, NQ);
+    for (let i = 0; out.length < count && seen.length && i < 30; i++) add(fresh(seen[i % seen.length], lv, used), 'o');
+    for (let i = 0; out.length < count && i < 80; i++) { const g = pick(gs); add(fresh(g, lv, used) || fresh(g, Math.min(4, lv + 1), used), 'n'); }
+    return shuf(out).slice(0, count);
   }
   function buildChal() {
-    const st = S(), a = audOf(), used = new Set(), out = [], types = new Set();
+    const st = S(), a = audOf(), used = new Set(), out = [], types = new Set(), count = questionCount(a);
     const base = g => st.lv[g.subj] || 1;
     const all = [].concat(...a.subs.map(gensOf));
     const add = (q, src) => { if (!q || used.has(q.id)) return false; used.add(q.id); out.push(Object.assign({}, q, { src })); return true; };
     shuf(all.filter(g => !st.h[g.id + '@' + Math.max(g.min, base(g))])).forEach(g => { if (out.length < 10) { add(fresh(g, base(g), used), 'c'); types.add(g.id); } });
     for (let i = 0; out.length < 10 && i < 80; i++) { const g = pick(all); add(fresh(g, Math.min(4, base(g) + 1), used), 'c'); }
-    for (let i = 0; out.length < NQ && i < 120; i++) { const g = pick(all); add(fresh(g, Math.min(4, base(g) + R(1, 2)), used), 'h'); }
-    return shuf(out).slice(0, NQ);
+    for (let i = 0; out.length < count && i < 120; i++) { const g = pick(all); add(fresh(g, Math.min(4, base(g) + R(1, 2)), used), 'h'); }
+    return shuf(out).slice(0, count);
   }
   const revPool = () => Object.values(S().qs).filter(e => e.q && audOf() && a2(e.q));
   const a2 = q => B.GEN.some(g => g.id === q.type && g.aud.includes(audOf().key));
-  function buildRev() { return shuf(revPool().map(e => e.q)).slice(0, NQ).map(q => Object.assign({}, q, { src: 'r' })); }
+  function buildRev() { return shuf(revPool().map(e => e.q)).slice(0, questionCount()).map(q => Object.assign({}, q, { src: 'r' })); }
 
   const genName = q => { const g = B.GEN.find(x => x.id === q.type); return g ? g.name : q.type; };
   const uniqNames = a => a.filter((v, i) => a.indexOf(v) === i);
@@ -115,19 +117,19 @@
     A.Pts.draw();
   }
   function vHome() {
-    const st = S(), a = audOf();
+    const st = S(), a = audOf(), count = questionCount(a);
     const gear = `<button class="sbk" data-a="admin" aria-label="관리자 설정">${GEARI}</button>`;
     if (!a) return bar('공부방', 'back', gear) + `<div class="sbody"><div class="scard"><h3>아직 모드가 없어요</h3><p>부모님이 관리자 설정에서 인우 모드나 아인이 모드를 골라 주면 공부방을 쓸 수 있어요.</p><button class="sbt pri" data-a="admin">관리자 설정 열기</button></div></div>`;
     const cur = st.cur ? `<button class="sresume" data-a="resume"><b>풀던 학습지가 있어요</b><span>${esc(st.cur.title)} · 이어서 하기</span></button>` : '';
     const sc = a.subs.map(k => { const d = doneCount(k), c = SUBS[k]; return `<button class="ssub" data-a="subj" data-s="${k}" style="--c:${c.c};--d:${c.d}"><span class="sic">${c.n[0]}</span><span class="sin"><b>${c.n}</b><small>${d}권 완료 · 전체 ${BOOKS}권</small><i class="sbar2"><i style="width:${Math.round(d * 100 / BOOKS)}%"></i></i></span></button>`; }).join('');
     const nrev = revPool().length;
-    const rev = nrev >= NQ ? `<button class="sspec" data-a="rev" style="--c:#e07a14;--d:#a85608"><b>복습왕 ${a.name}</b><span>지금까지 푼 문제 15개를 다시 풀어요</span><em>3P에서 틀릴 때마다 −1</em></button>` : `<button class="sspec off" data-a="revlock"><b>복습왕 ${a.name}</b><span>문제를 15개 이상 풀면 열려요 (${nrev}/15)</span><em>${LOCKI}</em></button>`;
+    const rev = nrev >= count ? `<button class="sspec" data-a="rev" style="--c:#e07a14;--d:#a85608"><b>복습왕 ${a.name}</b><span>지금까지 푼 문제 ${count}개를 다시 풀어요</span><em>3P에서 틀릴 때마다 −1</em></button>` : `<button class="sspec off" data-a="revlock"><b>복습왕 ${a.name}</b><span>문제를 ${count}개 이상 풀면 열려요 (${nrev}/${count})</span><em>${LOCKI}</em></button>`;
     const log = (st.log || []).slice(-4).reverse().map(l => `<div class="slog"><span>${esc(l.why)}</span><b class="${l.d > 0 ? 'up' : 'dn'}">${l.d > 0 ? '+' : ''}${l.d}P</b></div>`).join('') || '<div class="slog"><span>아직 내역이 없어요</span></div>';
     return bar('공부방', 'back', chipR() + gear) + `<div class="sbody">
 <div class="smode"><span class="tag">${a.mode}</span><small>${a.desc}</small></div>
 <div class="spt"><div><small>내 포인트</small><b class="ptv2">${A.Pts.n()} P</b></div><div class="r">게임 1판 = 1포인트<br>목숨이 다하면 끝!</div></div>
 ${cur}<h3 class="sh">학습지 풀기</h3><div class="sgrid1">${sc}</div>
-<h3 class="sh">특별 도전</h3><div class="sgrid2"><button class="sspec" data-a="chal" style="--c:#7a3fd1;--d:#522594"><b>도전 ${a.name}</b><span>새로운 유형 10개와 어려운 문제 5개</span><em>모두 맞으면 +4P</em></button>${rev}</div>
+<h3 class="sh">특별 도전</h3><div class="sgrid2"><button class="sspec" data-a="chal" style="--c:#7a3fd1;--d:#522594"><b>도전 ${a.name}</b><span>${a.key === 'a' ? '새로운 유형 10개' : '새로운 유형 10개와 어려운 문제 5개'}</span><em>모두 맞으면 +4P</em></button>${rev}</div>
 <div class="scard log"><h4>포인트 내역</h4>${log}</div></div>`;
   }
   function vShelf() {
@@ -136,7 +138,8 @@ ${cur}<h3 class="sh">학습지 풀기</h3><div class="sgrid1">${sc}</div>
     for (let i = 0; i < PER; i++) {
       const n = p * PER + i + 1, d = st.books[k + '-' + n], isCur = n === nx, mid = st.cur && st.cur.kind === 'book' && st.cur.subj === k && st.cur.no === n;
       const state = d ? 'done' : isCur ? 'cur' : 'lock';
-      g += `<button class="sbook ${state}" data-a="book" data-n="${n}" style="--c:${c.c};--d:${c.d}"><span class="bt">${c.n} 문제집</span><span class="bn">${n}</span><span class="bs">${d ? `${d.s}/${NQ} 맞았어요` : mid ? '이어서 풀어요' : isCur ? '지금 풀 차례!' : LOCKI + ' 잠겨 있어요'}</span><span class="bstar">${d ? (d.s >= 13 ? '★★★' : d.s >= 9 ? '★★' : '★') : ''}</span></button>`;
+      const dTotal = d && (d.total || NQ);
+      g += `<button class="sbook ${state}" data-a="book" data-n="${n}" style="--c:${c.c};--d:${c.d}"><span class="bt">${c.n} 문제집</span><span class="bn">${n}</span><span class="bs">${d ? `${d.s}/${dTotal} 맞았어요` : mid ? '이어서 풀어요' : isCur ? '지금 풀 차례!' : LOCKI + ' 잠겨 있어요'}</span><span class="bstar">${d ? scoreStars(d.s, dTotal) : ''}</span></button>`;
     }
     const dots = Array.from({ length: PAGES }, (_, i) => `<i class="${i === p ? 'on' : ''}"></i>`).join('');
     return bar(c.n + ' 문제집', 'tohome', chipR()) + `<div class="sbody"><div class="spgh"><small>한 쪽에 ${PER}권 · 모두 ${PAGES}쪽</small><b>${p + 1} / ${PAGES} 쪽</b></div><div class="sgrid-b">${g}</div><div class="spager"><button class="sbt" data-a="prev" ${p === 0 ? 'disabled' : ''}>이전 쪽</button><span class="dots" aria-hidden="true">${dots}</span><button class="sbt" data-a="next" ${p === PAGES - 1 ? 'disabled' : ''}>다음 쪽</button></div></div>`;
@@ -189,7 +192,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
   }
   function vSettle() {
     const f = V.info;
-    const rep = f.rep.length ? `<div class="scard why"><h4>왜 ${f.pts}포인트일까요?</h4><p>전에 틀렸던 문제를 이번에도 틀렸어요.</p>${f.rep.map(x => `<div class="wq"><small>${x.n}번 문제</small><div class="wqq">${esc(x.q)}</div><div class="tags"><span class="r">지난번 쓴 답 ${esc(x.prev == null || x.prev === '' ? '(안 씀)' : x.prev)}</span><span class="r">이번에 쓴 답 ${esc(x.now == null || x.now === '' ? '(안 씀)' : x.now)}</span><span class="g">정답 ${esc(x.ans)}</span></div></div>`).join('')}<p class="sm">같은 문제는 다음 학습지에서 또 만나요. 이번엔 꼭 맞혀 봐요!</p></div>` : '';
+    const rep = f.rep.length ? `<div class="scard why"><h4>다시 확인할 문제</h4><p>전에 틀렸던 유형이에요. 이번 풀이에서 다시 한번 살펴봐요.</p>${f.rep.map(x => `<div class="wq"><small>${x.n}번 문제</small><div class="wqq">${esc(x.q)}</div><div class="tags"><span class="r">지난번 쓴 답 ${esc(x.prev == null || x.prev === '' ? '(안 씀)' : x.prev)}</span><span class="r">이번에 쓴 답 ${esc(x.now == null || x.now === '' ? '(안 씀)' : x.now)}</span><span class="g">정답 ${esc(x.ans)}</span></div></div>`).join('')}<p class="sm">같은 문제는 다음 학습지에서 또 만나요. 이번엔 꼭 맞혀 봐요!</p></div>` : '';
     const extra = f.note ? `<div class="scard"><p>${esc(f.note)}</p></div>` : '';
     return bar('포인트 정산', 'tohome', '') + `<div class="sbody"><h2 class="sset">${esc(f.title)}<br>끝!</h2><div class="sgot"><small>이번에 받은 포인트</small><b>${f.pts > 0 ? '+' : ''}${f.pts} P</b><span>${esc(f.line)}</span></div>${rep}${extra}<div class="spt2"><span>내 포인트</span><span>${f.before}P → <b class="${f.after >= 0 ? 'up' : 'dn'}">${f.after}P</b></span></div><button class="sbig" data-a="tohome">공부방으로 돌아가기</button></div>`;
   }
@@ -209,7 +212,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     if (st.cur) return resume();
     go();
   }
-  function resume() { const c = S().cur; if (!c) return; V.s = c.phase === 'solve' ? 'solve' : c.phase === 'result' ? 'result' : 'review'; draw(); }
+  function resume() { const st = S(), c = st.cur; if (!c) return; const count = questionCount(); if (c.phase === 'solve' && Array.isArray(c.qs) && c.qs.length > count) { c.qs = c.qs.slice(0, count); if (c.a) Object.keys(c.a).forEach(k => { if (+k >= count) delete c.a[k]; }); save(true); } V.s = c.phase === 'solve' ? 'solve' : c.phase === 'result' ? 'result' : 'review'; draw(); }
   function grade() {
     const st = S(), c = st.cur; c.res = []; c.wr = []; c.rep = [];
     c.qs.forEach((q, i) => {
@@ -235,11 +238,11 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     const st = S(), c = st.cur, a = audOf(), wrong = c.wr.length, score = c.qs.length - wrong, before = A.Pts.n();
     let pts = 0, line = '', title = c.title, note = '';
     if (c.kind === 'book') {
-      pts = c.rep.length ? 1 : 2; line = c.rep.length ? '원래는 2포인트인데, 1포인트만 받았어요' : '한 권을 끝까지 풀었어요!';
-      st.books[c.subj + '-' + c.no] = { s: score, p: pts, t: Date.now() };
-      const lv = st.lv[c.subj] || 1;
-      if (score >= 13 && lv < 3) { st.lv[c.subj] = lv + 1; note = '점수가 아주 좋아요! 다음 학습지부터 조금 더 어려운 문제가 나와요.'; }
-      else if (score <= 7 && lv > 1) { st.lv[c.subj] = lv - 1; note = '다음 학습지는 조금 더 쉬운 문제로 천천히 다져 봐요.'; }
+      pts = 1; line = '한 권을 끝까지 풀어 1포인트를 받았어요!';
+      st.books[c.subj + '-' + c.no] = { s: score, total: c.qs.length, p: pts, t: Date.now() };
+      const lv = st.lv[c.subj] || 1, upScore = Math.ceil(c.qs.length * 13 / 15), downScore = Math.floor(c.qs.length * 7 / 15);
+      if (score >= upScore && lv < 3) { st.lv[c.subj] = lv + 1; note = '점수가 아주 좋아요! 다음 학습지부터 조금 더 어려운 문제가 나와요.'; }
+      else if (score <= downScore && lv > 1) { st.lv[c.subj] = lv - 1; note = '다음 학습지는 조금 더 쉬운 문제로 천천히 다져 봐요.'; }
     } else if (c.kind === 'chal') { pts = wrong ? 0 : 4; line = wrong ? `${wrong}개를 틀려서 이번에는 포인트가 없어요` : '모두 맞혔어요! 정말 대단해요'; if (wrong) note = '틀린 문제는 다음 학습지에서 다시 만나요. 다시 도전해 봐요!'; }
     else { pts = 3 - wrong; line = wrong === 0 ? '하나도 안 틀렸어요! 복습왕이에요' : wrong === 1 ? '1개 틀려서 2포인트예요' : `${wrong}개 틀려서 3포인트에서 ${wrong}포인트를 뺐어요`; }
     A.Pts.add(pts, c.title);
@@ -279,7 +282,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     return out.map(x => `<li>${esc(x)}</li>`).join('');
   }
   function planFor(st, subj, aud) {
-    const lv = st.lv[subj] || 1, ts = typeStats(st, subj, aud), seen = ts.filter(t => t.n);
+    const lv = st.lv[subj] || 1, ts = typeStats(st, subj, aud), seen = ts.filter(t => t.n), count = questionCount({ key: aud });
     const open = Object.values(st.qs).filter(e => e.open && e.q.subj === subj).length;
     const weak = seen.filter(t => t.n >= 2 && t.acc < 70).sort((x, y) => x.acc - y.acc).slice(0, 3);
     const unseen = ts.length - seen.length;
@@ -288,7 +291,8 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     if (open) items.push(`아직 못 고친 오답 <b>${Math.min(open, 5)}문제</b>를 그대로 다시 내서 확인해요.`);
     if (weak.length) items.push(`약점 유형 <b>${weak.map(t => esc(t.name)).join(', ')}</b>을(를) 보충해서 내요.`);
     items.push(unseen ? `아직 안 풀어 본 유형이 <b>${unseen}개</b> 남아서 새로운 문제 5개로 넓혀 가요.` : '모든 유형을 한 번씩 만나서 새로운 문제는 난이도를 올려 내요.');
-    items.push(lv < 3 ? '13점 이상이면 다음 단계로 올라가고, 7점 이하면 한 단계 내려가요.' : '최고 단계예요. 7점 이하로 내려가면 한 단계 낮춰요.');
+    const upScore = Math.ceil(count * 13 / 15), downScore = Math.floor(count * 7 / 15);
+    items.push(lv < 3 ? `${upScore}점 이상이면 다음 단계로 올라가고, ${downScore}점 이하면 한 단계 내려가요.` : `최고 단계예요. ${downScore}점 이하로 내려가면 한 단계 낮춰요.`);
     return items;
   }
   function analysis(st, a) {
@@ -296,7 +300,7 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     if (!tot) return '아직 푼 문제가 없어서 분석할 내용이 없어요. 첫 문제집을 풀고 나면 이곳에 분석이 채워져요.';
     const acc = pc(wr, tot), recent = hs.slice(-3), ra = recent.length ? Math.round(recent.reduce((x, h) => x + h.score, 0) / recent.length) : null;
     const out = [`지금까지 ${tot}문제를 풀어 ${acc}%를 맞혔어요.`];
-    if (ra != null) out.push(`최근 문제집 ${recent.length}권 평균은 15점 만점에 ${ra}점이에요${hs.length >= 4 ? (ra > (hs.slice(-6, -3).reduce((x, h) => x + h.score, 0) / Math.max(1, hs.slice(-6, -3).length)) ? ' (이전보다 올랐어요).' : '.') : '.'}`);
+    if (ra != null) { const avgTotal = Math.round(recent.reduce((x, h) => x + (h.total || NQ), 0) / recent.length); out.push(`최근 문제집 ${recent.length}권 평균은 ${ra} / ${avgTotal}점이에요${hs.length >= 4 ? (ra > (hs.slice(-6, -3).reduce((x, h) => x + h.score, 0) / Math.max(1, hs.slice(-6, -3).length)) ? ' (이전보다 올랐어요).' : '.') : '.'}`); }
     const pats = Object.keys(st.pat).sort((x, y) => st.pat[y] - st.pat[x]).slice(0, 1);
     if (pats.length) out.push(`가장 자주 나온 실수는 “${st.pat[pats[0]] > 1 ? pats[0] : pats[0]}”(${st.pat[pats[0]]}번)이에요.`);
     const open = Object.values(st.qs).filter(e => e.open).length;
@@ -328,7 +332,8 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
     const past = st.hist.slice(-5).reverse().map(h => `<div class="rpast"><div class="rph"><b>${esc(h.title)}</b><span>${dstr(h.t)} · ${h.score}/${h.total}점 · ${h.pts > 0 ? '+' : ''}${h.pts}P</span></div>${h.meta ? `<ul class="rlist">${introLine(h.meta)}</ul>` : '<p class="rtxt sm">이 학습지는 출제 기록이 없어요.</p>'}</div>`).join('') || '<p class="rtxt">아직 끝낸 학습지가 없어요.</p>';
     const fut = a.subs.map(sj => `<div class="rpast"><div class="rph"><b style="color:${SUBS[sj].c}">${SUBS[sj].n}</b></div><ul class="rlist">${planFor(st, sj, a.key).map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
     const rv = Object.keys(st.qs).length;
-    const futS = `<div class="rpast"><div class="rph"><b>특별 도전</b></div><ul class="rlist"><li>도전: 새로운 유형 10문제 + 어려운 문제 5문제로 실력을 재요. 모두 맞으면 +4P.</li><li>${rv >= NQ ? '복습왕: 지금까지 푼 문제 15개를 다시 풀어요.' : `복습왕: 푼 문제가 ${NQ}개가 되면 열려요 (지금 ${rv}개).`}</li></ul></div>`;
+    const count = questionCount(a), challengeText = a.key === 'a' ? '도전: 새로운 유형 10문제로 실력을 재요.' : '도전: 새로운 유형 10문제 + 어려운 문제 5문제로 실력을 재요.';
+    const futS = `<div class="rpast"><div class="rph"><b>특별 도전</b></div><ul class="rlist"><li>${challengeText} 모두 맞으면 +4P.</li><li>${rv >= count ? `복습왕: 지금까지 푼 문제 ${count}개를 다시 풀어요.` : `복습왕: 푼 문제가 ${count}개가 되면 열려요 (지금 ${rv}개).`}</li></ul></div>`;
     const mg = `<section class="rsec"><h3>관리</h3>${a.subs.map(sj => `<div class="rmg"><span>${SUBS[sj].n} 단계</span><span class="step"><button type="button" data-a="rlv" data-s="${sj}" data-d="-1" aria-label="${SUBS[sj].n} 단계 낮추기">−</button><b>${LVN[st.lv[sj] || 1]}</b><button type="button" data-a="rlv" data-s="${sj}" data-d="1" aria-label="${SUBS[sj].n} 단계 높이기">+</button></span></div>`).join('')}
 <div class="rbtns">${st.cur ? '<button type="button" class="sbt" data-a="rcur">풀던 학습지 지우기</button>' : ''}<button type="button" class="sbt dn" data-a="rreset">학습 기록 처음부터</button></div><p class="rtxt sm">단계를 바꾸면 다음 문제집부터 적용돼요. 포인트는 그대로예요.</p></section>`;
     return bar('학습 리포트', 'repback') + `<div class="sbody rep">${head}${sum}${ana}${subs}${pat}<section class="rsec"><h3>지난 출제 의도</h3>${past}</section><section class="rsec"><h3>앞으로 출제 의도</h3>${fut}${futS}</section>${mg}</div>`;
@@ -357,10 +362,10 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
       case 'subj': V.subj = t.dataset.s; V.page = Math.min(PAGES - 1, Math.floor((nextNo(V.subj) - 1) / PER)); V.s = 'shelf'; draw(); break;
       case 'prev': V.page = Math.max(0, V.page - 1); draw(); break;
       case 'next': V.page = Math.min(PAGES - 1, V.page + 1); draw(); break;
-      case 'book': { const n = +t.dataset.n, d = st.books[V.subj + '-' + n]; if (d) { A.modal('이미 푼 문제집이에요', `${d.s}/${NQ}개를 맞혔고 ${d.p}포인트를 받았어요.\n다음 문제집에서 새로운 문제를 만나요!`, [{ label: '알겠어요', primary: true }]); break; } if (n !== nextNo(V.subj)) { A.modal('아직 잠겨 있어요', '앞의 문제집을 먼저 풀어야 열려요.', [{ label: '알겠어요', primary: true }]); break; } startBook(V.subj, n); break; }
+      case 'book': { const n = +t.dataset.n, d = st.books[V.subj + '-' + n]; if (d) { A.modal('이미 푼 문제집이에요', `${d.s}/${d.total || NQ}개를 맞혔고 ${d.p}포인트를 받았어요.\n다음 문제집에서 새로운 문제를 만나요!`, [{ label: '알겠어요', primary: true }]); break; } if (n !== nextNo(V.subj)) { A.modal('아직 잠겨 있어요', '앞의 문제집을 먼저 풀어야 열려요.', [{ label: '알겠어요', primary: true }]); break; } startBook(V.subj, n); break; }
       case 'chal': startSpecial('chal'); break;
       case 'rev': startSpecial('rev'); break;
-      case 'revlock': A.modal('아직 잠겨 있어요', `지금까지 푼 문제가 ${revPool().length}개예요. 15개가 넘으면 복습왕에 도전할 수 있어요.`, [{ label: '알겠어요', primary: true }]); break;
+      case 'revlock': A.modal('아직 잠겨 있어요', `지금까지 푼 문제가 ${revPool().length}개예요. ${questionCount()}개 이상 풀면 복습왕에 도전할 수 있어요.`, [{ label: '알겠어요', primary: true }]); break;
       case 'resume': resume(); break;
       case 'submit': A.modal('제출할까요?', '답지를 보내면 취소할수없어용~', [{ label: '확인', primary: true, onClick: grade }, { label: '더 볼래요' }]); break;
       case 'review': c.phase = 'review'; V.s = 'review'; save(true); draw(); break;
