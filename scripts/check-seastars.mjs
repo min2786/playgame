@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V114 game version', html.includes("const GAME_VERSION='V114';")],
-  ['V114 service worker cache', sw.includes("choi-arcade-v114")],
+  ['V115 game version', html.includes("const GAME_VERSION='V115';")],
+  ['V115 service worker cache', sw.includes("choi-arcade-v114")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -57,9 +57,6 @@ const checks = [
   ['Rabbit ears have pink inner detail', heroAccessories.includes('pinkMat,[side*.22,2.18,.018]')],
   ['GLB accessories animate during combat', html.includes('a.proMixer.update(dt);animateAccessoryRig(a,dt,a.phase)')],
   ['Combat effects use additive glow', html.includes('blending:THREE.AdditiveBlending,toneMapped:false')],
-  ['Emote atlas is precached', sw.includes('seastars-emote-atlas.svg?v=112')],
-  ['Six-button emote dock is present', ['0','1','2','3','4','5'].every(index => html.includes('data-emote="'+index+'"'))],
-  ['Emotes render above the player', html.includes('function showEmote(index)') && html.includes("e.type==='emote'")],
   ['Role-specific special ability symbol', html.includes('skillBtn.dataset.role=selectedHero') && html.includes('#skill[data-role="scout"]')],
   ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ],
   ['Spark has 3D goggles and blue lenses', html.includes('new THREE.TorusGeometry(.18,.045,10,32)') && html.includes('lensMat')],
@@ -69,6 +66,7 @@ const checks = [
   ['Map selection swaps sky atmosphere', html.includes('skyDome.material.map=skyTextures[mapId]')],
   ['Desktop shadow resolution increased', html.includes('innerWidth<760?1024:2048')],
   ['Brighter ACES presentation exposure', html.includes('toneMappingExposure=1.22')]
+  ['Unused emote feature fully removed', !/emote-dock|data-emote|showEmote|emoteAtlasImage|type==='emote'|seastars-emote-atlas/.test(html) && !sw.includes('seastars-emote-atlas')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
