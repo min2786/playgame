@@ -334,6 +334,31 @@ body{background:#153a5b}
 .skin-grid button{position:relative;overflow:hidden}
 .skin-rarity{position:absolute;z-index:2;top:6px;left:6px;padding:4px 6px;border:1px solid #203653;border-radius:6px;background:#203653dd;color:#ffe49a;font-size:7px;font-weight:1000;letter-spacing:1px}
 @media(max-width:560px){.hero-detail-head{grid-template-columns:88px 1fr;padding:8px;gap:9px}.hero-detail-art{min-height:132px}.hero-detail-copy h3{font-size:15px}.hero-detail-copy p{font-size:9px}.hero-ultimate{padding:6px}.hero-stat-panel{padding:9px}.skin-showcase{grid-template-columns:76px 1fr;padding:8px;gap:9px}.skin-showcase-art{width:76px}.skin-showcase h3{font-size:14px}}
+
+/* V88 — lobby mode preview and season record */
+.lobby-footer{width:min(740px,62vw);gap:9px}
+.mode-strip{gap:11px}
+.mode-strip-thumb{flex:0 0 64px;height:46px;border:2px solid #1a3153;border-radius:10px;background-image:url('./assets/seastars-lobby.svg');background-size:cover;background-position:center;box-shadow:0 3px 0 #10223f,0 0 0 1px #ffffff45 inset}
+.mode-strip-thumb.preview-starlight{filter:hue-rotate(35deg) saturate(1.18) brightness(1.02)}
+.mode-strip-thumb.preview-crystal{filter:hue-rotate(105deg) saturate(1.12) brightness(.96)}
+.mode-strip-copy{flex:1;min-width:0}
+.mode-strip-copy b{display:block;color:#fff1b3;font-size:12px;font-weight:1000}
+.mode-strip-copy small{display:block;margin-top:2px;color:#c5d9ec;font-size:9px;font-weight:800}
+.record-card{display:flex;flex-direction:column;justify-content:center;gap:4px;width:118px;min-width:118px;padding:9px 11px;border:3px solid #162847;border-radius:15px;background:linear-gradient(180deg,#405e86,#20375d);box-shadow:0 5px 0 #0d1d36,0 0 0 1px #ffffff35 inset;color:#fff}
+.record-card>small{font-size:8px;color:#bcd8ee;font-weight:1000;letter-spacing:1.1px}
+.record-card>div{font-size:10px;color:#e5f2fb;font-weight:900;white-space:nowrap}
+.record-card>div b{color:#ffe18a;font-size:16px}
+.record-card>strong{font-size:9px;color:#9ce9be;letter-spacing:.5px}
+@media(max-width:1050px){.lobby-footer{width:min(650px,58vw)}.record-card{width:105px;min-width:105px;padding:7px 8px}}
+@media(max-width:760px){
+ .lobby-footer{width:calc(100% - 18px);gap:5px}
+ .mode-strip-thumb{flex-basis:44px;height:35px}
+ .mode-strip-copy b{font-size:9px}.mode-strip-copy small{font-size:8px}
+ .record-card{width:82px;min-width:82px;padding:6px 6px;border-width:2px;border-radius:10px;gap:3px}
+ .record-card>small{font-size:6px;letter-spacing:.5px}
+ .record-card>div{font-size:8px}.record-card>div b{font-size:12px}
+ .record-card>strong{font-size:7px}
+}
 </style></head><body>
 <div class="danger-vignette" id="dangerVignette"></div><div id="hud"><div class="brand"><b>씨스타즈</b> ARENA</div><div class="score"><span class="match-clock" id="matchClock">3:00</span><span class="blue" id="blue">0</span> : <span class="red" id="red">0</span> <small style="font-size:10px;color:#b9c9d8">GEMS · FIRST TO 10</small></div><div class="hp"><div class="bar"><div class="fill" id="hp"></div></div><div id="hptext">100 / 100</div><div id="heroName" style="font-size:11px;font-weight:900;color:#bcecff;margin-top:3px">스파크</div></div><div class="hint">WASD 이동 · 마우스 조준/공격 · SPACE 특수기 <b id="skillStatus">READY</b><br>모바일: 왼쪽 조이스틱 · FIRE / SKILL</div><div class="stealth-indicator" id="stealthIndicator"><span>◈</span> BUSH · 은신 중</div><div class="mini-map"><canvas id="miniMap" width="180" height="126"></canvas><span>ARENA RADAR</span></div></div>
 <a class="home" href="../../index.html"><span>✦</span> 메인 메뉴</a>
@@ -365,13 +390,13 @@ body{background:#153a5b}
    <button class="pick" data-hero="medic" aria-pressed="false"><span class="hero-art art-lumi" aria-hidden="true"></span><strong>루미</strong><small>지원형<br>빠른 사격 · 팀 회복</small><span class="pick-power">POWER <b>07</b></span></button>
   </div>
   <div class="pick-info" id="pickInfo">빠르게 이동하며 연속 공격하고 위험할 때 돌진합니다.</div>
-  <div class="mode-strip"><span class="mode-gem">◆</span><div><b id="modeName">젬 그랩 · 산호 요새</b><small id="modeDesc">3 VS 3 · 보석 10개를 먼저 모으세요</small></div><span class="mode-star">★</span></div>
+  <div class="mode-strip"><div class="mode-strip-thumb preview-coral" id="lobbyMapPreview"></div><div class="mode-strip-copy"><b id="modeName">젬 그랩 · 산호 요새</b><small id="modeDesc">3 VS 3 · 보석 10개를 먼저 모으세요</small></div><span class="mode-star">★</span></div>
   <button class="btn" id="start" type="button"><span>★</span> 전투 시작 <b>➜</b></button>
   <div class="small">3D 쿼터뷰 · PC/모바일 지원 · AI 팀 전투</div>
  </div>
  <section class="lobby-footer">
   <div class="pass-card"><div class="pass-icon">★</div><div class="pass-copy"><b>스타 패스</b><small>시즌 보상 진행도</small><div class="pass-track"><i></i></div></div><strong><span id="passProgress">420</span> <small>/ 500</small></strong></div>
-  <div class="mode-card"><div class="mode-thumb">◆</div><div><b>보석 쟁탈전</b><small id="footerMapName">산호 요새 · 3 VS 3</small></div><span>i</span></div>
+  <div class="mode-card"><div class="mode-thumb">◆</div><div><b>보석 쟁탈전</b><small id="footerMapName">산호 요새 · 3 VS 3</small></div><span>i</span></div><div class="record-card"><small>SEASON RECORD</small><div><b id="lobbyWins">0</b> W <b id="lobbyLosses">0</b> L</div><strong id="lobbyWinRate">0% WIN</strong></div>
  </section>
  <div class="feature-modal" id="featureModal" hidden>
   <div class="feature-card"><button type="button" class="feature-close" data-close-feature aria-label="닫기">✕</button><div class="feature-kicker">SEA STARS · COMMAND CENTER</div><h2 id="featureTitle">메뉴</h2><div id="featureContent"></div></div>
@@ -889,6 +914,10 @@ function updateProfileUI(){
  const leagueEl=document.getElementById('leagueLevel');if(leagueEl)leagueEl.textContent=String(Math.max(1,Math.floor(profile.trophies/400)+1)).padStart(2,'0');
  const xp=profile.seasonXp%500,pass=document.getElementById('passProgress'),bar=document.querySelector('.pass-track i');
  if(pass)pass.textContent=fmt(xp);if(bar)bar.style.width=(xp/500*100)+'%';
+ const wins=document.getElementById('lobbyWins'),losses=document.getElementById('lobbyLosses'),rate=document.getElementById('lobbyWinRate');
+ if(wins)wins.textContent=fmt(profile.wins);if(losses)losses.textContent=fmt(profile.losses);
+ if(rate){const total=profile.wins+profile.losses;rate.textContent=(total?Math.round(profile.wins/total*100):0)+'% WIN'}
+ const preview=document.getElementById('lobbyMapPreview');if(preview)preview.className='mode-strip-thumb preview-'+(profile.map||selectedMap||'coral');
 }
 function recordStat(name,amount=1){profile.stats[name]=(profile.stats[name]||0)+amount;saveProfile();updateProfileUI()}
 const MISSION_DEFS=[
@@ -1383,7 +1412,7 @@ window.__seastarsSetSkin=id=>{
  if(!profile.ownedSkins.includes(skin)){if(profile.coins<cost){showToast('코인이 부족합니다. 필요 코인: '+cost);return false}profile.coins-=cost;profile.ownedSkins.push(skin)}
  selectedSkin=skin;profile.skin=skin;saveProfile();updateProfileUI();rebuildLobbyShowcase();showToast('스킨 적용: '+(id==='neon'?'네온 서퍼':id==='sunset'?'선셋 스타':'클래식'));return true;
 };
-window.__seastarsSetMap=id=>{clearBreakables();applyMapTheme(id);if(!game)buildBreakables();profile.map=id;saveProfile();showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
+window.__seastarsSetMap=id=>{clearBreakables();applyMapTheme(id);if(!game)buildBreakables();profile.map=id;saveProfile();updateProfileUI();showToast('전장 변경: '+({coral:'산호 요새',starlight:'별빛 해변',crystal:'크리스탈 정원'}[id]||'산호 요새'))};
 function blocked(x,z){return obstacles.some(o=>Math.abs(x-o.x)<o.w/2+.55&&Math.abs(z-o.z)<o.d/2+.55)||Math.abs(x)>14||Math.abs(z)>10}
 function shoot(a){
  if(!game||!a.alive||a.cd>0)return;
