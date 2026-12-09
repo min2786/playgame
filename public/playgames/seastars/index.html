@@ -1103,8 +1103,9 @@ function addPalm(group,x,z,leafColor,fruitColor){
    beam(29.4,.11,.16,0,.13,sign*11.16,trimMat);
    beam(.42,.25,21.8,sign*15.18,-.04,0,stoneMat);
    beam(.16,.11,21.4,sign*15.16,.13,0,trimMat);
-   for(let i=0;i<7;i++){
-    const x=-12.6+i*4.2;
+   const markerCount=lowPowerDevice?3:7;
+   for(let i=0;i<markerCount;i++){
+    const x=-12.6+i*(25.2/Math.max(1,markerCount-1));
     const marker=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),glowMat);
     marker.position.set(x,.24,sign*11.16);marker.scale.set(.82,1.4,.82);group.add(marker);
    }
@@ -1118,7 +1119,7 @@ function addPalm(group,x,z,leafColor,fruitColor){
   for(const x of [-14.55,14.55])for(const z of [-10.58,10.58]){
    const g=pedestal(x,z);
    if(kind==='coral'){
-    for(let i=0;i<5;i++){
+    for(let i=0;i<(lowPowerDevice?3:5);i++){
      const a=i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a),height=1.12+(i%3)*.22;
      const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.2,0),new THREE.Vector3(dx*.18,.52,dz*.18),new THREE.Vector3(dx*.35,.82,dz*.35),new THREE.Vector3(dx*.25,height,dz*.5)]);
      const branch=new THREE.Mesh(new THREE.TubeGeometry(curve,14,.065,8,false),i%2?secondaryMat:trimMat);branch.castShadow=!lowPowerDevice;g.add(branch);
@@ -1131,7 +1132,7 @@ function addPalm(group,x,z,leafColor,fruitColor){
     const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.08,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02}),trimMat);star.position.set(0,1.45,.32);g.add(star);
     mapPropMotion.push({mesh:obelisk,mapGroup:group,baseY:.88,phase:Math.random()*5,spin:.28,amplitude:.05});
    }else if(kind==='crystal'){
-    for(let i=0;i<4;i++){
+    for(let i=0;i<(lowPowerDevice?2:4);i++){
      const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.22+(i%2)*.07,1),i%2?glowMat:secondaryMat);
      shard.position.set((i-1.5)*.2,.72+(i%3)*.13,0);shard.scale.set(.65,2+(i%2)*.5,.65);shard.rotation.z=(i-1.5)*.12;shard.castShadow=!lowPowerDevice;g.add(shard);
     }
