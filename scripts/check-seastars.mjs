@@ -33,8 +33,8 @@ assert.ok(arenaSvg.includes('id="medallion"') && arenaSvg.includes('id="cobble"'
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const heroAccessories = html.slice(html.indexOf('function buildHeroAccessories('), html.indexOf('function createGLBHero('));
 const checks = [
-  ['V112 game version', html.includes("const GAME_VERSION='V112';")],
-  ['V112 service worker cache', sw.includes("choi-arcade-v112")],
+  ['V113 game version', html.includes("const GAME_VERSION='V113';")],
+  ['V113 service worker cache', sw.includes("choi-arcade-v112")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -61,7 +61,10 @@ const checks = [
   ['Six-button emote dock is present', ['0','1','2','3','4','5'].every(index => html.includes('data-emote="'+index+'"'))],
   ['Emotes render above the player', html.includes('function showEmote(index)') && html.includes("e.type==='emote'")],
   ['Role-specific special ability symbol', html.includes('skillBtn.dataset.role=selectedHero') && html.includes('#skill[data-role="scout"]')],
-  ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ]
+  ['Victory reward showcase', html.includes('result-reward-showcase') && html.includes('reward-chest') ],
+  ['Spark has 3D goggles and blue lenses', html.includes('new THREE.TorusGeometry(.18,.045,10,32)') && html.includes('lensMat')],
+  ['Bolt has a bevelled 3D shield', html.includes('new THREE.ExtrudeGeometry(shieldShape')],
+  ['Gem spawner has a raised 3D star', html.includes('const medallionStar=new THREE.Mesh') ]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
