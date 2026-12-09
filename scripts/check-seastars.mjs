@@ -37,8 +37,8 @@ assert.equal(artBuffer.toString('ascii', 8, 12), 'WEBP', 'Arena artwork must be 
 
 const professionalHero = html.match(/function createProfessionalHero\([\s\S]*?\n}\nfunction hero\(/)?.[0] || '';
 const checks = [
-  ['V108 game version', html.includes("const GAME_VERSION='V109';")],
-  ['V108 service worker cache', sw.includes("choi-arcade-v109")],
+  ['V109 game version', html.includes("const GAME_VERSION='V109';")],
+  ['V109 service worker cache', sw.includes("choi-arcade-v109")],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
