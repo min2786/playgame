@@ -83,7 +83,7 @@ const checks = [
   ['Panda facial details are head-mounted', html.includes('addHead(new THREE.SphereGeometry(.095,12,10),trimMat') && html.includes('addHead(new THREE.SphereGeometry(.13,16,12),whiteMat')],
   ['Rabbit ears are head-mounted', html.includes('addHead(new THREE.CapsuleGeometry(.095,.58,6,12)') && html.includes('addHead(new THREE.CapsuleGeometry(.045,.43,5,10)')],
   ['Tower models gain metallic trim and rivets', html.includes('const footRing=new THREE.Mesh(new THREE.TorusGeometry(.64,.045') && html.includes('const capRing=new THREE.Mesh')],
-  ['Crystal clusters gain layered rings and accent beads', html.includes('const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale') && html.includes('const bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale')]
+  ['Crystal clusters gain layered rings and accent beads', html.includes('const halo=new THREE.Mesh(new THREE.TorusGeometry(.43*scale') && html.includes('bead=new THREE.Mesh(new THREE.SphereGeometry(.075*scale')]
 ];
 for (const [name, passed] of checks) {
   assert.ok(passed, name);
