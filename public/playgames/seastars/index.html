@@ -555,7 +555,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V95';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V97';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -603,7 +603,7 @@ async function loadHeroAssets(){
    }finally{clearTimeout(timeout)}
   }
   const [armed,basic]=await Promise.all([
-   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=95'),
+   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=97'),
    fetchGLTF('./assets/pro/seastars-hero-base.glb?v=95')
   ]);
   proHeroSources.scout=armed.scene;
@@ -1817,14 +1817,15 @@ updateGems(dt);if(!game)return;for(const b of [...bullets]){b.life-=dt;b.trail-=
  dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)
 }else if(b.life<=0||blocked(b.mesh.position.x,b.mesh.position.z)){dispose3D(b.mesh);bullets.splice(bullets.indexOf(b),1)}}
 for(const a of actors){if(!a.alive){a.rt=(a.rt||2)-dt;if(a.rt<=0){a.rt=2;respawn(a)}}a.hp.scale.x=Math.max(.01,a.h/a.maxHp);a.hp.position.x=-.48*(1-a.h/a.maxHp);a.hp.material.color.setHSL(Math.max(0,Math.min(1,a.h/a.maxHp))*.333333,.82,.55)}const hpFill=document.getElementById('hp'),hpRatio=Math.max(0,player.h/player.maxHp),critical=hpRatio<=.3;hpFill.style.width=Math.max(0,Math.min(100,hpRatio*100))+'%';hpFill.style.setProperty('--hp-hue',String(Math.round(120*hpRatio)));hpFill.classList.toggle('low',critical);document.querySelector('.hp').classList.toggle('danger',critical);document.getElementById('dangerVignette').classList.toggle('show',critical);if(critical&&!lowHealthWas){showToast('위험! 체력이 30% 이하입니다');tone(185,.2,'sawtooth',.04,.8);cameraShake=Math.max(cameraShake,.12)}lowHealthWas=critical;document.getElementById('hptext').textContent=Math.max(0,Math.ceil(player.h))+' / '+player.maxHp;const skillLeft=Math.ceil(player.skill);skillBtn.textContent=player.skill>0?skillLeft+'s':player.cfg.skillLabel;skillBtn.classList.toggle('cooling',player.skill>0);skillBtn.classList.toggle('ready',player.skill<=0);if(skillStatus)skillStatus.textContent=player.skill>0?skillLeft+'s':'READY'}
-let frameErrorStreak=0,frameErrorLastNotice=0;
+let frameErrorStreak=0,frameErrorLastNotice=0,renderErrorStreak=0;
 function loop(now){
  requestAnimationFrame(loop);
  if(document.hidden){last=now;return}
  const dt=Math.min((now-last)/1000,.04);last=now;
- if(!game&&innerWidth<900)return;
+ // Keep the lobby render path alive on narrow screens as well as desktop.
  try{
-  updateRenderQuality(dt);update(dt);drawMinimap(dt);animateLobbyShowcase(dt);animateLobbyStage(dt);animateMapProps(dt);
+  updateRenderQuality(dt);update(dt);drawMinimap(dt);
+  animateLobbyShowcase(dt);animateLobbyStage(dt);animateMapProps(dt);
   if(game){
    camera.position.x+=(player.g.position.x+14-camera.position.x)*dt*1.8;
    camera.position.y+=(22-camera.position.y)*dt*1.8;
@@ -1840,19 +1841,32 @@ function loop(now){
    camera.lookAt(player.g.position.x,0,player.g.position.z);
   }
   if(cameraShake>0){camera.position.x+=(Math.random()-.5)*cameraShake;camera.position.y+=(Math.random()-.5)*cameraShake*.5;camera.position.z+=(Math.random()-.5)*cameraShake}
-  if(!renderer.getContext().isContextLost())renderer.render(scene,camera);
   frameErrorStreak=0;
  }catch(error){
   frameErrorStreak++;
-  if(now-frameErrorLastNotice>3000){console.error('[Seastars V96] frame pipeline error',error);frameErrorLastNotice=now}
-  if(frameErrorStreak>=3&&game){
-   game=false;document.body.classList.remove('playing');
-   lobbyHeroes.forEach(a=>a.g.visible=true);
-   const overlay=document.getElementById('overlay');
-   if(overlay)overlay.style.display='grid';
-   if(window.__seastarsShowFailure)window.__seastarsShowFailure('게임 실행 중 오류가 반복되어 안전하게 중지했습니다.');
-   frameErrorStreak=0;
-  }
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V97] simulation pipeline error',error);frameErrorLastNotice=now}
+ }
+ // Rendering is isolated: a gameplay/lobby update exception must not freeze the canvas.
+ try{
+  const context=renderer.getContext();
+  if(context&&!context.isContextLost())renderer.render(scene,camera);
+  renderErrorStreak=0;
+ }catch(error){
+  renderErrorStreak++;
+  if(now-frameErrorLastNotice>3000){console.error('[Seastars V97] renderer error',error);frameErrorLastNotice=now}
+ }
+ if(frameErrorStreak>=3&&game){
+  game=false;document.body.classList.remove('playing');
+  lobbyHeroes.forEach(a=>a.g.visible=true);
+  const overlay=document.getElementById('overlay');
+  if(overlay)overlay.style.display='grid';
+  if(window.__seastarsShowFailure)window.__seastarsShowFailure('게임 업데이트 오류가 반복되어 안전하게 중지했습니다.');
+  frameErrorStreak=0;
+ }
+ if(renderErrorStreak>=3&&!game){
+  const desc=document.getElementById('desc');
+  if(desc)desc.textContent='그래픽 화면을 표시하지 못하고 있습니다. 브라우저의 하드웨어 가속 및 WebGL 지원을 확인해 주세요.';
+  renderErrorStreak=0;
  }
 }
 window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;startBGM('battle');lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
