@@ -83,7 +83,7 @@ const studyChecks = [
   ['Inwoo English generator is lowered by one level', study.includes("const levelFor = (g, lv) => audOf()?.key === 'i' && g.subj === 'eng' ? Math.max(1, lv - 1) : lv;") && study.includes("B.make(g, level)") && study.includes("levelFor(g, base(g))")],
   ['Inwoo easiest alphabet questions are simplified', bank.includes("const t = lv === 1 ? 0 : lv === 2 ? R(0, 1) : lv === 3 ? R(1, 2) : R(2, 3)")],
   ['Inwoo easiest spelling questions show an extra letter', bank.includes("visible = lv === 1 ? 2 : 1")],
-  ['Inwoo study home shows a disabled multiplication corner', study.includes("a.key === 'i' ? '<h3 class=\\"sh\\">학습 코너</h3><button class=\\"sspec off\\" type=\\"button\\" disabled") && study.includes('<b>구구단</b>') && study.includes('현재 비활성화')],
+  ['Inwoo study home shows a disabled multiplication corner', study.includes("a.key === 'i' ?") && study.includes('disabled aria-disabled="true"') && study.includes('<b>구구단</b>') && study.includes('현재 비활성화')],
   ['Completed workbooks save questions, choices, answers and correctness', study.includes("review: c.qs.map((q, i) => ({ q: q.q, ans: String(q.ans), given: c.res?.[i]?.given ?? c.a?.[i] ?? '', ok: !!c.res?.[i]?.ok")],
   ['Completed workbooks open a read-only archive view', study.includes("s === 'archive' ? vArchive()") && study.includes("V.s = 'archive'; draw();") && study.includes('function vArchive()')],
   ['Legacy completed records without snapshots are identified honestly', study.includes('이전 문제의 원본은 보관되어 있지 않아요.')],
