@@ -554,7 +554,7 @@ button,.pick,.act{-webkit-tap-highlight-color:transparent}
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
-const GAME_VERSION='V94';document.documentElement.dataset.gameVersion=GAME_VERSION;
+const GAME_VERSION='V95';document.documentElement.dataset.gameVersion=GAME_VERSION;
 let THREE;
 try {
  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
@@ -565,34 +565,70 @@ try {
   throw new Error('3D 엔진을 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인해 주세요.');
  }
 }
-// V93: optional GLB heroes load after the game is already interactive.
+// V95: compact shared-rig Quaternius characters load after the lobby is interactive.
 const heroGLBTemplates={};
+const proHeroSources={scout:null,tank:null,medic:null};
+let proHeroClone=null;
+const proHeroClipNames={
+ idle:'CharacterArmature|Idle_Gun',
+ move:'CharacterArmature|Run_Gun',
+ shoot:'CharacterArmature|Idle_Shoot',
+ punch:'CharacterArmature|Punch',
+ hit:'CharacterArmature|HitReact',
+ death:'CharacterArmature|Death',
+ dash:'CharacterArmature|Jump',
+ win:'CharacterArmature|Yes',
+ loss:'CharacterArmature|No'
+};
+let proHeroClips=new Map();
 async function loadHeroAssets(){
- if(lowPowerDevice)return;
+ const veryLowPower=(navigator.hardwareConcurrency||4)<=2||(navigator.deviceMemory||4)<=2||(navigator.connection&&navigator.connection.saveData);
+ if(veryLowPower)return;
  try{
-  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+  const [{GLTFLoader},{clone}]=await Promise.all([
+   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+   import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+  ]);
   const loader=new GLTFLoader();
-  async function fetchHero(url){
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),7000);
-   let response;
-   try{response=await fetch(url,{cache:'force-cache',signal:controller.signal})}
-   finally{clearTimeout(timeout)}
-   if(!response.ok)throw new Error('Hero asset HTTP '+response.status);
-   let data=await response.arrayBuffer();
-   const bytes=new Uint8Array(data,0,Math.min(data.byteLength,2));
-   if(bytes[0]===0x1f&&bytes[1]===0x8b){
-    if(typeof DecompressionStream==='undefined')throw new Error('GZIP unsupported');
-    const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
-    data=await new Response(stream).arrayBuffer();
-   }
-   return await new Promise((resolve,reject)=>loader.parse(data,'',g=>resolve(g.scene),reject));
+  async function fetchGLTF(url){
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+   try{
+    const response=await fetch(url,{cache:'force-cache',signal:controller.signal});
+    if(!response.ok)throw new Error('Hero asset HTTP '+response.status);
+    const data=await response.arrayBuffer();
+    return await new Promise((resolve,reject)=>loader.parse(data,'',resolve,reject));
+   }finally{clearTimeout(timeout)}
   }
-  const roles=['scout','tank','medic'],urls=['spark','bolt','lumi'];
-  const results=await Promise.allSettled(urls.map(name=>fetchHero('./assets/'+name+'.glb.gz?v=58')));
-  results.forEach((r,i)=>{if(r.status==='fulfilled')heroGLBTemplates[roles[i]]=r.value;else console.warn('[Seastars V93] optional GLB unavailable:',roles[i],r.reason)});
-  if(Object.keys(heroGLBTemplates).length&&!game)rebuildLobbyShowcase();
-  console.info('[Seastars V93] optional hero assets ready:',Object.keys(heroGLBTemplates));
- }catch(error){console.warn('[Seastars V93] continuing with lightweight procedural heroes',error)}
+  const [armed,basic]=await Promise.all([
+   fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=95'),
+   fetchGLTF('./assets/pro/seastars-hero-base.glb?v=95')
+  ]);
+  proHeroSources.scout=armed.scene;
+  proHeroSources.tank=armed.scene;
+  proHeroSources.medic=basic.scene;
+  armed.animations.forEach(clip=>proHeroClips.set(clip.name,clip));
+  proHeroClone=clone;
+  if(!game)rebuildLobbyShowcase();
+  console.info('[Seastars V95] rigged Quaternius heroes ready:',proHeroClips.size,'clips');
+ }catch(error){
+  console.warn('[Seastars V95] optional rigged heroes unavailable; using procedural fallback',error);
+ }
+}
+function playProfessionalHero(actor,state,restart=false){
+ if(!actor.proMixer||!actor.proActions)return;
+ const clipName=proHeroClipNames[state]||proHeroClipNames.idle;
+ const next=actor.proActions.get(clipName)||actor.proActions.get(proHeroClipNames.idle);
+ if(!next)return;
+ if(actor.proState===state&&!restart)return;
+ const previous=actor.proActions.get(actor.proClip);
+ if(previous&&previous!==next)previous.fadeOut(.12);
+ const oneShot=['shoot','punch','hit','death','dash','loss'].includes(state);
+ next.reset();
+ next.setLoop(oneShot?THREE.LoopOnce:THREE.LoopRepeat,oneShot?1:Infinity);
+ next.clampWhenFinished=oneShot;
+ next.fadeIn(.12).play();
+ actor.proClip=clipName;
+ actor.proState=state;
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fd5d6);scene.fog=new THREE.Fog(0x8fd5d6,30,68);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(14,22,18);const lobbyCameraPosition=new THREE.Vector3(-2.5,17.5,22.5);
@@ -1194,9 +1230,58 @@ function createGLBHero(team,idx,me,role,cfg){
  scene.add(g);
  return {g,team,me,role,cfg,hp,modelHolder,rig,eyes,accessoryRig,blinkTimer:2+Math.random()*3,blinkPulse:0,h:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,alive:true,cd:0,skill:0,invuln:0,flash:0,attackTimer:0,dashTimer:0,dashDir:new THREE.Vector3(0,0,1),dir:new THREE.Vector3(0,0,1),phase:Math.random()*6,moving:false,glb:true};
 }
+function createProfessionalHero(team,idx,me,role,cfg){
+ const g=new THREE.Group(),blueTeam=team===0,modelHolder=new THREE.Group();
+ const model=proHeroClone(proHeroSources[role]||proHeroSources.scout);
+ model.rotation.y=Math.PI;model.updateMatrixWorld(true);
+ const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),height=Math.max(.001,bounds.max.y-bounds.min.y);
+ const fitScale=2.02/height;
+ model.scale.setScalar(fitScale);
+ model.position.set(-center.x*fitScale,-bounds.min.y*fitScale,-center.z*fitScale);
+ model.updateMatrixWorld(true);
+ const playerPalette=me&&SKIN_PALETTES[selectedSkin]?SKIN_PALETTES[selectedSkin]:null;
+ const mainColor=playerPalette?.primary??(blueTeam?0x188fd0:0xd64e70);
+ const lightColor=playerPalette?.light??(blueTeam?0x80dcf4:0xffa2b4);
+ const materialMap=new Map();
+ model.traverse(obj=>{
+  if(!obj.isMesh)return;
+  obj.geometry=obj.geometry.clone();
+  obj.castShadow=!lowPowerDevice;obj.receiveShadow=false;
+  const recolor=source=>{
+   if(!materialMap.has(source)){
+    const material=source.clone();
+    if(material.name==='Main'){material.color.setHex(mainColor);material.roughness=.46;material.metalness=.08}
+    else if(material.name==='Main2'){material.color.setHex(lightColor);material.roughness=.52;material.metalness=.04}
+    materialMap.set(source,material);
+   }
+   return materialMap.get(source);
+  };
+  obj.material=Array.isArray(obj.material)?obj.material.map(recolor):recolor(obj.material);
+ });
+ modelHolder.add(model);
+ const accessoryRig=buildHeroAccessories(modelHolder,role,team,me);
+ g.add(modelHolder);
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.76,28),new THREE.MeshBasicMaterial({color:0x102f3c,transparent:true,opacity:.25,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;g.add(shadow);
+ const ringColor=blueTeam?0x80e5ff:0xff9fad;
+ const outerRing=new THREE.Mesh(new THREE.TorusGeometry(.73,.058,10,36),new THREE.MeshStandardMaterial({color:ringColor,emissive:ringColor,emissiveIntensity:.3,roughness:.3,metalness:.1}));
+ outerRing.rotation.x=Math.PI/2;outerRing.position.y=.075;g.add(outerRing);
+ const hpBack=new THREE.Mesh(new THREE.BoxGeometry(1.18,.13,.08),new THREE.MeshStandardMaterial({color:0x203a50,roughness:.4}));
+ hpBack.position.set(0,2.62,-.02);g.add(hpBack);
+ const hp=new THREE.Mesh(new THREE.BoxGeometry(1.08,.078,.06),new THREE.MeshStandardMaterial({color:0x75ed9c,roughness:.38,emissive:0x1b6b38,emissiveIntensity:.12}));
+ hp.position.set(0,2.63,.035);g.add(hp);
+ const proMixer=new THREE.AnimationMixer(model),proActions=new Map();
+ ['idle','move','shoot','punch','hit','death','dash','win','loss'].forEach(state=>{
+  const clip=proHeroClips.get(proHeroClipNames[state]);if(clip)proActions.set(proHeroClipNames[state],proMixer.clipAction(clip));
+ });
+ scene.add(g);
+ const actor={g,team,me,role,cfg,hp,modelHolder,accessoryRig,proMixer,proActions,proClip:'',proState:'',h:cfg.hp,maxHp:cfg.hp,speed:cfg.speed,alive:true,cd:0,skill:0,invuln:0,flash:0,attackTimer:0,hitTimer:0,dashTimer:0,dashDir:new THREE.Vector3(0,0,1),dir:new THREE.Vector3(0,0,1),phase:Math.random()*6,moving:false};
+ playProfessionalHero(actor,'idle',true);
+ return actor;
+}
 function hero(team,idx,me=false,role='scout'){
  const cfg=HEROES[role]||HEROES.scout,g=new THREE.Group(),blueTeam=team===0;
- if(heroGLBTemplates[role])return createGLBHero(team,idx,me,role,cfg);
+ if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg);if(heroGLBTemplates[role])return createGLBHero(team,idx,me,role,cfg);
  const teamColor=blueTeam?0x168fc5:0xd64e65,teamLight=blueTeam?0x77dfff:0xffa1ac,teamDark=blueTeam?0x124d72:0x6d2d43;
  const bodyMat=mat(teamColor,.48,.08),armorMat=mat(blueTeam?0x42b6e7:0xf27a88,.4,.12),trimMat=mat(role==='tank'?0xffd27a:role==='medic'?0x9cf4c3:0xffdf86,.34,.18),skinMat=mat(0xffd8bd,.72),darkMat=mat(0x203a50,.38,.18),whiteMat=mat(0xfff7e9,.34),teamGlow=new THREE.MeshStandardMaterial({color:teamLight,emissive:teamColor,emissiveIntensity:.22,roughness:.3,metalness:.12});
  const outlineMat=new THREE.MeshBasicMaterial({color:teamDark,side:THREE.BackSide,depthWrite:false,toneMapped:false});
@@ -1507,7 +1592,8 @@ function animateLobbyShowcase(dt){
   const jump=win?Math.max(0,Math.sin(Math.min(celebrationTimer*3.5,Math.PI)))*.5:0;
   a.g.position.y=win?jump+Math.abs(Math.sin(celebrationTimer*3.1+i*.7))*.06:loss?-.035+Math.sin(t*1.1+i)*.012:Math.sin(phase)*.045;
   a.g.rotation.y=win?Math.sin(t*.65+i*.8)*.18:loss?Math.sin(t*.28+i)*.035:Math.sin(t*.72+i*.9)*.12;
-  if(a.glb&&a.rig){
+  if(a.proMixer){const state=win?'win':loss?'loss':'idle';playProfessionalHero(a,state);a.proMixer.update(dt);a.modelHolder.position.y=win?Math.abs(Math.sin(celebrationTimer*3.5+i*.65))*.045:loss?-.035:Math.sin(t*1.8+i)*.008;
+  }else if(a.glb&&a.rig){
    animateHeroEyes(a,dt);animateAccessoryRig(a,dt,t+i);
    const breathe=Math.sin(t*1.9+i*.8)*.018;
    a.modelHolder.position.y=win?Math.abs(Math.sin(celebrationTimer*3.5+i*.65))*.075:loss?-.055:breathe;
@@ -1685,7 +1771,7 @@ function drawMinimap(dt){
 }
 function update(dt){if(hitStopTimer>0){hitStopTimer=Math.max(0,hitStopTimer-dt);dt*=.28}tickEffects(dt);cameraShake=Math.max(0,cameraShake-dt*1.8);if(!game)return;if(killStreakTimer>0){killStreakTimer=Math.max(0,killStreakTimer-dt);if(killStreakTimer===0){killStreak=0;const combo=document.getElementById('comboIndicator');if(combo){combo.classList.remove('active');combo.textContent=''}}}
 matchTimeLeft=Math.max(0,matchTimeLeft-dt);const clock=document.getElementById('matchClock');if(matchTimeLeft<=0&&!overtime){if(blue!==red){finishMatch(blue>red?0:1);return}overtime=true;showToast('SUDDEN DEATH! 다음 보석으로 승부가 결정됩니다');tone(220,.38,'sawtooth',.06,.8);cameraShake=Math.max(cameraShake,.28)}if(clock){clock.textContent=overtime?'OT':Math.floor(matchTimeLeft/60)+':'+String(Math.ceil(matchTimeLeft%60)).padStart(2,'0');clock.classList.toggle('overtime',overtime)}let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touch.x,dz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+touch.y,v=new THREE.Vector3(dx,0,dz);if(v.length()>1)v.normalize();player.moving=v.length()>.08;const dashing=player.dashTimer>0;if(dashing){v.copy(player.dashDir);player.dashTimer=Math.max(0,player.dashTimer-dt);player.invuln=Math.max(player.invuln,.08)}let nx=player.g.position.x+v.x*player.speed*(dashing?2.8:1)*dt,nz=player.g.position.z+v.z*player.speed*(dashing?2.8:1)*dt;if(!blocked(nx,player.g.position.z))player.g.position.x=nx;if(!blocked(player.g.position.x,nz))player.g.position.z=nz;if(fireHeld){const targets=actors.filter(a=>a.team!==0&&a.alive);if(targets.length){targets.sort((a,b)=>a.g.position.distanceTo(player.g.position)-b.g.position.distanceTo(player.g.position));aim.copy(targets[0].g.position)}}const d=new THREE.Vector3(aim.x-player.g.position.x,0,aim.z-player.g.position.z);if(d.length()>.1){player.dir.copy(d.normalize());player.g.rotation.y=Math.atan2(player.dir.x,player.dir.z)}if(mouseDown||fireHeld)shoot(player);const playerHidden=isInBush(player.g.position),stealthTag=document.getElementById('stealthIndicator');if(stealthTag)stealthTag.classList.toggle('active',playerHidden);
-if(player.moving){player.dust=(player.dust||0)-dt;if(player.dust<=0){player.dust=.16;burst(player.g.position,isInBush(player.g.position)?0x62c77d:0x9de9ff,2,.62)}}for(const a of actors){a.phase+=dt*5;a.g.position.y=a.alive?Math.sin(a.phase)*.045:0;a.g.rotation.z=a.moving?Math.sin(a.phase)*.07:0;a.attackTimer=Math.max(0,(a.attackTimer||0)-dt);a.hitTimer=Math.max(0,(a.hitTimer||0)-dt);if(a.glb&&a.rig){animateHeroEyes(a,dt);animateAccessoryRig(a,dt,a.phase);const stride=a.moving?Math.sin(a.phase*1.55)*.48:Math.sin(a.phase*.65)*.025,attackProgress=Math.max(0,1-a.attackTimer/.24),attack=a.attackTimer>0?Math.sin(attackProgress*Math.PI):0,hitPulse=Math.max(0,(a.hitTimer||0)/.22),breath=Math.sin(a.phase*.66)*.012,weight=a.role==='tank'?.78:1;a.modelHolder.position.y=(a.moving?Math.abs(Math.sin(a.phase*1.55))*.052:breath)+hitPulse*.035;a.modelHolder.rotation.z=(a.moving?Math.sin(a.phase)*.045:Math.sin(a.phase*.55)*.012)+(a.hitSide||1)*hitPulse*.075;a.modelHolder.rotation.x=-attack*(a.role==='tank'?.11:.07)+hitPulse*.1;a.modelHolder.scale.set(1-hitPulse*.045+breath*.1,1+breath+hitPulse*.025,1-hitPulse*.045+breath*.1);a.rig.leftLeg.rotation.x=stride*weight;a.rig.rightLeg.rotation.x=-stride*weight;a.rig.leftArm.rotation.x=-stride*.38-attack*(a.role==='medic'?.52:.88)-hitPulse*.15;a.rig.rightArm.rotation.x=stride*.38-attack*(a.role==='tank'?1.18:a.role==='medic'?1.02:.82)-hitPulse*.15;a.rig.leftArm.rotation.z=a.role==='medic'?.16+Math.sin(a.phase*.7)*.045:-.035;a.rig.rightArm.rotation.z=a.role==='tank'?.1:a.role==='medic'?-.12+attack*.22:.035;a.rig.head.rotation.z=Math.sin(a.phase*.55)*.03-(a.hitSide||1)*hitPulse*.055;a.rig.head.rotation.x=Math.sin(a.phase*.72)*.018-hitPulse*.07;}else{a.leftArm.rotation.z=-.22+(a.moving?Math.sin(a.phase)*.28:0);a.rightArm.rotation.z=.22-(a.moving?Math.sin(a.phase)*.28:0);a.leftBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase))* .12:0);a.rightBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase+Math.PI))* .12:0);a.bodyMesh.material.emissive.setHex(a.flash>0?0xffffff:0x000000);a.bodyMesh.material.emissiveIntensity=a.flash>0?1.15:0;}a.flash=Math.max(0,a.flash-dt);a.cd=Math.max(0,a.cd-dt);a.skill=Math.max(0,a.skill-dt);a.invuln=Math.max(0,a.invuln-dt);const bushHidden=a.team===1&&isInBush(a.g.position)&&!sharesBush(a.g.position,player.g.position)&&player.g.position.distanceTo(a.g.position)>2.8&&a.attackTimer<=.04;if(a.invuln>0)a.g.visible=Math.floor(a.invuln*12)%2===0;else a.g.visible=a.alive&&!bushHidden;if(a!==player&&a.alive){
+if(player.moving){player.dust=(player.dust||0)-dt;if(player.dust<=0){player.dust=.16;burst(player.g.position,isInBush(player.g.position)?0x62c77d:0x9de9ff,2,.62)}}for(const a of actors){a.phase+=dt*5;a.g.position.y=a.alive?Math.sin(a.phase)*.045:0;a.g.rotation.z=a.moving?Math.sin(a.phase)*.07:0;a.attackTimer=Math.max(0,(a.attackTimer||0)-dt);a.hitTimer=Math.max(0,(a.hitTimer||0)-dt);if(a.proMixer){const state=!a.alive?'death':a.hitTimer>.035?'hit':a.dashTimer>0?'dash':a.attackTimer>.03?(a.role==='medic'?'punch':'shoot'):a.moving?'move':'idle';playProfessionalHero(a,state);a.proMixer.update(dt);}else if(a.glb&&a.rig){animateHeroEyes(a,dt);animateAccessoryRig(a,dt,a.phase);const stride=a.moving?Math.sin(a.phase*1.55)*.48:Math.sin(a.phase*.65)*.025,attackProgress=Math.max(0,1-a.attackTimer/.24),attack=a.attackTimer>0?Math.sin(attackProgress*Math.PI):0,hitPulse=Math.max(0,(a.hitTimer||0)/.22),breath=Math.sin(a.phase*.66)*.012,weight=a.role==='tank'?.78:1;a.modelHolder.position.y=(a.moving?Math.abs(Math.sin(a.phase*1.55))*.052:breath)+hitPulse*.035;a.modelHolder.rotation.z=(a.moving?Math.sin(a.phase)*.045:Math.sin(a.phase*.55)*.012)+(a.hitSide||1)*hitPulse*.075;a.modelHolder.rotation.x=-attack*(a.role==='tank'?.11:.07)+hitPulse*.1;a.modelHolder.scale.set(1-hitPulse*.045+breath*.1,1+breath+hitPulse*.025,1-hitPulse*.045+breath*.1);a.rig.leftLeg.rotation.x=stride*weight;a.rig.rightLeg.rotation.x=-stride*weight;a.rig.leftArm.rotation.x=-stride*.38-attack*(a.role==='medic'?.52:.88)-hitPulse*.15;a.rig.rightArm.rotation.x=stride*.38-attack*(a.role==='tank'?1.18:a.role==='medic'?1.02:.82)-hitPulse*.15;a.rig.leftArm.rotation.z=a.role==='medic'?.16+Math.sin(a.phase*.7)*.045:-.035;a.rig.rightArm.rotation.z=a.role==='tank'?.1:a.role==='medic'?-.12+attack*.22:.035;a.rig.head.rotation.z=Math.sin(a.phase*.55)*.03-(a.hitSide||1)*hitPulse*.055;a.rig.head.rotation.x=Math.sin(a.phase*.72)*.018-hitPulse*.07;}else{a.leftArm.rotation.z=-.22+(a.moving?Math.sin(a.phase)*.28:0);a.rightArm.rotation.z=.22-(a.moving?Math.sin(a.phase)*.28:0);a.leftBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase))* .12:0);a.rightBoot.position.y=.19+(a.moving?Math.max(0,Math.sin(a.phase+Math.PI))* .12:0);a.bodyMesh.material.emissive.setHex(a.flash>0?0xffffff:0x000000);a.bodyMesh.material.emissiveIntensity=a.flash>0?1.15:0;}a.flash=Math.max(0,a.flash-dt);a.cd=Math.max(0,a.cd-dt);a.skill=Math.max(0,a.skill-dt);a.invuln=Math.max(0,a.invuln-dt);const bushHidden=a.team===1&&isInBush(a.g.position)&&!sharesBush(a.g.position,player.g.position)&&player.g.position.distanceTo(a.g.position)>2.8&&a.attackTimer<=.04;if(a.invuln>0)a.g.visible=Math.floor(a.invuln*12)%2===0;else a.g.visible=a.alive&&!bushHidden;if(a!==player&&a.alive){
  const enemies=actors.filter(e=>e.team!==a.team&&e.alive);
  if(enemies.length){
   enemies.sort((x,y)=>x.g.position.distanceTo(a.g.position)-y.g.position.distanceTo(a.g.position));
@@ -1752,7 +1838,7 @@ function loop(now){
 }
 window.__seastarsSetStart((role)=>{try{selectedHero=role||window.__seastarsSelectedHero||'scout';reset();actors.forEach(a=>a.g.visible=true);profile.stats.matches++;profile.seasonXp+=5;saveProfile();updateProfileUI();document.getElementById('resultPanel').hidden=true;document.getElementById('overlay').classList.remove('result-mode');touch.x=touch.y=0;releaseStick();fireHeld=false;mouseDown=false;game=true;startBGM('battle');lobbyHeroes.forEach(a=>a.g.visible=false);document.body.classList.add('playing');document.getElementById('overlay').style.display='none';document.getElementById('start').textContent='전투 시작'}catch(e){console.error(e);document.getElementById('desc').textContent='게임 시작 오류: '+(e?.message||e);document.getElementById('overlay').style.display='grid';showToast('게임 시작에 실패했어요')}});
 document.querySelector('.home').addEventListener('click',e=>{e.preventDefault();window.location.assign('../../index.html')});
-updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();requestAnimationFrame(loop);if(!lowPowerDevice)setTimeout(loadHeroAssets,1400);
+updateProfileUI();applyMapTheme(profile.map||'coral');buildLobbyStage();setupLobbyShowcase();requestAnimationFrame(loop);setTimeout(loadHeroAssets,lowPowerDevice?2200:1400);
 addEventListener('unhandledrejection',e=>{console.error(e.reason);const d=document.getElementById('desc');if(d)d.textContent='게임 모듈 로딩 오류: '+(e.reason?.message||e.reason);});
 addEventListener('error',e=>{console.error(e.error||e.message);const d=document.getElementById('desc');if(d)d.textContent='게임 실행 오류: '+(e.message||'알 수 없는 오류');});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applyRenderResolution();last=performance.now()});
