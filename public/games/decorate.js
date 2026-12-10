@@ -83,7 +83,7 @@ function mount(el,api){
   '<div class="dcg-toast" data-k="toast"></div><div class="dcg-overlay" data-k="overlay" hidden><div class="dcg-dialog" data-k="dialog"></div></div>'+
   '</div></div>';
  el.innerHTML=canvasHTML;
- const root=el.firstElementChild,canvas=root.querySelector(".dcg-canvas"),scene=root.querySelector('[data-k="scene"]'),bg=root.querySelector('[data-k="bg"]'),slotsEl=root.querySelector('[data-k="slots"]'),objectsEl=root.querySelector('[data-k="objects"]'),guideEl=root.querySelector('[data-k="guide"]'),roomsEl=root.querySelector('[data-k="rooms"]'),categoriesEl=root.querySelector('[data-k="categories"]'),carouselEl=root.querySelector('[data-k="carousel"]'),toastEl=root.querySelector('[data-k="toast"]'),overlay=root.querySelector('[data-k="overlay"]'),dialog=root.querySelector('[data-k="dialog"]');
+ const root=el.firstElementChild,canvas=root.querySelector(".dcg-canvas"),scene=root.querySelector('[data-k="scene"]'),bg=root.querySelector('[data-k="bg"]'),slotsEl=root.querySelector('[data-k="slots"]'),objectsEl=root.querySelector('[data-k="objects"]'),guideEl=root.querySelector('[data-k="guide"]'),roomsEl=root.querySelector('[data-k="rooms"]'),categoriesEl=root.querySelector('[data-k="categories"]'),carouselEl=root.querySelector('[data-k="carousel"]'),toastEl=root.querySelector('[data-k="toast"]'),overlay=root.querySelector('[data-k="overlay"]'),dialog=root.querySelector('[data-k="dialog"]'),hotspotsEl=root.querySelector('[data-k="hotspots"]');
  const item=id=>ITEMS.find(x=>x.id===id);
  const clone=v=>JSON.parse(JSON.stringify(v));
  const count=()=>placements.length;

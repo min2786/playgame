@@ -271,7 +271,7 @@ const SPRITE_OBJECTS={
 
 const drawBuddy=(o,P,T)=>{
   const buddies={fairy:'unicorn',bunny:'fairy',dino:'bunny',snowfox:'unicorn',unicorn:'bunny',astronaut:'robot',robot:'snowfox',elf:'bunny'};
-  const name=buddies[T.hero]||'bunny',x=480,y=390,w=104,h=116;
+  const name=HERO_SPRITES[buddies[T.hero]]||'bunny',x=480,y=390,w=104,h=116;
   return '<ellipse cx="'+x+'" cy="'+(y-1)+'" rx="34" ry="8" fill="#000" opacity=".16" filter="url(#'+P+'sh)"/><image href="/assets/spot-sprites/'+name+'.png" x="'+(x-w/2)+'" y="'+(y-h)+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>';
 };
 const draw=(o,P)=>{
