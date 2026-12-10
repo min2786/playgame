@@ -30,4 +30,33 @@
 <symbol id="house" viewBox="0 0 160 160"><ellipse cx="80" cy="144" rx="55" ry="8" fill="#754b40" opacity=".2" filter="url(#shadow)"/><path d="M26 75L80 25L134 75V137H26Z" fill="#f1bb82" stroke="#fff0d6" stroke-width="8"/><path d="M16 77L80 18L144 77" fill="none" stroke="#e36f68" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M61 137V93Q61 74 80 74Q99 74 99 93V137Z" fill="#9a6549"/><circle cx="90" cy="105" r="4" fill="#ffdc7c"/></symbol>
 <symbol id="yarn" viewBox="0 0 160 160"><ellipse cx="80" cy="143" rx="42" ry="8" fill="#754b40" opacity=".18" filter="url(#shadow)"/><circle cx="80" cy="82" r="52" fill="#e6a3cf" stroke="#fff" stroke-width="7"/><path d="M38 71Q80 108 122 62M41 96Q80 48 119 104M55 42Q79 85 107 125" fill="none" stroke="#b871ad" stroke-width="8" stroke-linecap="round"/><path d="M112 121Q132 142 145 122" fill="none" stroke="#b871ad" stroke-width="7" stroke-linecap="round"/></symbol>
 <symbol id="bowl" viewBox="0 0 160 160"><ellipse cx="80" cy="143" rx="49" ry="7" fill="#754b40" opacity=".2" filter="url(#shadow)"/><path d="M29 82H131Q125 134 80 134Q35 134 29 82Z" fill="#7ec7ef" stroke="#fff" stroke-width="8"/><ellipse cx="80" cy="82" rx="52" ry="17" fill="#fff4dc" stroke="#fff" stroke-width="7"/><path d="M47 96Q80 115 113 96" fill="none" stroke="#5d9ecb" stroke-width="6" stroke-linecap="round"/></symbol>
+
+<symbol id="guide-girl" viewBox="0 0 160 160">
+ <defs><linearGradient id="guideDress" x2="0" y2="1"><stop stop-color="#ffb4d7"/><stop offset="1" stop-color="#df5fa3"/></linearGradient><linearGradient id="guideHair" x2="0" y2="1"><stop stop-color="#9a654a"/><stop offset="1" stop-color="#56374b"/></linearGradient></defs>
+ <ellipse cx="78" cy="151" rx="44" ry="6" fill="#67436a" opacity=".18"/>
+ <path d="M58 119L53 150M95 119L102 150" stroke="#e8a0a0" stroke-width="12" stroke-linecap="round"/>
+ <path d="M45 78Q80 59 115 78L128 130Q80 153 32 130Z" fill="url(#guideDress)" stroke="#fff" stroke-width="6"/>
+ <path d="M55 87L80 104L105 87" fill="none" stroke="#fff3fa" stroke-width="7" stroke-linecap="round"/>
+ <path d="M47 88Q20 102 28 117" fill="none" stroke="#ffd1e7" stroke-width="13" stroke-linecap="round"/>
+ <path d="M111 88Q139 77 139 57" fill="none" stroke="#ffd1e7" stroke-width="13" stroke-linecap="round"/>
+ <path d="M41 44Q30 4 77 8Q130 3 123 56L112 86H47Z" fill="url(#guideHair)"/>
+ <ellipse cx="81" cy="57" rx="39" ry="43" fill="#ffd5c3"/>
+ <path d="M42 49Q45 8 84 13Q119 12 122 51Q98 28 77 39Q60 54 42 49Z" fill="url(#guideHair)"/>
+ <path d="M43 48Q28 65 43 88Q56 82 56 58M118 44Q138 60 121 86L108 78Q111 58 118 44" fill="#704754"/>
+ <circle cx="67" cy="58" r="4.5" fill="#38283a"/><circle cx="96" cy="58" r="4.5" fill="#38283a"/>
+ <path d="M72 75Q81 84 91 75" fill="none" stroke="#d96a90" stroke-width="4" stroke-linecap="round"/>
+ <ellipse cx="57" cy="69" rx="8" ry="5" fill="#f69bb2" opacity=".65"/><ellipse cx="105" cy="69" rx="8" ry="5" fill="#f69bb2" opacity=".65"/>
+ <path d="M52 17Q40 6 31 20Q38 35 55 32Q65 30 70 19Q82 34 101 29Q117 25 112 9Q91 4 79 13Q65 3 52 17Z" fill="#ff8bc3" stroke="#fff" stroke-width="4"/>
+ <circle cx="80" cy="23" r="10" fill="#ffe475" stroke="#fff" stroke-width="3"/>
+</symbol>
+<symbol id="guide-cat" viewBox="0 0 160 160">
+ <ellipse cx="80" cy="145" rx="42" ry="7" fill="#67436a" opacity=".18"/>
+ <path d="M45 57L38 17Q60 26 75 47L91 47Q108 24 129 17L120 62Q141 108 110 127Q80 145 49 127Q19 105 45 57Z" fill="#fff6f1" stroke="#d8c7c0" stroke-width="5"/>
+ <path d="M46 42L44 28L62 49M114 42L118 28L98 49" fill="#f4a8bf"/>
+ <circle cx="63" cy="81" r="5" fill="#41343b"/><circle cx="98" cy="81" r="5" fill="#41343b"/>
+ <path d="M72 98Q80 105 88 98" fill="none" stroke="#e58da4" stroke-width="5" stroke-linecap="round"/>
+ <path d="M47 95L21 90M48 106L21 113M113 95L139 90M112 106L139 113" stroke="#b3a19a" stroke-width="3" stroke-linecap="round"/>
+ <path d="M59 117Q80 128 101 117" fill="none" stroke="#f1c4d5" stroke-width="9" stroke-linecap="round"/>
+ <path d="M80 32L88 42L80 52L72 42Z" fill="#f7bd54" stroke="#fff" stroke-width="3"/>
+</symbol>
 </svg>
