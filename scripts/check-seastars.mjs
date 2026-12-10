@@ -35,7 +35,7 @@ try {
   rmSync(indexTempDir, { recursive: true, force: true });
 }
 const touchChecks = [
-  ['Fast consecutive taps on game controls are not cancelled by double-tap zoom protection', indexHtml.includes("interactive=target?.closest('button,a,input,textarea,select") && indexHtml.includes("[role=\\\"button\\\"],[data-a],[data-card]") && indexHtml.includes('if(now-lastTouchEnd<320&&!interactive)e.preventDefault()')],
+  ['Fast consecutive taps on game controls are not cancelled by double-tap zoom protection', indexHtml.includes("interactive=target?.closest('button,a,input,textarea,select") && indexHtml.includes('[role="button"],[data-a],[data-card]') && indexHtml.includes('if(now-lastTouchEnd<320&&!interactive)e.preventDefault()')],
 ];
 for (const [name, passed] of touchChecks) { assert.ok(passed,name); process.stdout.write('PASS  '+name+'\\n'); }
 
