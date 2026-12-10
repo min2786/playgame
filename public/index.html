@@ -326,6 +326,14 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 @keyframes timePulse{from{transform:scale(1)}to{transform:scale(1.018)}}
 @media(max-width:640px){.row-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px}.cab .marq{font-size:18px;padding:8px 4px 6px}.cab .body{padding:8px 8px 0}.cab .scr{border-width:4px;border-radius:10px}.cab .panel{margin:10px -8px 0;padding:8px 10px;width:calc(100% + 16px)}.cab .stick{display:none}.cab .go{font-size:16px}.cab .plate b{font-size:17px}.cab .plate small{font-size:12.5px}.join{grid-template-columns:minmax(0,1fr)}.idcard{max-width:340px}.join .row .btn{flex:1}.panel2{padding:18px;margin:14px auto}.pbar .me span{display:none}.member .acts{width:100%}.member .acts .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#modal.time-warning{background:repeating-linear-gradient(135deg,rgba(255,35,35,.17) 0 12px,rgba(24,0,8,.2) 12px 24px),rgba(19,0,8,.94);backdrop-filter:blur(5px)}
+#modal.time-warning .dlg{position:relative;overflow:hidden;max-width:420px;border:5px solid #ff302e;border-radius:18px;background:linear-gradient(180deg,#4a101a 0%,#21070e 100%);color:#fff;box-shadow:0 0 0 5px rgba(255,55,40,.22),0 0 38px rgba(255,25,25,.62),0 14px 0 rgba(80,0,10,.45);animation:time-warning-pulse .72s ease-in-out infinite alternate}
+#modal.time-warning .dlg:before{content:"";display:block;height:12px;margin:-24px -22px 18px;background:repeating-linear-gradient(135deg,#ffe04c 0 12px,#171018 12px 24px);border-bottom:3px solid #ff3d36}
+#modal.time-warning .dlg h3{color:#ff5752;font-size:clamp(27px,7vw,36px);text-shadow:0 2px 0 #170308,0 0 15px rgba(255,40,40,.7)}
+#modal.time-warning .dlg p{color:#fff;font-size:clamp(17px,4vw,20px);font-weight:700;line-height:1.55}
+#modal.time-warning .dlg .btn.pri{border:2px solid #ffd9d6;background:linear-gradient(180deg,#ff554e,#b90e24);color:#fff;box-shadow:0 5px 0 #650816,0 0 16px rgba(255,35,40,.35);text-shadow:0 1px 0 #750818}
+@keyframes time-warning-pulse{from{box-shadow:0 0 0 4px rgba(255,55,40,.18),0 0 24px rgba(255,25,25,.42),0 14px 0 rgba(80,0,10,.45)}to{box-shadow:0 0 0 7px rgba(255,55,40,.32),0 0 42px rgba(255,25,25,.78),0 14px 0 rgba(80,0,10,.45)}}
+@media(prefers-reduced-motion:reduce){#modal.time-warning .dlg{animation:none}}
 </style>
 <link rel="stylesheet" href="study.css">
 </head>
@@ -450,8 +458,8 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <div class="modal adm" id="adm" hidden><div class="dlg" id="admBox" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
-<script src="games/memory.js?v=20261210-2"></script>
-<script src="games/chef.js?v=20261210-2"></script>
+<script src="games/memory.js?v=20261210-3"></script>
+<script src="games/chef.js?v=20261210-3"></script>
 <script src="games/decorate.js?v=20261210-2"></script>
 <script src="games/racer.js?v=20261210-3"></script>
 <script src="games/tblock.js"></script>

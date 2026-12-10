@@ -160,14 +160,15 @@ try {
   rmSync(memoryTempDir, { recursive: true, force: true });
 }
 const memoryChecks = [
-  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261210-2') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
+  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261210-3') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
   ['Memory Pop offers 4, 6, and 8 pairs for ages 6 to 9', memory.includes('4쌍 · 8장') && memory.includes('6쌍 · 12장') && memory.includes('8쌍 · 16장')],
   ['Memory Pop supports solo and alternating two-player turns', memory.includes('2인 번갈아') && memory.includes('if (players === 2) turn = 1 - turn')],
   ['Memory Pop has no countdown timer and can pause and resume', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs')],
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
-  ['Memory Pop uses a lightweight responsive 4-column touch board', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && !memory.includes('getContext("webgl")')],
+  ['Memory Pop uses a responsive 4-column board with layered 3D card surfaces', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && memory.includes('mp-match-pop') && memory.includes('perspective:700px') && !memory.includes('getContext("webgl")')],
+  ['Memory Pop visual pass uses a framed board, glossy pastel backs and elevated matched cards', memory.includes('box-shadow:0 9px 0 rgba(100,86,173,.17)') && memory.includes('linear-gradient(145deg,#ff91c3') && memory.includes('0 0 18px rgba(111,226,173,.34)')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v166') && sw.includes('games/memory.js?v=20261210-2')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v167') && sw.includes('games/memory.js?v=20261210-3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -192,17 +193,29 @@ const newGameChecks = [
   ['Chef kitchen is registered and has three recipes and three customers', chef.includes('window.ChoiGames.chef={mount}') && chef.includes('꼬마 피자') && chef.includes('폭신 팬케이크') && chef.includes('알록달록 샌드위치') && chef.includes('startIndex+round') && chef.includes('aria-pressed=') && chef.includes('round>=3')],
   ['Chef kitchen requires ingredients, prep and cooking steps before serving', chef.includes('dish.items.every(x=>selected.includes(x))') && chef.includes('renderPrep()') && chef.includes('renderCook()') && chef.includes('renderServe()')],
   ['Chef kitchen saves score and completion stats', chef.includes('api.result("chef",bestScore') && chef.includes('completed:(old().completed||0)+1')],
+  ['Chef kitchen visual pass uses dimensional ingredient tiles, customer panel and warm kitchen colors', chef.includes('ck-float') && chef.includes('0 8px 0 rgba(90,70,90,.13)') && chef.includes('linear-gradient(155deg,#fff 0%,#fff9f0') && chef.includes('ck-face{width:70px')],
   ['Decorating workshop supports room, garden and pet house', decorate.includes('내 방') && decorate.includes('비밀 정원') && decorate.includes('펫 하우스') && decorate.includes('window.ChoiGames.decorate={mount}')],
   ['Decorating workshop uses tap-to-place controls and autosaves designs', decorate.includes('data-a="slot"') && decorate.includes('data-a="item"') && decorate.includes('api.save("decorate"') && decorate.includes('api.result("decorate"')],
   ['Racer is a lightweight Canvas 2D game with touch and keyboard controls', racer.includes('getContext("2d"') && racer.includes('data-a="left"') && racer.includes('data-a="right"') && racer.includes('ArrowLeft') && !racer.includes('getContext("webgl")')],
   ['Racer has a finish distance, collectibles, obstacles, pause and resume', racer.includes('const TARGET=1500') && racer.includes('function laneX(l,y)') && racer.includes('x=laneX(ob.lane,ob.y)') && racer.includes('px=laneX(lane,py)') && racer.includes('ob.kind==="star"') && racer.includes('lives<=0||distance>=TARGET') && racer.includes('function pause()') && racer.includes('function resume()')],
   ['Racer offers selectable drivers, karts and three scenic courses with refreshed cartoon rendering', racer.includes('const COURSES=') && racer.includes('const KARTS=') && racer.includes('const DRIVERS=') && racer.includes('function drawKart(') && racer.includes('function background()') && racer.includes('pointerUp(e)')],
   ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes('typeof ResizeObserver') && racer.includes('window.addEventListener("resize",size)')],
-  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-2') && indexHtml.includes('games/decorate.js?v=20261210-2') && indexHtml.includes('games/racer.js?v=20261210-3') && sw.includes('games/chef.js?v=20261210-2') && sw.includes('games/decorate.js?v=20261210-2') && sw.includes('games/racer.js?v=20261210-3')],
+  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-3') && indexHtml.includes('games/decorate.js?v=20261210-2') && indexHtml.includes('games/racer.js?v=20261210-3') && sw.includes('games/chef.js?v=20261210-3') && sw.includes('games/decorate.js?v=20261210-2') && sw.includes('games/racer.js?v=20261210-3')],
 ];
 for (const [name, passed] of newGameChecks) {
   assert.ok(passed, name);
   process.stdout.write('PASS  ' + name + '\\n');
+}
+
+
+const playTimeChecks = [
+  ['15-minute warning tracks active play time and fires while a game remains open', indexHtml.includes('activePlayMs>=15*60*1000') && indexHtml.includes('playTimer=window.setInterval(flushTime,250)') && indexHtml.includes('function showPlayTimeWarning()')],
+  ['15-minute warning displays the exact parental-permission message with high-alert styling', indexHtml.includes('게임 시간이 15분을 넘었어요.') && indexHtml.includes('부모님께 허락을 받으세요.') && indexHtml.includes('#modal.time-warning .dlg') && indexHtml.includes('time-warning-pulse')],
+  ['15-minute warning is shown only once per tab session and dismissed cleanly', indexHtml.includes('timeWarningShown=true') && indexHtml.includes("sessionStorage.setItem('choi-arcade-play-ms'") && indexHtml.includes("classList.remove('time-warning')")],
+];
+for (const [name, passed] of playTimeChecks) {
+  assert.ok(passed, name);
+  process.stdout.write('PASS  ' + name + '\n');
 }
 
 const moduleTag = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
@@ -236,7 +249,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v166') && ['games/memory.js?v=20261210-2','games/chef.js?v=20261210-2','games/decorate.js?v=20261210-2','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-5')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v167') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-2','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-5')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
