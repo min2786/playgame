@@ -1,4 +1,4 @@
-/* 최씨네 게임장 · 꼬마 꾸미기 공방 (탭으로 만드는 나만의 공간) */
+/* 최씨네 게임장 · 꼬마꾸미기 공방 (탭으로 만드는 나만의 공간) */
 (() => {
 'use strict';
 const CSS=[
@@ -27,7 +27,7 @@ const THEMES=[
 ];
 function mount(el,api){
  if(!document.getElementById("dc-css")){const s=document.createElement("style");s.id="dc-css";s.textContent=CSS;document.head.appendChild(s)}
- el.innerHTML='<div class="dc"><header class="dc-top"><span class="dc-mark">✿</span><span class="dc-brand"><b>꼬마 꾸미기 공방</b><small>내가 좋아하는 공간 만들기</small></span></header><main class="dc-main" data-k="main"></main></div>';
+ el.innerHTML='<div class="dc"><header class="dc-top"><span class="dc-mark">✿</span><span class="dc-brand"><b>꼬마꾸미기 공방</b><small>내가 좋아하는 공간 만들기</small></span></header><main class="dc-main" data-k="main"></main></div>';
  const root=el.firstElementChild,main=root.querySelector('[data-k="main"]');
  let theme=THEMES[0],active=0,design=Object.assign({},api.data("decorate").design||{}),screen="menu";
  const safeDesign=()=>{design[theme.id]=Array.isArray(design[theme.id])?design[theme.id]:Array(6).fill(null);};
