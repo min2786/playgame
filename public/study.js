@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const B = window.StudyBank, R = B.R, pick = B.pick, shuf = B.shuf;
-  let A = null, root = null, ttsAudio = null, ttsUrl = null, ttsRun = 0;
+  let A = null, root = null, studyRoot = null, adminRoot = null, ttsAudio = null, ttsUrl = null, ttsRun = 0;
   const SUBS = { kor: { n: '국어', c: '#D93025', d: '#9c1f17' }, eng: { n: '영어', c: '#2E4BD6', d: '#1b2f9a' }, mat: { n: '수학', c: '#0B7F75', d: '#075a53' } };
   const AUD = { inwoo: { key: 'i', name: '인우', mode: '인우 모드', desc: '초등 1~2학년 · 국어 영어 수학', subs: ['kor', 'eng', 'mat'] }, ain: { key: 'a', name: '아인이', mode: '아인이 모드', desc: '6~7살 · 국어 수학', subs: ['kor', 'mat'] } };
   const BOOKS = 30, PER = 6, PAGES = 5, NQ = 15;
@@ -113,7 +113,7 @@
     if (!root) return;
     stopTts();
     const s = V.s;
-    root.innerHTML = s === 'report' ? vReport() : s === 'home' ? vHome() : s === 'shelf' ? vShelf() : s === 'archive' ? vArchive() : s === 'solve' ? vSolve() : s === 'result' ? vResult() : s === 'review' ? vReview() : vSettle();
+    root.innerHTML = s === 'adminReports' ? vAdminReports() : s === 'report' ? vReport() : s === 'home' ? vHome() : s === 'shelf' ? vShelf() : s === 'archive' ? vArchive() : s === 'solve' ? vSolve() : s === 'result' ? vResult() : s === 'review' ? vReview() : vSettle();
     window.scrollTo(0, 0);
     if (s === 'solve') updCount();
     A.Pts.draw();
@@ -420,6 +420,24 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
     out.push(open ? `아직 고치지 못한 오답이 ${open}개 있어서 다음 문제집에서 다시 나와요.` : '고치지 못한 오답은 없어요.');
     return out.join(' ');
   }
+  function vAdminReports() {
+    const profiles = Object.keys(A.Store.profiles || {}).map(k => {
+      const p = A.Store.profiles[k], st = ensure(A.stOf(k)), mode = AUD[st.mode];
+      if (!mode) return null;
+      const total = Object.values(st.h || {}).reduce((sum, h) => sum + (h.n || 0), 0);
+      const wrong = Object.values(st.h || {}).reduce((sum, h) => sum + (h.w || 0), 0);
+      const books = Object.keys(st.books || {}).length;
+      const last = st.hist && st.hist.length ? dstr(st.hist[st.hist.length - 1].t) : '아직 학습 기록 없음';
+      return { k, p, st, mode, total, wrong, books, last };
+    }).filter(Boolean);
+    const cards = profiles.map(x => `<button type="button" class="ssub" data-k="${esc(x.k)}" style="--c:#2E4BD6;--d:#1b2f9a">
+      <span class="sic">${A.avSvg(x.p.av)}</span><span class="sin"><b>${esc(x.p.name)} · ${x.mode.mode}</b>
+      <small>학습 ${x.total}문제 · 정답률 ${x.total ? pc(x.total-x.wrong,x.total) : 0}% · 완료 ${x.books}권</small>
+      <small>최근 학습: ${esc(x.last)}</small></span><span aria-hidden="true">›</span></button>`).join('');
+    return `<div class="sbar"><button class="sbk" data-a="adminback" aria-label="관리자 메뉴로 돌아가기">${CHEV}</button><div class="stt">공부방 관리 · 학습 리포트</div></div>
+      <div class="sbody"><div class="scard"><h3>모드별 학습 리포트</h3><p>아이를 선택하면 기존 학습 분석, 과목별 성취도, 오답 및 학습 이력을 확인할 수 있어요.</p></div>
+      ${cards || '<div class="scard"><h3>학습 모드가 설정된 아이가 없어요.</h3><p>관리자 설정에서 인우 모드 또는 아인이 모드를 켜면 여기에 리포트가 표시됩니다.</p></div>'}</div>`;
+  }
   function vReport() {
     const k = V.rk, p = A.Store.profiles[k], st = p && ensure(A.stOf(k));
     if (!p) return bar('학습 리포트', 'repback') + '<div class="sbody"><div class="scard"><h3>아이를 찾을 수 없어요</h3></div></div>';
@@ -454,7 +472,7 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
   const doneCount2 = (st, subj) => Object.keys(st.books).filter(k => k.indexOf(subj + '-') === 0).length;
   function repAct(a, t) {
     const k = V.rk, st = ensure(A.stOf(k));
-    if (a === 'repback') { V.s = 'home'; A.show('home'); A.Adm.back(); return; }
+    if (a === 'repback') { V.s = 'adminReports'; A.show('admin-study'); draw(); return; }
     if (a === 'rlv') { const sj = t.dataset.s; st.lv[sj] = Math.max(1, Math.min(3, (st.lv[sj] || 1) + (+t.dataset.d))); A.Store.touch(k); draw(); return; }
     if (a === 'rcur') { st.cur = null; A.Store.touch(k); draw(); return; }
     if (a === 'rreset') A.modal('학습 기록을 지울까요?', '푼 문제집, 오답, 출제 기록이 모두 처음으로 돌아가요.\n포인트는 그대로예요. 되돌릴 수 없어요.', [{ label: '지우기', primary: true, onClick: () => { st.lv = { kor: 1, eng: 1, mat: 1 }; st.books = {}; st.h = {}; st.qs = {}; st.cur = null; st.hist = []; st.pat = {}; A.Store.touch(k); draw(); } }, { label: '그만두기' }]);
@@ -463,6 +481,10 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
   /* ===== 눌렀을 때 ===== */
   function onClick(e) {
     const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (V.s === 'adminReports') {
+      if (t.dataset.k) { V.rk = t.dataset.k; V.s = 'report'; draw(); return; }
+      if (t.dataset.a === 'adminback') { V.s = 'home'; A.show('home'); A.Adm.back(); return; }
+    }
     if (V.s === 'report') { repAct(t.dataset.a, t); return; }
     if (t.dataset.tts != null) { speakQuestion(+t.dataset.tts, t); return; }
     stopTts();
@@ -497,9 +519,14 @@ ${weak.length ? `<p class="rtag r"><b>보충이 필요해요</b> ${weak.map(t =>
   function onKey(e) { if (e.key === 'Enter' && e.target.id === 'rvIn') { e.preventDefault(); recheck(e.target.value); } }
 
   window.Study = {
-    init(app) { A = app; root = document.getElementById('study'); root.addEventListener('click', onClick); root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); },
-    open() { if (!A.Store.me()) return; V.s = 'home'; A.show('study'); draw(); },
-    openReport(k) { V.rk = k; V.s = 'report'; A.show('study'); draw(); },
+    init(app) {
+      A = app; studyRoot = document.getElementById('study'); adminRoot = document.getElementById('admin-study'); root = studyRoot;
+      [studyRoot, adminRoot].forEach(node => { if (node) node.addEventListener('click', onClick); });
+      studyRoot.addEventListener('input', onInput); studyRoot.addEventListener('keydown', onKey);
+    },
+    open() { if (!A.Store.me()) return; root = studyRoot; V.s = 'home'; A.show('study'); draw(); },
+    openAdminReports() { root = adminRoot; V.s = 'adminReports'; A.show('admin-study'); draw(); },
+    openReport(k) { root = adminRoot; V.rk = k; V.s = 'report'; A.show('admin-study'); draw(); },
     redraw() { if (root && !root.closest('.view').hidden) draw(); }
   };
 })();
