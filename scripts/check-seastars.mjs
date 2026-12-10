@@ -11,6 +11,7 @@ const memory = readFileSync(join(root, 'public/games/memory.js'), 'utf8');
 const racer = readFileSync(join(root, 'public/games/racer.js'), 'utf8');
 const decorate = readFileSync(join(root, 'public/games/decorate.js'), 'utf8');
 const items = readFileSync(join(root, 'public/assets/decorate-items.svg'), 'utf8');
+const worlds = readFileSync(join(root, 'public/assets/decorate-worlds.svg'), 'utf8');
 const chef = readFileSync(join(root, 'public/games/chef.js'), 'utf8');
 
 const study = readFileSync(join(root, 'public/study.js'), 'utf8');
