@@ -175,7 +175,7 @@ const memoryChecks = [
   ['Memory Pop uses a responsive 4-column board with layered 3D card surfaces', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && memory.includes('mp-match-pop') && memory.includes('perspective:700px') && !memory.includes('getContext("webgl")')],
   ['Memory Pop visual pass uses a framed board, glossy pastel backs and elevated matched cards', memory.includes('box-shadow:0 9px 0 rgba(100,86,173,.17)') && memory.includes('linear-gradient(145deg,#ff91c3') && memory.includes('0 0 18px rgba(111,226,173,.34)')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v200') && sw.includes('games/memory.js?v=20261210-3')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v203') && sw.includes('games/memory.js?v=20261210-3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -276,7 +276,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object)||isThemeDrivenMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v200') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v203') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -357,6 +357,11 @@ const checks = [
   ['V200 toon shading and skinned hero outlines are applied', html.includes('new THREE.MeshToonMaterial(') && html.includes('function toonifyActor(actor)') && html.includes('line.bind(mesh.skeleton,mesh.bindMatrix)')],
   ['V200 arena is surrounded by an animated cartoon sea', html.includes('function animateSea(dt)') && html.includes('const SEA_COLORS=')],
   ['V200 KayKit nature props dress walls and bushes without changing colliders', html.includes("const NATURE_URL='assets/nature/seastars-nature.glb?v=200'") && html.includes('for(const c of mapLayoutColliders[id])') && html.includes('void loadNatureKit();') && existsSync(new URL('../public/playgames/seastars/assets/nature/seastars-nature.glb', import.meta.url))],
+  ['V202 restart flag resets after each start so replay and lobby restarts work', html.includes('try{await startGame(selected)}finally{chargedThisStart=false}')],
+  ['V203 gem grab: carried gems, drop on K.O., 15s countdown', html.includes('function dropCarriedGems(a)') && html.includes('const GEM_TARGET=10,GEM_COUNTDOWN=15') && html.includes('updateGemCountdown(dt)')],
+  ['V203 ammo, super charge, regen and respawn display', html.includes('const AMMO={scout:') && html.includes('function addSuper(v)') && html.includes("a.maxHp*.13*dt") && html.includes('id="respawnCount"')],
+  ['V203 drag-to-aim and tap auto-aim on the fire button', html.includes('function fireRelease()') && html.includes('function autoAimTarget()')],
+  ['V203 skill effects and bot telegraph', html.includes('function startSlam(') && html.includes('function warnCircle(') && html.includes('function healFx(') && html.includes('function spawnGhost(')],
   ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.18')],
 ];
 for (const [name, passed] of checks) {
