@@ -175,7 +175,7 @@ const memoryChecks = [
   ['Memory Pop uses a responsive 4-column board with layered 3D card surfaces', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && memory.includes('mp-match-pop') && memory.includes('perspective:700px') && !memory.includes('getContext("webgl")')],
   ['Memory Pop visual pass uses a framed board, glossy pastel backs and elevated matched cards', memory.includes('box-shadow:0 9px 0 rgba(100,86,173,.17)') && memory.includes('linear-gradient(145deg,#ff91c3') && memory.includes('0 0 18px rgba(111,226,173,.34)')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v183') && sw.includes('games/memory.js?v=20261210-3')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v200') && sw.includes('games/memory.js?v=20261210-3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -273,10 +273,10 @@ const checks = [
   ['V155 game version', html.includes("const GAME_VERSION='V155';")],
   ['V155 point charging syncs the latest server profile before deduction', html.includes("fetch('/api/profiles',{headers:{authorization:'Bearer '+family.token}})") && html.includes("why:'씨스타즈 플레이'") && html.includes("pts:balance-1") && html.includes("!['inwoo','ain'].includes(study.mode)")],
   ['Rigged GLB heroes are not skipped on low-power devices', !html.includes("if(veryLowPower){proHeroLoadState='skipped';return false}") && html.includes("fetchGLTF('./assets/pro/seastars-hero-armed.glb?v=101')")],
-  ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
+  ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object)||isThemeDrivenMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v183') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v200') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
@@ -349,6 +349,10 @@ const checks = [
   ['Hero identity crest has a subtle animation', html.includes('rig.identityRig?.crest') && html.includes('rig.identityRig.glowMat.emissiveIntensity')],
   ['Impact effects add a ground shock ring', html.includes('ground shock ring reinforces a hit') && html.includes('ringFx(pos,color,Math.max(1.05,size*1.3))')],
   ['V140 premium UI polish is present', html.includes('id="seastars-v140-polish"') && html.includes('backdrop-filter:blur(8px)')],
+  ['V200 static arena props are batched into vertex-colored meshes', html.includes('function bakeStaticBatches(roots)') && html.includes("buildBatchedMesh(items,container,'vc')") && html.includes('const staticBatchStats=bakeStaticBatches(staticArenaRoots)')],
+  ['V200 hero accessories merge per animated anchor without touching referenced parts', html.includes('function mergeActorStaticParts(actor)') && html.includes('mergeActorStaticParts(actor);') && html.includes('collectReferenced(actor)')],
+  ['V200 lighting budget removes per-actor and arena point lights', !html.includes('new THREE.PointLight(color,.16,2.6)') && html.includes('fillLight.visible=false;topLight.visible=false')],
+  ['Theme-driven floor and gem spawner keep their live materials', html.includes('function isThemeDrivenMesh(object)')],
   ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.18')],
 ];
 for (const [name, passed] of checks) {
