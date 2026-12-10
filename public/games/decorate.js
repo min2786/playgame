@@ -73,7 +73,7 @@ function mount(el,api){
  let score=Number(old.score)||0, saved=Array.isArray(old.savedDesigns)?old.savedDesigns.slice():[];
  let category="all",carouselPage=0,selectedItem=null,selectedId=null,undo=[],toastTimer=0,drag=null,modalState=null;
  const canvasHTML='<div class="dcg"><div class="dcg-canvas">'+
-  '<img class="dcg-reference" src="assets/decor-reference-hires.webp" alt="">'+
+  '<img class="dcg-reference" src="assets/decor-reference-ui.webp" alt="">'+
   '<div class="dcg-hotspots" data-k="hotspots"></div>'+
   '<header class="dcg-header"><div class="dcg-logo"><span class="bow">✿</span> 꼬마꾸미기 공방</div><div class="dcg-title" data-k="title">비밀 정원 꾸미기</div><div class="dcg-header-actions"><button class="dcg-head-btn" data-a="undo"><b>↶</b><small>되돌리기</small></button><button class="dcg-head-btn" data-a="clear"><b>▤</b><small>치우기</small></button><button class="dcg-head-btn" data-a="help"><b>?</b><small>도움말</small></button><button class="dcg-head-btn" data-a="settings"><b>⚙</b><small>설정</small></button></div></header>'+
   '<aside class="dcg-rooms" data-k="rooms"></aside>'+
