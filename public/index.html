@@ -1084,7 +1084,7 @@ $('vsBot').onclick=()=>VS.bot();
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lastTouchEnd=0;
-document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<320&&!e.target.closest('input,textarea'))e.preventDefault();lastTouchEnd=now},{passive:false});
+document.addEventListener('touchend',e=>{const now=Date.now(),target=e.target&&e.target.nodeType===1?e.target:e.target?.parentElement;const interactive=target?.closest('button,a,input,textarea,select,[role="button"],[data-a],[data-card]');if(now-lastTouchEnd<320&&!interactive)e.preventDefault();lastTouchEnd=now},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
