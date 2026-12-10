@@ -1451,6 +1451,13 @@ currentStaticLayout='harbor';
 currentStaticLayout='coral';obstacles.push(...mapLayoutColliders.coral);buildMapBushes();
 const staticArenaRoots=scene.children.filter(o=>!preArenaRoots.has(o)&&o!==gemSpawner);
 function makeBreakableCrate(x,z,index=0){
+ const asset=natureClone('pf_crate',2.5);
+ if(asset){
+  const g=new THREE.Group();g.position.set(x,0,z);asset.rotation.y=(index%4)*.35;g.add(asset);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=!lowPowerDevice;o.receiveShadow=true}});scene.add(g);
+  const collider={x,z,w:1.42,d:1.42};obstacles.push(collider);
+  breakables.push({g,x,z,w:1.28,d:1.28,hp:76,maxHp:76,collider});return;
+ }
  const g=new THREE.Group();g.position.set(x,0,z);
  const dark=new THREE.MeshStandardMaterial({color:0x65442f,roughness:.78});
  const wood=new THREE.MeshStandardMaterial({color:index%2?0xd69a55:0xc98546,roughness:.74});
@@ -3106,71 +3113,131 @@ let seaTheme='';
 function animateSea(dt){
  seaTexture.offset.x=(seaTexture.offset.x+dt*.012)%1;seaTexture.offset.y=(seaTexture.offset.y+dt*.006)%1;
  seaFoam.material.opacity=.42+Math.sin(performance.now()*.0016)*.1;
- if(seaTheme!==selectedMap){seaTheme=selectedMap;seaMaterial.color.setHex(SEA_COLORS[selectedMap]||SEA_COLORS.coral);scene.fog.color.lerp(seaMaterial.color,.0)}
+ if(seaTheme!==selectedMap){seaTheme=selectedMap;for(const [k,g] of Object.entries(natureThemeGroups))g.visible=k===selectedMap;seaMaterial.color.setHex(SEA_COLORS[selectedMap]||SEA_COLORS.coral);scene.fog.color.lerp(seaMaterial.color,.0)}
 }
-/* V200 KayKit Forest Nature Pack (CC0, Kay Lousberg · kaylousberg.com)
-   숨는 덤불·장애물 바위벽·테두리 풀·바다 섬 나무를 에셋으로 교체. 충돌 판정(colliders)은 그대로 두고 겉모습만 바꿈.
-   모든 모델이 텍스처 1장을 공유하므로 묶음(그룹)마다 그리기 명령 1번. 불러오기 실패 시 기존 절차적 모델 유지. */
-const NATURE_URL='assets/nature/seastars-nature.glb?v=200';
-let natureKit=null,natureDecorGroup=null;
+/* V200 자연·소품 에셋 (모두 CC0)
+   - KayKit Forest Nature Pack (Kay Lousberg): 바위·덤불·풀·나무
+   - Kenney (kenney.nl): watercraft·tower-defense·mini-arena·platformer·survival·cube-pets 일부
+   맵마다 장애물 모양을 다르게 입힘. 충돌 판정(colliders)은 그대로 두고 겉모습만 바꿈.
+   모델은 팩별 텍스처를 공유하므로 묶음마다 재질 수만큼만 그리기 명령. 불러오기 실패 시 기존 절차적 모델 유지. */
+const NATURE_URL='assets/nature/seastars-nature.glb?v=200',PROPS_URL='assets/nature/seastars-props.glb?v=201';
+let natureKit=null,natureDecorGroup=null;const natureThemeGroups={};
+function readKit(gltf,toonCache){
+ const kit={};gltf.scene.updateMatrixWorld(true);
+ gltf.scene.traverse(o=>{if(o.isMesh){const src=o.material;if(!toonCache.has(src)){const t=makeToonMaterial(src,{keepColor:true});t.map=src.map;toonCache.set(src,t)}o.material=toonCache.get(src);o.castShadow=!lowPowerDevice;o.receiveShadow=true}});
+ for(const node of gltf.scene.children.slice()){
+  node.position.set(0,0,0);node.rotation.set(0,0,0);node.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(node),size=b.getSize(new THREE.Vector3());
+  kit[node.name]={node,size,minY:b.min.y,center:b.getCenter(new THREE.Vector3())};
+ }
+ return kit;
+}
 async function loadNatureKit(){
  try{
   let GLTFLoader;
   try{({GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'))}
   catch(e){({GLTFLoader}=await import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'))}
-  const gltf=await new GLTFLoader().loadAsync(NATURE_URL);
-  let toon=null;
-  gltf.scene.traverse(o=>{if(o.isMesh){if(!toon){toon=makeToonMaterial(o.material,{keepColor:true});toon.map=o.material.map}o.material=toon;o.castShadow=!lowPowerDevice;o.receiveShadow=true}});
-  const kit={};gltf.scene.updateMatrixWorld(true);
-  for(const node of gltf.scene.children){
-   const b=new THREE.Box3().setFromObject(node),size=b.getSize(new THREE.Vector3());
-   node.position.set(0,0,0);node.updateMatrixWorld(true);
-   kit[node.name]={node,size,minY:b.min.y};
-  }
-  natureKit=kit;natureKit.material=toon;
+  const loader=new GLTFLoader(),toonCache=new Map();
+  const [nature,props]=await Promise.all([loader.loadAsync(NATURE_URL),loader.loadAsync(PROPS_URL).catch(e=>{console.warn('[Seastars] props pack unavailable',e);return null})]);
+  const kit=readKit(nature,toonCache);if(props)Object.assign(kit,readKit(props,toonCache));
+  natureKit=kit;natureKit.material=kit.Rock_2_C?.node.children[0]?.material||[...toonCache.values()][0];
   dressArenaWithNature();
   return true;
  }catch(e){console.warn('[Seastars] nature kit unavailable, keeping procedural props',e);return false}
 }
+/* 부서지는 상자용: 에셋 모델 복제(지오메트리 복제 — 상자는 부서질 때 dispose3D로 정리됨) */
+function natureClone(name,scale){
+ const k=natureKit?.[name];if(!k)return null;
+ const n=k.node.clone(true);n.traverse(o=>{if(o.isMesh){o.geometry=o.geometry.clone();o.material=o.material.clone()}});
+ n.position.set(-k.center.x*scale,-k.minY*scale,-k.center.z*scale);n.scale.setScalar(scale);
+ const g=new THREE.Group();g.add(n);return g;
+}
 function dressArenaWithNature(){
  const kit=natureKit;if(!kit)return;
  let seed=20261211;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const pick=list=>list[Math.floor(rnd()*list.length)];
- const place=(bucket,name,x,y,z,scale,rotY)=>{
+ const pick=list=>{const ok=list.filter(n=>kit[n]);return ok[Math.floor(rnd()*ok.length)]};
+ const has=(...names)=>names.every(n=>kit[n]);
+ // 모델 하나 배치: (x,z)에 바닥을 맞춰 놓고, sx/sy/sz 축별 배율 지원
+ const place=(bucket,name,x,y,z,scale,rotY,sy=1,sz=1)=>{
   const k=kit[name];if(!k)return;
-  const n=k.node.clone(true);n.position.set(x,y,z);n.rotation.y=rotY;n.scale.setScalar(scale);n.updateMatrixWorld(true);
-  n.traverse(o=>{if(o.isMesh)bucket.push(o)});bucket.tmp.add(n);
+  const holder=new THREE.Group();holder.position.set(x,y,z);holder.rotation.y=rotY;holder.scale.set(scale,scale*sy,scale*sz);
+  const n=k.node.clone(true);n.position.set(-k.center.x,-k.minY,-k.center.z);holder.add(n);
+  bucket.tmp.add(holder);holder.updateMatrixWorld(true);n.traverse(o=>{if(o.isMesh)bucket.push(o)});
  };
  const tinted=new Map();
- const tintMat=hex=>{if(hex==null)return kit.material;if(!tinted.has(hex)){const m=kit.material.clone();m.color.setHex(hex);tinted.set(hex,m)}return tinted.get(hex)};
+ const tintMat=(m,hex)=>{if(hex==null)return m;const key=m.uuid+hex;if(!tinted.has(key)){const t=m.clone();t.color.setHex(hex);tinted.set(key,t)}return tinted.get(key)};
  const finish=(container,bucket,{cast=!lowPowerDevice,tint=null}={})=>{
   if(!bucket.length)return;
   container.add(bucket.tmp);bucket.tmp.updateMatrixWorld(true);
-  const mesh=buildBatchedMesh(bucket,container,'shared');mesh.castShadow=cast;mesh.receiveShadow=true;mesh.material=tintMat(tint);
+  const byMat=new Map();for(const o of bucket){let l=byMat.get(o.material);if(!l)byMat.set(o.material,l=[]);l.push(o)}
+  for(const [mat,items] of byMat){const mesh=buildBatchedMesh(items,container,'shared');mesh.castShadow=cast;mesh.receiveShadow=true;mesh.material=tintMat(mat,tint)}
   container.remove(bucket.tmp);
  };
- // 맵 테마 색에 맞춘 바위·덤불 색 (텍스처의 회색/연두에 곱해짐)
- const ROCK_TINT={coral:0xffd2bd,starlight:0xf0d4ff,crystal:0xc9e2ff,harbor:0xf1e4cf},LEAF_TINT={coral:0x7fe6c8,starlight:0xb8f0a8,crystal:0x8fe8e0,harbor:0x9fe0c2};
  const newBucket=()=>{const b=[];b.tmp=new THREE.Group();return b};
  const clearGroup=g=>{for(const c of g.children.slice()){g.remove(c);if(c.userData?.staticBatch)c.geometry?.dispose?.()}};
- const WALL=['Rock_3_E','Rock_3_F','Rock_3_G','Rock_3_H','Rock_2_C','Rock_2_D'];
- // 1) 장애물: 같은 자리·크기의 바위벽
- for(const [id,group] of Object.entries(mapLayoutGroups)){
-  clearGroup(group);const bucket=newBucket();
-  for(const c of mapLayoutColliders[id]){
-   const w=Math.max(.6,c.w-.34),d=Math.max(.6,c.d-.34),along=w>=d?'x':'z',L=Math.max(w,d),S=Math.min(w,d);
-   const count=Math.max(1,Math.ceil(L/Math.max(.9,S*.82)));
+ const ROCK_TINT={coral:0xffd2bd,starlight:0xf0d4ff,crystal:0xc9e2ff,harbor:0xf1e4cf},LEAF_TINT={coral:0x7fe6c8,starlight:0xb8f0a8,crystal:0x8fe8e0,harbor:0x9fe0c2};
+ const wallInfo=c=>{const w=Math.max(.6,c.w-.34),d=Math.max(.6,c.d-.34);return {w,d,along:w>=d?'x':'z',L:Math.max(w,d),S:Math.min(w,d)}};
+ const alongPos=(c,info,t)=>[c.x+(info.along==='x'?t:0),c.z+(info.along==='z'?t:0)];
+ const rotAlong=info=>info.along==='x'?Math.PI/2:0; // 모델의 긴 축(z)을 벽 방향으로
+ const groundBits=(bucket,c,info,names)=>{for(let j=0;j<2;j++){const a=rnd()*Math.PI*2;place(bucket,pick(names),c.x+Math.cos(a)*(info.w/2+.25),0,c.z+Math.sin(a)*(info.d/2+.25),.55+rnd()*.3,rnd()*6.28)}};
+ // 맵별 장애물 모양
+ const WALL_STYLES={
+  coral(bucket,c,info){ // 산호초: 바위벽
+   const WALL=['Rock_3_E','Rock_3_F','Rock_3_G','Rock_3_H','Rock_2_C','Rock_2_D'];
+   const count=Math.max(1,Math.ceil(info.L/Math.max(.9,info.S*.82)));
    for(let i=0;i<count;i++){
-    const t=count===1?0:(i/(count-1)-.5)*(L-S);
-    const name=pick(WALL),k=kit[name],foot=Math.max(k.size.x,k.size.z);
-    const sc=Math.min((S+.36)/foot*(.98+rnd()*.12),1.5/Math.max(.1,k.size.y+k.minY*.35));
-    const px=c.x+(along==='x'?t:0),pz=c.z+(along==='z'?t:0);
-    place(bucket,name,px,-k.minY*sc*.35,pz,sc,Math.floor(rnd()*4)*Math.PI/2+(rnd()-.5)*.25);
+    const t=count===1?0:(i/(count-1)-.5)*(info.L-info.S),name=pick(WALL),k=kit[name],foot=Math.max(k.size.x,k.size.z);
+    const sc=Math.min((info.S+.36)/foot*(.98+rnd()*.12),1.5/Math.max(.1,k.size.y));
+    const [px,pz]=alongPos(c,info,t);place(bucket,name,px,-.12,pz,sc,Math.floor(rnd()*4)*Math.PI/2+(rnd()-.5)*.25);
    }
-   // 바닥 가장자리 잔돌·풀로 땅에 붙은 느낌
-   for(let j=0;j<2;j++){const a=rnd()*Math.PI*2;place(bucket,rnd()<.5?'Rock_1_A':'Grass_1_B',c.x+Math.cos(a)*(w/2+.25),0,c.z+Math.sin(a)*(d/2+.25),.55+rnd()*.3,rnd()*6.28)}
+   groundBits(bucket,c,info,['Rock_1_A','Grass_1_B','sv_rock-sand-a']);
+   return ROCK_TINT.coral;
+  },
+  harbor(bucket,c,info){ // 항구: 화물 컨테이너 + 나무통·상자
+   if(!has('wc_cargo-container-a'))return WALL_STYLES.coral(bucket,c,info);
+   const k=kit['wc_cargo-container-a'],sc=(info.S+.12)/k.size.x;
+   if(info.L>=info.S*1.6){
+    const len=k.size.z*sc,count=Math.max(1,Math.round(info.L/len)),sz=info.L/(count*len);
+    for(let i=0;i<count;i++){const t=count===1?0:(i/(count-1)-.5)*(info.L-info.L/count);const [px,pz]=alongPos(c,info,t);place(bucket,pick(['wc_cargo-container-a','wc_cargo-container-b','wc_cargo-container-c']),px,0,pz,sc,rotAlong(info),1.15,sz*.98)}
+    if(rnd()<.6){const [px,pz]=alongPos(c,info,(rnd()-.5)*info.L*.5);place(bucket,pick(['wc_cargo-container-a','wc_cargo-container-b','wc_cargo-container-c']),px,k.size.y*sc*1.15,pz,sc*.92,rotAlong(info),1,Math.min(1,info.L/(k.size.z*sc))*.7)}
+   }else{
+    place(bucket,'pf_crate',c.x,0,c.z,(info.S+.1)/.5,0);place(bucket,'pf_barrel',c.x+.15,(info.S+.1),c.z-.1,1.2,rnd()*6.28);
+   }
+   groundBits(bucket,c,info,['pf_barrel','pf_crate']);
+   return null;
+  },
+  crystal(bucket,c,info){ // 수정: 큰 수정 덩어리와 바위
+   if(!has('td_detail-crystal-large'))return WALL_STYLES.coral(bucket,c,info);
+   const count=Math.max(1,Math.ceil(info.L/Math.max(.9,info.S*.85)));
+   for(let i=0;i<count;i++){
+    const t=count===1?0:(i/(count-1)-.5)*(info.L-info.S),name=i%3===1?'td_detail-rocks-large':'td_detail-crystal-large',k=kit[name];
+    const sc=(info.S+.45)/Math.max(k.size.x,k.size.z);const [px,pz]=alongPos(c,info,t);
+    place(bucket,name,px,0,pz,sc,rnd()*6.28,name.includes('crystal')?3.2:2.4);
+   }
+   groundBits(bucket,c,info,['td_detail-crystal','td_detail-rocks']);
+   return null;
+  },
+  starlight(bucket,c,info){ // 별빛: 석조 벽과 기둥
+   if(!has('ar_wall','ar_column'))return WALL_STYLES.coral(bucket,c,info);
+   const k=kit.ar_wall,th=info.S/k.size.z,count=Math.max(1,Math.round(info.L/1));
+   if(info.L>=info.S*1.6){
+    for(let i=0;i<count;i++){const t=(i+.5)/count*info.L-info.L/2;const [px,pz]=alongPos(c,info,t);place(bucket,'ar_wall',px,0,pz,info.L/count/k.size.x,info.along==='x'?0:Math.PI/2,2.3*count/info.L*k.size.x,th*count/info.L*k.size.x)}
+    for(const e of [-1,1]){const [px,pz]=alongPos(c,info,e*(info.L/2-.05));place(bucket,'ar_column',px,0,pz,(info.S+.15)/kit.ar_column.size.x,0,2.55*kit.ar_column.size.x/(info.S+.15))}
+   }else{
+    place(bucket,pick(['ar_column','ar_column-damaged']),c.x,0,c.z,(info.S+.1)/kit.ar_column.size.x,0,2.3*kit.ar_column.size.x/(info.S+.1));
+   }
+   return null;
   }
-  finish(group,bucket,{tint:ROCK_TINT[id]});
+ };
+ // 1) 장애물
+ for(const [id,group] of Object.entries(mapLayoutGroups)){
+  clearGroup(group);const buckets=new Map();
+  for(const c of mapLayoutColliders[id]){
+   const b=newBucket();const tint=(WALL_STYLES[id]||WALL_STYLES.coral)(b,c,wallInfo(c));
+   const key=tint??'none';if(!buckets.has(key))buckets.set(key,newBucket());const dst=buckets.get(key);
+   for(const o of b)dst.push(o);for(const h of b.tmp.children.slice())dst.tmp.add(h);
+  }
+  for(const [tint,b] of buckets)finish(group,b,{tint:tint==='none'?null:tint});
  }
  // 2) 숨는 덤불: 같은 범위를 둥근 덤불 무더기로
  for(const [id,group] of Object.entries(mapBushGroups)){
@@ -3182,23 +3249,25 @@ function dressArenaWithNature(){
   }
   finish(group,bucket,{tint:LEAF_TINT[id]});
  }
- // 3) 경기장 밖: 바다 위 작은 섬과 나무 (경기에는 영향 없음)
+ // 3) 경기장 밖 (공통): 섬·나무·게·부표, 테두리 풀
  if(!natureDecorGroup){
   natureDecorGroup=new THREE.Group();scene.add(natureDecorGroup);
   const sand=makeToonMaterial(new THREE.MeshStandardMaterial({color:0xf3d9a4}),{keepColor:true});
   const islandGeo=new THREE.CylinderGeometry(1,1.18,.5,18);
   const islands=[[-20.5,-10,2.6],[-21,4,2.1],[20.5,-6,2.3],[21.5,8.5,2.8],[-8,-15.5,2.2],[9,-16,2.5],[-11,15.5,2.4],[12,15.8,2.1]];
   const bucket=newBucket(),sandItems=[];
-  for(const [x,z,r] of islands){
+  islands.forEach(([x,z,r],i)=>{
    const isle=new THREE.Mesh(islandGeo,sand);isle.scale.set(r,1,r*.82);isle.position.set(x,-.78,z);isle.castShadow=false;isle.receiveShadow=true;natureDecorGroup.add(isle);sandItems.push(isle);
    place(bucket,pick(['Tree_1_A','Tree_1_B','Tree_2_A','Tree_2_B','Tree_4_A','Tree_4_B']),x+(rnd()-.5)*r*.5,-.55,z+(rnd()-.5)*r*.4,.62+rnd()*.25,rnd()*6.28);
    place(bucket,pick(['Bush_4_B','Bush_4_D']),x+(rnd()-.5)*r,-.55,z+(rnd()-.5)*r*.6,.7,rnd()*6.28);
-   place(bucket,pick(['Rock_1_D','Rock_1_E','Rock_1_G']),x+(rnd()-.5)*r*1.1,-.7,z+(rnd()-.5)*r*.7,.45+rnd()*.25,rnd()*6.28);
-  }
+   place(bucket,pick(['sv_rock-sand-a','sv_rock-sand-b','sv_rock-sand-c','Rock_1_D']),x+(rnd()-.5)*r*1.1,-.6,z+(rnd()-.5)*r*.7,1.1+rnd()*.5,rnd()*6.28);
+   if(i%3===0)place(bucket,'cp_animal-crab',x+r*.45,-.55,z+r*.3,.32,rnd()*6.28);
+  });
+  // 바다 위 부표
+  for(const [x,z] of [[-17.5,-12.5],[17,-12.8],[-17.8,12.6],[17.4,12.2],[0,-14.6],[0,14.4]])place(bucket,rnd()<.5?'wc_buoy':'wc_buoy-flag',x,-1.05,z,.75,rnd()*6.28);
   natureDecorGroup.updateMatrixWorld(true);
   if(sandItems.length>1){buildBatchedMesh(sandItems,natureDecorGroup,'shared');sandItems.forEach(o=>natureDecorGroup.remove(o))}
   finish(natureDecorGroup,bucket);
-  // 테두리 안쪽 풀숲 (모서리 위주, 플레이 동선 밖)
   const grass=newBucket();
   for(let i=0;i<26;i++){
    const side=i%4,t=(rnd()-.5);
@@ -3207,6 +3276,21 @@ function dressArenaWithNature(){
    place(grass,pick(['Grass_1_B','Grass_1_C','Grass_2_B']),x,0,z,.7+rnd()*.35,rnd()*6.28);
   }
   finish(natureDecorGroup,grass,{cast:false});
+  // 맵 전용 장식: 항구=배, 별빛=석상·깃발, 수정=작은 수정 군락
+  for(const id of ['coral','starlight','crystal','harbor']){
+   const g=new THREE.Group();g.visible=id===selectedMap;scene.add(g);natureThemeGroups[id]=g;const b=newBucket();
+   if(id==='harbor'){
+    [[-19,-1.5,'wc_boat-sail-a',.95,.3],[19.5,1,'wc_boat-fishing-small',.9,2.6],[-4,-18.5,'wc_boat-tug-a',.85,1.4],[6,18.8,'wc_boat-row-small',.9,-1.2],[16,-15,'wc_boat-sail-a',.8,-.6]].forEach(([x,z,n,sc,r])=>place(b,n,x,-1.02,z,sc,r));
+   }else if(id==='starlight'){
+    for(const [x,z] of [[-14,-10.4],[14,-10.4],[-14,10.4],[14,10.4]])place(b,'ar_statue',x,0,z,.85,Math.atan2(-x,-z));
+    for(const x of [-6,0,6])for(const z of [-10.75,10.75])place(b,'ar_banner',x,0,z,.8,z>0?Math.PI:0);
+   }else if(id==='crystal'){
+    for(let i=0;i<10;i++){const side=i%2?1:-1;place(b,'td_detail-crystal',side*(13.6+rnd()*.5),0,-8+i*1.75,1.6+rnd(),rnd()*6.28,1.3)}
+   }else if(id==='coral'){
+    for(const [x,z] of [[-13.2,-9.6],[13.2,9.6]])place(b,'cp_animal-crab',x,0,z,.3,rnd()*6.28);
+   }
+   finish(g,b);
+  }
  }
 }
 applyArenaCartoonPass();
