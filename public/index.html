@@ -335,6 +335,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 #modal.time-warning .dlg .btn.pri{border:2px solid #ffd9d6;background:linear-gradient(180deg,#ff554e,#b90e24);color:#fff;box-shadow:0 5px 0 #650816,0 0 16px rgba(255,35,40,.35);text-shadow:0 1px 0 #750818}
 @keyframes time-warning-pulse{from{box-shadow:0 0 0 4px rgba(255,55,40,.18),0 0 24px rgba(255,25,25,.42),0 14px 0 rgba(80,0,10,.45)}to{box-shadow:0 0 0 7px rgba(255,55,40,.32),0 0 42px rgba(255,25,25,.78),0 14px 0 rgba(80,0,10,.45)}}
 @media(prefers-reduced-motion:reduce){#modal.time-warning .dlg{animation:none}}
+.hlink{font-size:13px;color:#8a6a4a;font-weight:700;margin:-2px 0 10px}
 </style>
 <link rel="stylesheet" href="study.css?v=20261210-adminreports1">
 </head>
@@ -525,7 +526,7 @@ const Cloud={token:null,code:null,timers:{},busy:{},dirty:{},
     if(!r.ok)throw Object.assign(new Error(d.message||'연결에 문제가 생겼어요. 인터넷을 확인해 주세요.'),{code:d.error,status:r.status});
     return d;
   },
-  async enter(kind,code,pin){const d=await this.req('POST','/family/'+kind,{code,pin});this.token=d.token;this.code=d.code;this.saveTok();await this.sync()},
+  async enter(kind,code,pin){const d=await this.req('POST','/family/'+kind,{code,pin});this.token=d.token;this.code=d.code;this.saveTok();await this.sync();await Pts.sync()},
   async sync(){
     if(!this.token)return;
     const d=await this.req('GET','/profiles');
@@ -695,32 +696,49 @@ function flushTime(){
   if(playAcc>=1){const g=Store.game(running.id);const seconds=Math.floor(playAcc);g.time=(g.time||0)+seconds;playAcc-=seconds;Store.touch(Store.cur)}
   if(!timeWarningShown&&activePlayMs>=15*60*1000)showPlayTimeWarning();
 }
-document.addEventListener('visibilitychange',()=>{if(!running)return;if(document.hidden){flushTime();playT0=0;running.inst?.pause?.()}else playT0=performance.now()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Cloud.token)Pts.sync().then(()=>{if(!running&&Store.me()&&!$('home').hidden)renderHome()});if(!running)return;if(document.hidden){flushTime();playT0=0;running.inst?.pause?.()}else playT0=performance.now()});
 /* ================= 포인트와 관리자 ================= */
 const MODE_NAME={inwoo:['인우 모드','초등 1~2학년 · 국어 영어 수학'],ain:['아인이 모드','6~7살 · 국어 수학']};
+const WOOAH='https://wooahmj.min-d85.workers.dev';
+/* 포인트: 공부방과 연결된 회원은 공용 통장(서버), 아니면 예전처럼 회원 데이터 */
 const Pts={
+  srv:{links:{},rules:{game_x2:2},at:0},
   st(){const p=Store.me();if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}},
-  on(){const s=this.st();return !!(s&&s.mode)},
-  n(){const s=this.st();return s?s.pts||0:0},
-  add(d,why,k){const s=k?stOf(k):this.st();if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k||Store.cur);this.draw()},
-  charge(why){if(!this.on())return true;if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
-  draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.n());document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.n()+' P')},
-  empty(){modal('포인트가 없어요','게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기',primary:true,onClick:()=>{if(running)closeGame();Study.open()}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
+  link(k){return this.srv.links[k||Store.cur]||null},
+  on(){const s=this.st();return !!(s&&s.mode)||!!this.link()},
+  cost(){return this.link()?(this.srv.rules.game_x2||0)/2:1},
+  fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1)},
+  val(k){const l=this.link(k);if(l)return l.balance_x2/2;const s=stOf(k);return s?s.pts||0:0},
+  n(){return this.val(Store.cur)},
+  async sync(){if(!Cloud.token)return;try{const d=await Cloud.req('GET','/points');this.srv={links:d.links||{},rules:d.rules||this.srv.rules,at:Date.now()};this.draw()}catch(e){}},
+  add(d,why,k){k=k||Store.cur;const l=this.link(k);
+    if(l){const amt=Math.round(d*2);l.balance_x2+=amt;this.draw();Cloud.req('POST','/points/adjust',{pid:k,amount_x2:amt,why}).then(r=>{l.balance_x2=r.balance_x2;l.today_x2=r.today_x2;this.draw();if(Adm.ph&&!$('adm').hidden)Adm.panel()}).catch(()=>{this.sync();modal('포인트를 저장하지 못했어요','인터넷을 확인하고 다시 해 주세요.',[{label:'알겠어요',primary:true}])});return}
+    const s=stOf(k);if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k);this.draw()},
+  charge(why){if(!this.on())return true;const l=this.link();
+    if(l){const c=this.srv.rules.game_x2||0;if(c<=0)return true;if(l.balance_x2<c){this.sync();return false}
+      l.balance_x2-=c;this.draw();Sfx.tone([440,330],.08,'square',.06);
+      const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}})});
+      return true}
+    if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
+  draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.fmt(this.n()));document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.fmt(this.n())+' P')},
+  empty(){const l=this.link(),c=this.fmt(this.cost());
+    modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:'게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:l?'공부방 가기 ↗':'공부방 가기',primary:true,onClick:()=>{if(running)closeGame();l?location.assign(WOOAH+'/study'):Study.open()}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
 };
-const ptChip=()=>Pts.on()?`<em class="ptchip" aria-label="내 포인트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg><strong class="ptv">${Pts.n()}</strong>P</em>`:'';
+const ptChip=()=>Pts.on()?`<em class="ptchip" aria-label="내 포인트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg><strong class="ptv">${Pts.fmt(Pts.n())}</strong>P</em>`:'';
 function renderHome(){
   const p=Store.me(),h=$('home');
   if(!p){h.innerHTML='';return}
   const m=Pts.on()?MODE_NAME[Pts.st().mode]:null,playable=gameAccessAllowed(p);
-  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
+  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>${Pts.link()?`<div class="hlink">🔗 우아한남매 공부방과 같은 포인트예요${Pts.link().today_x2?` · 오늘 공부로 +${Pts.fmt(Pts.link().today_x2/2)}P`:''}</div>`:''}`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
 <div class="hq">어디로 갈까요?</div>
-<button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>${p.admin?'모드별 학습 리포트와 아이별 성취도를 확인해요':'문제를 풀어 포인트를 모아요'}</span></span></button>
-<button class="hbig game" id="hGame" ${playable?'':'disabled title="관리자가 인우 모드 또는 아인이 모드를 설정해야 게임을 이용할 수 있어요."'}><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${playable?(Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'):'관리자에게 모드 설정을 요청해 주세요.'}</span></span></button></div>`;
+<button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>${p.admin?'공부방 가기':'우아한남매 공부방 가기 ↗'}</b><span>${p.admin?'모드별 학습 리포트와 아이별 성취도를 확인해요':`단원을 하나 마칠 때마다 ${Pts.fmt((Pts.srv.rules.unit_x2??1)/2)}포인트 (하루 ${Pts.fmt((Pts.srv.rules.daily_cap_x2??20)/2)}P까지)`}</span></span></button>
+<button class="hbig game" id="hGame" ${playable?'':'disabled title="관리자가 인우 모드 또는 아인이 모드를 설정해야 게임을 이용할 수 있어요."'}><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${playable?(Pts.on()?`포인트 ${Pts.fmt(Pts.cost())}개로 게임 1판!`:'신나게 한 판!'):'관리자에게 모드 설정을 요청해 주세요.'}</span></span></button></div>`;
 }
 $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='hWho')openWho();
   else if(b.id==='hRec'){recBack='home';openRec()}
-  else if(b.id==='hStudy'){if(Store.me()?.admin)Adm.open(null,'report');else Study.open();}
+  else if(b.id==='hStudy'){if(Store.me()?.admin)Adm.open(null,'report');else location.assign(WOOAH+'/study');}
   else if(b.id==='hGame'){render();show('hub')}};
 const stOf=k=>{const p=Store.profiles[k];if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}};
 const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.getItem('choi-admin-auth-v1')||'{}')}catch(e){return {}}})(),
@@ -769,7 +787,7 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       const mo=(m,t)=>`<button type="button" class="mo" data-t="mode" data-m="${m}" aria-pressed="${(s.mode||'off')===m}">${t}</button>`;
       return `<div class="mrow" data-k="${esc(k)}"><div class="mh"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b>${me?'<small>지금 나</small>':''}<button type="button" class="adb" data-t="admin" aria-pressed="${isAd}">관리자</button></div>
 <div class="mm">${mo('inwoo','인우 모드')}${mo('ain','아인이 모드')}${mo('off','끄기')}</div>
-<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${s.pts||0}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
+<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${Pts.fmt(Pts.val(k))}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
     b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">모드별 리포트</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
     $('admStudy').onclick=()=>{this.from='study';$('adm').hidden=true;Study.openAdminReports()};$('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
     b.querySelectorAll('.mrow').forEach(r=>r.onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=r.dataset.k,p=Store.profiles[k],s=stOf(k),w=t.dataset.t;
@@ -1127,6 +1145,7 @@ render();
 if(!Object.keys(Store.profiles).length)openWho();else if(Store.me()&&Adm.need(Store.cur)){const k=Store.cur;openWho();Adm.gate(k,()=>{render();renderHome();show('home')},()=>{Store.cur=null;Store.saveLocal();render()})}else{renderHome();show('home')}
 window.addEventListener('pagehide',()=>{flushTime();Cloud.flushAll()});
 window.addEventListener('online',()=>Cloud.sync().then(()=>{if(!running){render();if(!$('who').hidden)renderWho()}}).catch(()=>{}));
+if(Cloud.token)Pts.sync().then(()=>{if(!running&&Store.me())renderHome()});
 if(Cloud.token)Cloud.sync().then(()=>{if(!Store.me())Store.cur=null;if(running)return;render();if(!$('who').hidden)renderWho();else if(!Store.me()&&Object.keys(Store.profiles).length)openWho()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

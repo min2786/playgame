@@ -100,6 +100,53 @@ async function api(req, env, url) {
     return json({ ok: true });
   }
 
+  // ── 공용 포인트 통장 (우아한남매 공부방 wooahmj-db, 0.5점 단위 amount_x2) ──
+  if (path === "/api/points" || path.startsWith("/api/points/")) {
+    if (!env.POINTS) return err("no_points", 503, "포인트 통장이 연결되지 않았어요.");
+    const P = env.POINTS;
+    const rules = async () => {
+      const { results } = await P.prepare("SELECT key, value FROM point_rules").all();
+      const r = Object.fromEntries(results.map(x => [x.key, x.value]));
+      return { unit_x2: r.unit_x2 ?? 1, daily_cap_x2: r.daily_cap_x2 ?? 20, game_x2: r.game_x2 ?? 2 };
+    };
+    const kstMidnight = () => { const d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return Math.floor((Date.parse(d + "T00:00:00Z") - 9 * 36e5) / 1000); };
+    const linkOf = async pid => (await P.prepare("SELECT user_id FROM point_links WHERE arcade_family_id = ? AND arcade_profile_id = ?").bind(me.familyId, String(pid || "")).first())?.user_id || null;
+    const balance = async uid => P.prepare(`SELECT (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) AS balance_x2,
+        (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1 AND kind = 'study' AND created_at >= ?2) AS today_x2`).bind(uid, kstMidnight()).first();
+
+    if (path === "/api/points" && m === "GET") {
+      const { results } = await P.prepare("SELECT arcade_profile_id AS pid, user_id FROM point_links WHERE arcade_family_id = ?").bind(me.familyId).all();
+      const links = {};
+      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)) };
+      return json({ links, rules: await rules() });
+    }
+    const b = await readBody(req).catch(() => ({})) || {};
+    const uid = await linkOf(b.pid);
+    if (!uid) return err("not_linked", 404, "공부방과 연결되지 않은 회원이에요.");
+    if (path === "/api/points/spend" && m === "POST") {
+      const r = await rules(), cost = r.game_x2, rid = String(b.rid || "");
+      if (!/^[a-z0-9_-]{8,40}$/i.test(rid)) return err("bad_request", 400, "요청 번호가 잘못됐어요.");
+      if (cost > 0) {
+        const res = await P.prepare(`INSERT OR IGNORE INTO points_ledger (user_id, amount_x2, kind, source, reason, ref)
+            SELECT ?1, -?2, 'game', 'arcade', ?3, ?4 WHERE (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) >= ?2`)
+          .bind(uid, cost, String(b.why || "게임").slice(0, 30), "arcade:" + me.familyId + ":" + rid).run();
+        if (!res.meta.changes) {
+          const dup = await P.prepare("SELECT 1 FROM points_ledger WHERE ref = ?").bind("arcade:" + me.familyId + ":" + rid).first();
+          if (!dup) return json({ ok: false, error: "not_enough", ...(await balance(uid)), cost_x2: cost }, 409);
+        }
+      }
+      return json({ ok: true, ...(await balance(uid)), cost_x2: cost });
+    }
+    if (path === "/api/points/adjust" && m === "POST") {
+      const d = Number(b.amount_x2);
+      if (!Number.isInteger(d) || d === 0 || Math.abs(d) > 200) return err("bad_request", 400, "포인트 값이 잘못됐어요.");
+      await P.prepare("INSERT INTO points_ledger (user_id, amount_x2, kind, source, reason) VALUES (?, ?, 'parent', 'arcade', ?)")
+        .bind(uid, d, ("게임장 " + String(b.why || "관리자")).slice(0, 40)).run();
+      return json({ ok: true, ...(await balance(uid)) });
+    }
+    return err("not_found", 404, "없는 주소예요.");
+  }
+
   if (path === "/api/profiles" && m === "GET") {
     const { results } = await env.DB.prepare("SELECT id, data, updated FROM profiles WHERE family_id = ?").bind(me.familyId).all();
     const profiles = {};
