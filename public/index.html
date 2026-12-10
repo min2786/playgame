@@ -661,6 +661,7 @@ $('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return
 /* ================= 게임 실행 ================= */
 window.ChoiGames=window.ChoiGames||{};
 let running=null,playT0=0,playAcc=0,activePlayMs=0,playTimer=0,timeWarningShown=false;
+try{activePlayMs=Number(sessionStorage.getItem('choi-arcade-play-ms'))||0}catch(e){}
 const spk=on=>on?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function drawMute(){$('muteBtn').innerHTML=spk(Sfx.on);$('muteBtn').setAttribute('aria-pressed',!Sfx.on);$('muteBtn').setAttribute('aria-label',Sfx.on?'소리 끄기':'소리 켜기')}
 $('muteBtn').onclick=()=>{Sfx.on=!Sfx.on;try{localStorage.setItem('choi-mute',Sfx.on?'0':'1')}catch(e){}drawMute();running?.inst?.onMute?.(Sfx.on)};
@@ -673,7 +674,7 @@ function showPlayTimeWarning(){
 }
 function flushTime(){
   if(!running)return;
-  const now=performance.now();if(playT0){const delta=Math.max(0,now-playT0);playAcc+=delta/1000;activePlayMs+=delta;playT0=now}
+  const now=performance.now();if(playT0){const delta=Math.max(0,now-playT0);playAcc+=delta/1000;activePlayMs+=delta;playT0=now;try{sessionStorage.setItem('choi-arcade-play-ms',String(activePlayMs))}catch(e){}}
   if(playAcc>=1){const g=Store.game(running.id);const seconds=Math.floor(playAcc);g.time=(g.time||0)+seconds;playAcc-=seconds;Store.touch(Store.cur)}
   if(!timeWarningShown&&activePlayMs>=15*60*1000)showPlayTimeWarning();
 }
