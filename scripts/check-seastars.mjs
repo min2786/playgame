@@ -231,7 +231,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V164 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v165') && ['games/memory.js?v=20261210-2','games/chef.js?v=20261210-2','games/decorate.js?v=20261210-2','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-5')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v166') && ['games/memory.js?v=20261210-2','games/chef.js?v=20261210-2','games/decorate.js?v=20261210-2','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-5')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
