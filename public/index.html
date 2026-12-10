@@ -669,7 +669,7 @@ try{Sfx.on=localStorage.getItem('choi-mute')!=='1'}catch(e){}
 function showPlayTimeWarning(){
   if(timeWarningShown||!running)return;timeWarningShown=true;
   Sfx.tone([880,520,880,520,880],.18,'square',.24);
-  modal('🚨 게임 시간 경고 🚨','게임 시간이 15분을 넘었어요.\\n부모님께 허락을 받으세요.',[{label:'확인',primary:true}]);
+  modal('🚨 게임 시간 경고 🚨','게임 시간이 15분을 넘었어요.\n부모님께 허락을 받으세요.',[{label:'확인',primary:true}]);
   $('modal').classList.add('time-warning');
 }
 function flushTime(){
