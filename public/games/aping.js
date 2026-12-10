@@ -152,7 +152,7 @@ function mount(el, api, vs) {
   let sw = 0, sh = 0, iw = 0, ih = 0, rot = false, sc = 1, GW = 640, dpr = Math.min(2, window.devicePixelRatio || 1);
   let bgA = null, bgB = null, TW = 1;
   const pics = {};
-  function pic(k) { if (pics[k]) return pics[k]; const a = ATLAS[k]; if (!a || !atlasImg) return ''; const c = document.createElement('canvas'); c.width = a[2]; c.height = a[3]; c.getContext('2d').drawImage(atlasImg, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); return pics[k] = c.toDataURL(); }
+  function pic(k) { if (pics[k]) return pics[k]; const a = ATLAS[k]; if (!a || !atlasImg) return ''; const c = document.createElement('canvas'); c.width = a[2]; c.height = a[3]; const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(atlasImg, a[0], a[1], a[2], a[3], 0, 0, a[2], a[3]); return pics[k] = c.toDataURL(); }
 
   /* ---------- 가로 고정: 세로로 든 폰이면 화면을 돌려서 보여 줘요 ---------- */
   function layout() {
@@ -164,6 +164,7 @@ function mount(el, api, vs) {
     root.style.setProperty('--u', (ih / 100) + 'px');
     sc = ih / GH; GW = iw / sc;
     cv.width = Math.round(iw * dpr); cv.height = Math.round(ih * dpr);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     buildBg();
   }
   let bgTheme = -1;
@@ -415,8 +416,8 @@ function mount(el, api, vs) {
     const oy = P.y;
     P.vy += 1500 * dt * (t < (buffs.wing || 0) && P.vy > 0 ? .35 : 1); P.vy = Math.min(P.vy, 900);
     P.x += P.vx * dt; P.y += P.vy * dt;
-    const minX = arena && P.x > arena ? arena + 30 : camX + 26;
-    P.x = Math.max(minX, Math.min(P.x, (arena ? arena + GW - 30 : lenX + 120)));
+    const minX = arena && P.x > arena ? arena + 64 : camX + 64;
+    P.x = Math.max(minX, Math.min(P.x, (arena ? arena + GW - 64 : lenX + 120)));
     const g = solid(P.x, P.y, oy, P.vy); if (g != null) { P.y = g; P.vy = 0; if (!P.on) { P.on = true; P.jumps = 0; if (t - P.airT > .18) P.landT = t; } } else { if (P.on) P.airT = t; P.on = false; }
     P.runPh += dt * (7 + Math.abs(P.vx) / 15);
     if (P.y > GH + 80) { P.y = GROUND; P.vy = 0; hurtPlayer(); }
