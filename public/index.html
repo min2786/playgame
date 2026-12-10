@@ -711,16 +711,15 @@ function renderHome(){
   const p=Store.me(),h=$('home');
   if(!p){h.innerHTML='';return}
   const m=Pts.on()?MODE_NAME[Pts.st().mode]:null,playable=gameAccessAllowed(p);
-  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button>${p.admin?'<button class="hsm rep" id="hRep">학습 리포트</button>':''}</div></div>
+  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
 <div class="hq">어디로 갈까요?</div>
-<button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>문제를 풀어 포인트를 모아요</span></span></button>
+<button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>공부방 가기</b><span>${p.admin?'모드별 학습 리포트와 아이별 성취도를 확인해요':'문제를 풀어 포인트를 모아요'}</span></span></button>
 <button class="hbig game" id="hGame" ${playable?'':'disabled title="관리자가 인우 모드 또는 아인이 모드를 설정해야 게임을 이용할 수 있어요."'}><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${playable?(Pts.on()?'포인트 1개로 게임 1판!':'신나게 한 판!'):'관리자에게 모드 설정을 요청해 주세요.'}</span></span></button></div>`;
 }
 $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='hWho')openWho();
   else if(b.id==='hRec'){recBack='home';openRec()}
-  else if(b.id==='hRep')Adm.open(null,'report');
-  else if(b.id==='hStudy')Study.open();
+  else if(b.id==='hStudy'){if(Store.me()?.admin)Adm.open(null,'report');else Study.open();}
   else if(b.id==='hGame'){render();show('hub')}};
 const stOf=k=>{const p=Store.profiles[k];if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}};
 const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.getItem('choi-admin-auth-v1')||'{}')}catch(e){return {}}})(),
@@ -769,12 +768,11 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       const mo=(m,t)=>`<button type="button" class="mo" data-t="mode" data-m="${m}" aria-pressed="${(s.mode||'off')===m}">${t}</button>`;
       return `<div class="mrow" data-k="${esc(k)}"><div class="mh"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b>${me?'<small>지금 나</small>':''}<button type="button" class="adb" data-t="admin" aria-pressed="${isAd}">관리자</button></div>
 <div class="mm">${mo('inwoo','인우 모드')}${mo('ain','아인이 모드')}${mo('off','끄기')}</div>
-<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${s.pts||0}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mrep" data-t="rep">학습 리포트</button><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
-    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">공부방</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
+<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${s.pts||0}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
+    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">모드별 리포트</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
     $('admStudy').onclick=()=>{this.from='study';$('adm').hidden=true;Study.openAdminReports()};$('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
     b.querySelectorAll('.mrow').forEach(r=>r.onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=r.dataset.k,p=Store.profiles[k],s=stOf(k),w=t.dataset.t;
       if(w==='mode'){const m=t.dataset.m;s.mode=m==='off'?null:m;Store.touch(k)}
-      else if(w==='rep'){$('adm').hidden=true;Study.openReport(k);return}
       else if(w==='p'){Pts.add(1,'관리자',k)}else if(w==='m'){Pts.add(-1,'관리자',k)}
       else if(w==='admin'){if(p.admin){if(this.admins().length<2){$('admErr').textContent='관리자는 한 명 이상 있어야 해요.';return}p.admin=false;delete p.apin}else{p.admin=true;p.apin=this.ph}Store.touch(k)}
       else if(w==='del'){
