@@ -92,7 +92,7 @@ function mount(el, api, vs) {
   /* ---------- 배경 (한 번 그려 두기) ---------- */
   function paintBg() {
     bgc = document.createElement('canvas'); bgc.width = Math.ceil(W * dpr); bgc.height = Math.ceil(H * dpr);
-    const c = bgc.getContext('2d'); c.setTransform(sc * dpr, 0, 0, sc * dpr, ox * dpr, oy * dpr);
+    const c = bgc.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.setTransform(sc * dpr, 0, 0, sc * dpr, ox * dpr, oy * dpr);
     const L = -ox / sc, T = -oy / sc, Rr = (W - ox) / sc, B = (H - oy) / sc;
     let g = c.createLinearGradient(0, T, 0, 200); g.addColorStop(0, '#5ec4ff'); g.addColorStop(1, '#c9efff'); c.fillStyle = g; c.fillRect(L, T, Rr - L, 220 - T);
     c.fillStyle = 'rgba(255,240,170,.9)'; c.beginPath(); c.arc(300, 92, 26, 0, 7); c.fill();
@@ -119,6 +119,7 @@ function mount(el, api, vs) {
   function size() {
     const r = root.getBoundingClientRect(); W = r.width; H = r.height;
     cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     sc = Math.min(W / GW, H / GH); ox = (W - GW * sc) / 2; oy = (H - GH * sc) / 2;
     if (W && H) paintBg();
   }
