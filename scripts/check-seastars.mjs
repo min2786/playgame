@@ -88,7 +88,8 @@ try {
   rmSync(studyTempDir, { recursive: true, force: true });
 }
 const studyChecks = [
-  ['Admin study button opens the independent report page after administrator authentication', indexHtml.includes("if(Store.me()?.admin)Adm.open(null,'report');else Study.open();") && indexHtml.includes('id="admin-study"')],
+  ['Linked members spend from the shared WooAh point ledger and are sent to the WooAh study room', indexHtml.includes("Cloud.req('POST','/points/spend'") && indexHtml.includes("Cloud.req('POST','/points/adjust'") && indexHtml.includes("const WOOAH='https://wooahmj.min-d85.workers.dev'")],
+  ['Admin study button opens the independent report page after administrator authentication', indexHtml.includes("if(Store.me()?.admin)Adm.open(null,'report');else location.assign(WOOAH+'/study');") && indexHtml.includes('id="admin-study"')],
   ['Admin report hub separates Inwoo and AIN reports by mode', study.includes("['inwoo', 'ain'].map(modeKey") && study.includes('modeSections') && study.includes('x.modeKey === modeKey')],
   ['Per-member report details open from the independent mode report page', study.includes("if (t.dataset.k) { V.rk = t.dataset.k; V.s = 'report'; draw(); return; }")],
   ['Report shortcuts have been moved out of the home and admin member rows', !indexHtml.includes('id="hRep"') && !indexHtml.includes('data-t="rep"')],
@@ -174,7 +175,7 @@ const memoryChecks = [
   ['Memory Pop uses a responsive 4-column board with layered 3D card surfaces', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && memory.includes('mp-match-pop') && memory.includes('perspective:700px') && !memory.includes('getContext("webgl")')],
   ['Memory Pop visual pass uses a framed board, glossy pastel backs and elevated matched cards', memory.includes('box-shadow:0 9px 0 rgba(100,86,173,.17)') && memory.includes('linear-gradient(145deg,#ff91c3') && memory.includes('0 0 18px rgba(111,226,173,.34)')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v181') && sw.includes('games/memory.js?v=20261210-3')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v182') && sw.includes('games/memory.js?v=20261210-3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -275,7 +276,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v181') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v182') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-refskin6','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
