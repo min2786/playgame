@@ -115,7 +115,16 @@ async function loadRhythmAssets(audioContext) {
       const audioBytes = await fetch(base + meta.audio).then(r => { if (!r.ok) throw new Error('audio '+meta.id); return r.arrayBuffer(); });
       const audioBuffer = await audioContext.decodeAudioData(audioBytes);
       assetAudio[meta.id] = audioBuffer;
-      const notes = chart.notes.map(n => ({ beat: n.t * meta.bpm / 60, pitch: n.note, lane: n.lane, d: n.duration, ts: n.t, dur: n.duration }));
+      const orderedNotes = chart.notes.slice().sort((a, b) => a.t - b.t);
+      const placeholderLaneCycle = orderedNotes.length > 16 && orderedNotes.every((n, i) => Number(n.lane) === i % 4);
+      const pitches = orderedNotes.map(n => Number(n.note)).filter(Number.isFinite);
+      const minPitch = pitches.length ? Math.min(...pitches) : 60;
+      const pitchRange = Math.max(1, (pitches.length ? Math.max(...pitches) : 72) - minPitch + 1);
+      const notes = orderedNotes.map(n => {
+        const pitch = Number.isFinite(Number(n.note)) ? Number(n.note) : minPitch;
+        const lane = placeholderLaneCycle ? Math.max(0, Math.min(3, Math.floor((pitch - minPitch) * 4 / pitchRange))) : Math.max(0, Math.min(3, Number(n.lane) | 0));
+        return { beat: n.t * meta.bpm / 60, pitch, lane, d: n.duration, ts: n.t, dur: n.duration };
+      });
       const duration = audioBuffer.duration;
       const countIn = COUNT * 60 / meta.bpm;
       SONG_DATA[meta.id] = {
