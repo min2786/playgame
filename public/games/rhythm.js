@@ -117,12 +117,11 @@ async function loadRhythmAssets(audioContext) {
       assetAudio[meta.id] = audioBuffer;
       const orderedNotes = chart.notes.slice().sort((a, b) => a.t - b.t);
       const placeholderLaneCycle = orderedNotes.length > 16 && orderedNotes.every((n, i) => Number(n.lane) === i % 4);
-      const pitches = orderedNotes.map(n => Number(n.note)).filter(Number.isFinite);
-      const minPitch = pitches.length ? Math.min(...pitches) : 60;
-      const pitchRange = Math.max(1, (pitches.length ? Math.max(...pitches) : 72) - minPitch + 1);
+      const pitches = orderedNotes.map(n => Number(n.note)).filter(Number.isFinite).sort((a, b) => a - b);
+      const pitchCuts = pitches.length ? [0.25, 0.5, 0.75].map(q => pitches[Math.floor((pitches.length - 1) * q)]) : [64, 68, 72];
       const notes = orderedNotes.map(n => {
-        const pitch = Number.isFinite(Number(n.note)) ? Number(n.note) : minPitch;
-        const lane = placeholderLaneCycle ? Math.max(0, Math.min(3, Math.floor((pitch - minPitch) * 4 / pitchRange))) : Math.max(0, Math.min(3, Number(n.lane) | 0));
+        const pitch = Number.isFinite(Number(n.note)) ? Number(n.note) : pitchCuts[1];
+        const lane = placeholderLaneCycle ? (pitch >= pitchCuts[2] ? 3 : pitch >= pitchCuts[1] ? 2 : pitch >= pitchCuts[0] ? 1 : 0) : Math.max(0, Math.min(3, Number(n.lane) | 0));
         return { beat: n.t * meta.bpm / 60, pitch, lane, d: n.duration, ts: n.t, dur: n.duration };
       });
       const duration = audioBuffer.duration;
