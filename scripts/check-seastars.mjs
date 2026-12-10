@@ -86,6 +86,10 @@ try {
   rmSync(studyTempDir, { recursive: true, force: true });
 }
 const studyChecks = [
+  ['Admin study button opens the independent report page after administrator authentication', indexHtml.includes("if(Store.me()?.admin)Adm.open(null,'report');else Study.open();") && indexHtml.includes('id="admin-study"')],
+  ['Admin report hub separates Inwoo and AIN reports by mode', study.includes("['inwoo', 'ain'].map(modeKey") && study.includes('modeSections') && study.includes('x.modeKey === modeKey')],
+  ['Per-member report details open from the independent mode report page', study.includes("if (t.dataset.k) { V.rk = t.dataset.k; V.s = 'report'; draw(); return; }")],
+  ['Report shortcuts have been moved out of the home and admin member rows', !indexHtml.includes('id="hRep"') && !indexHtml.includes('data-t="rep"')],
   ['AIN mode uses ten questions while Inwoo remains at fifteen', study.includes("const questionCount = (aud = audOf()) => aud && aud.key === 'a' ? 10 : NQ")],
   ['Workbook completion awards exactly one point regardless of repeat mistakes', study.includes("pts = 1; line = '한 권을 끝까지 풀어 1포인트를 받았어요!'") && !study.includes("pts = c.rep.length ? 1 : 2")],
   ['Workbook builder uses the current mode question count', study.includes("count = questionCount();") && study.includes("return shuf(out).slice(0, count)")],
