@@ -174,7 +174,7 @@ const memoryChecks = [
   ['Memory Pop uses a responsive 4-column board with layered 3D card surfaces', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && memory.includes('mp-match-pop') && memory.includes('perspective:700px') && !memory.includes('getContext("webgl")')],
   ['Memory Pop visual pass uses a framed board, glossy pastel backs and elevated matched cards', memory.includes('box-shadow:0 9px 0 rgba(100,86,173,.17)') && memory.includes('linear-gradient(145deg,#ff91c3') && memory.includes('0 0 18px rgba(111,226,173,.34)')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v174') && sw.includes('games/memory.js?v=20261210-3')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v175') && sw.includes('games/memory.js?v=20261210-3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -210,6 +210,8 @@ const newGameChecks = [
   ['Decorations can be dragged, rotated and removed', decorate.includes('pointerdown',decorate.indexOf('function onPointerDown')) && decorate.includes('function onPointerMove') && decorate.includes('data-a="rotate"') && decorate.includes('data-a="remove"')],
   ['Decorating game saves designs and restores the gallery', decorate.includes('savedDesigns') && decorate.includes('function showGallery') && decorate.includes('api.result("decorate"')],
   ['Decorating game supports portrait landscape rotation for mobile devices', decorate.includes('orientation:portrait') && decorate.includes('rotate(90deg)')],
+  ['Decorating game keeps the global arcade bar visible above the 16:9 game canvas', indexHtml.includes('html[data-game="decorate"] #play .pbar{display:flex!important}') && indexHtml.includes('.pbar .back') && decorate.includes('function fitCanvas()')],
+  ['Decorating game adds settings and seven decoration categories with multi-page item shelf', decorate.includes('data-a="settings"') && decorate.includes('"special"') && decorate.includes('carouselPage') && decorate.includes('Math.ceil(list.length/10)')],
   ['Garden background has the tree, flower gazebo, fountain, lawn and stone path', worlds.includes('world-garden') && worlds.includes('gardenWater2') && worlds.includes('gardenPath2') && worlds.includes('gardenWater2')],
   ['Decorating workshop includes animated guide girl and pet companion with room-specific tips', decorate.includes('dcg-guide') && decorate.includes('guide-girl') && decorate.includes('decorate-items.svg#guide-cat') && items.includes('id="guide-girl"') && items.includes('id="guide-cat"')],
   ['Decorating workshop uses tap-to-place controls and autosaves designs', decorate.includes('data-a="slot"') && decorate.includes('data-a="item"') && decorate.includes('api.save("decorate"') && decorate.includes('api.result("decorate"')],
@@ -217,7 +219,7 @@ const newGameChecks = [
   ['Racer has a finish distance, collectibles, obstacles, pause and resume', racer.includes('const TARGET=1500') && racer.includes('function laneX(l,y)') && racer.includes('x=laneX(ob.lane,ob.y)') && racer.includes('px=laneX(lane,py)') && racer.includes('ob.kind==="star"') && racer.includes('lives<=0||distance>=TARGET') && racer.includes('function pause()') && racer.includes('function resume()')],
   ['Racer offers selectable drivers, karts and three scenic courses with refreshed cartoon rendering', racer.includes('const COURSES=') && racer.includes('const KARTS=') && racer.includes('const DRIVERS=') && racer.includes('function drawKart(') && racer.includes('function background()') && racer.includes('pointerUp(e)')],
   ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes('typeof ResizeObserver') && racer.includes('window.addEventListener("resize",size)')],
-  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-3') && indexHtml.includes('games/decorate.js?v=20261210-fullgame2') && indexHtml.includes('games/racer.js?v=20261210-3') && sw.includes('games/chef.js?v=20261210-3') && sw.includes('games/decorate.js?v=20261210-fullgame2') && sw.includes('games/racer.js?v=20261210-3')],
+  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-3') && indexHtml.includes('games/decorate.js?v=20261210-artui1') && indexHtml.includes('games/racer.js?v=20261210-3') && sw.includes('games/chef.js?v=20261210-3') && sw.includes('games/decorate.js?v=20261210-artui1') && sw.includes('games/racer.js?v=20261210-3')],
 ];
 for (const [name, passed] of newGameChecks) {
   assert.ok(passed, name);
@@ -266,7 +268,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v174') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-fullgame2','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v175') && ['games/memory.js?v=20261210-3','games/chef.js?v=20261210-3','games/decorate.js?v=20261210-artui1','games/racer.js?v=20261210-3'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],

@@ -22,6 +22,7 @@ const CSS=[
 "@media(max-width:800px){.dcg-logo{font-size:16px}.dcg-title{font-size:17px}.dcg-head-btn{width:43px;border-radius:12px}.dcg-head-btn b{font-size:17px}.dcg-head-btn small{font-size:8px}.dcg-room{padding:3px;border-radius:12px}.dcg-room-label{font-size:12px}.dcg-category{font-size:11px;border-radius:12px}.dcg-item{border-radius:9px;border-width:2px}.dcg-item-label{font-size:8px}.dcg-object{border-radius:12px;border-width:2px}.dcg-footer-btn{font-size:15px}.dcg-footer-btn.gallery{font-size:10px}}",
 "@media(orientation:portrait) and (max-width:700px){.dcg-canvas{position:absolute;left:50%;top:50%;width:100dvh;height:100vw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg)}.dcg-logo{font-size:15px}.dcg-title{font-size:17px}.dcg-header-actions{gap:4px}.dcg-head-btn{width:44px}.dcg-room-label{font-size:11px}.dcg-category{font-size:10px}.dcg-footer-btn{font-size:14px}.dcg-dialog{width:60%}}"
 ].join("\n");
+const REFERENCE_CSS="\n.dcg{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(ellipse at 50% 20%,#fff6ff,#b99bed)}\n.dcg-canvas{width:100%;height:100%;margin:0;aspect-ratio:16/9}\n.dcg-header-actions{gap:clamp(3px,.45vw,8px)}\n.dcg-head-btn{width:clamp(37px,4.4vw,70px);border-radius:clamp(10px,1.1vw,18px)}\n.dcg-head-btn small{white-space:nowrap}\n.dcg-logo{font-size:clamp(14px,1.9vw,29px);border-radius:18px}\n.dcg-title{font-size:clamp(14px,2vw,30px)}\n.dcg-rooms{gap:1.6%}\n.dcg-room{border-radius:clamp(9px,1.1vw,19px);padding:3px}\n.dcg-room-label{font-size:clamp(10px,1.2vw,19px)}\n.dcg-scene{border-radius:clamp(10px,1vw,18px)}\n.dcg-categories{left:21.3%;width:64.8%;gap:.42%}\n.dcg-category{font-size:clamp(8px,1.05vw,16px);border-radius:14px 14px 10px 10px}\n.dcg-carousel{grid-template-columns:repeat(10,minmax(0,1fr));gap:.45%;padding:4px .9%}\n.dcg-item{border-radius:clamp(8px,.9vw,15px);padding:2px;border-width:2px}\n.dcg-item-icon svg{width:95%;height:95%}\n.dcg-item-label{font-size:clamp(7px,.68vw,10px)}\n.dcg-arrow{border-radius:10px}\n.dcg-footer-btn{font-size:clamp(11px,1.55vw,24px)}\n.dcg-footer-btn.gallery{left:7.3%}\n.dcg-score{font-size:clamp(9px,1vw,16px)}\n.dcg-object{background:transparent;border:2px solid #fff9;box-shadow:0 4px 9px #3b235633}\n.dcg-object.selected{background:#fff3}\n.dcg-object .dcg-sprite{filter:drop-shadow(0 5px 5px #2e1a3d55)}\n@media(max-width:800px){.dcg-title{font-size:16px}.dcg-logo{font-size:14px}.dcg-categories{gap:2px}.dcg-category{font-size:9px}.dcg-carousel{gap:3px}.dcg-item-label{font-size:7px}.dcg-score{font-size:8px}.dcg-footer-btn{font-size:13px}}\n";
 const ROOMS=[
  {id:"room",name:"내 방",icon:"🛏️"},
  {id:"garden",name:"비밀 정원",icon:"🌸"},
@@ -37,14 +38,24 @@ const ITEMS=[
  {id:"bunny",name:"토끼 친구",icon:"bunny",cat:"animals",points:35},
  {id:"tree",name:"하트 나무",icon:"plant",cat:"plants",points:30},
  {id:"cottage",name:"요정 집",icon:"house",cat:"furniture",points:40},
- {id:"rainbow",name:"무지개 장식",icon:"rainbow",cat:"decor",points:25}
+ {id:"rainbow",name:"무지개 장식",icon:"rainbow",cat:"special",points:25},
+ {id:"cat",name:"고양이 친구",icon:"cat",cat:"animals",points:35},
+ {id:"dog",name:"강아지 친구",icon:"dog",cat:"animals",points:35},
+ {id:"tulip",name:"튤립 화분",icon:"tulip",cat:"plants",points:18},
+ {id:"butterfly",name:"반짝 나비",icon:"butterfly",cat:"special",points:22},
+ {id:"bee",name:"꿀벌 친구",icon:"bee",cat:"special",points:18},
+ {id:"mushroom",name:"꽃 버섯",icon:"mushroom",cat:"special",points:24},
+ {id:"basket",name:"꽃 바구니",icon:"basket",cat:"decor",points:20},
+ {id:"sunflower",name:"해바라기",icon:"sunflower",cat:"plants",points:22},
+ {id:"yarn",name:"알록 실타래",icon:"yarn",cat:"special",points:15},
+ {id:"bowl",name:"간식 그릇",icon:"bowl",cat:"furniture",points:16}
 ];
-const CATS=[["all","▦ 전체"],["furniture","▣ 가구"],["decor","✦ 장식"],["plants","❀ 식물"],["animals","♧ 동물"],["lights","♜ 조명"]];
+const CATS=[["all","▦ 전체"],["furniture","▣ 가구"],["decor","✦ 장식"],["plants","❀ 식물"],["animals","♧ 동물"],["lights","♜ 조명"],["special","◇ 특수"]];
 const SLOTS=[{x:34,y:49},{x:35,y:77},{x:61,y:78},{x:86,y:49},{x:87,y:76}];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svgIcon=id=>'<svg viewBox="0 0 160 160" aria-hidden="true"><use href="assets/decorate-items.svg#'+id+'"></use></svg>';
 function mount(el,api){
- if(!document.getElementById("dcg-css")){const st=document.createElement("style");st.id="dcg-css";st.textContent=CSS;document.head.appendChild(st)}
+ if(!document.getElementById("dcg-css")){const st=document.createElement("style");st.id="dcg-css";st.textContent=CSS+"\n"+REFERENCE_CSS;document.head.appendChild(st)}
  const old=api.data("decorate")||{};
  let room=ROOMS.some(x=>x.id===old.theme)?old.theme:"garden";
  let designs=JSON.parse(JSON.stringify(old.worldDesigns||old.design||{}));
@@ -59,9 +70,9 @@ function mount(el,api){
  Object.keys(designs).forEach(k=>{if(Array.isArray(designs[k]))designs[k]=normalizeDesign(designs[k])});
  let placements=designs[room];
  let score=Number(old.score)||0, saved=Array.isArray(old.savedDesigns)?old.savedDesigns.slice():[];
- let category="all",selectedItem=null,selectedId=null,undo=[],toastTimer=0,drag=null,modalState=null;
+ let category="all",carouselPage=0,selectedItem=null,selectedId=null,undo=[],toastTimer=0,drag=null,modalState=null;
  const canvasHTML='<div class="dcg"><div class="dcg-canvas">'+
-  '<header class="dcg-header"><div class="dcg-logo"><span class="bow">✿</span> 꼬마꾸미기 공방</div><div class="dcg-title" data-k="title">비밀 정원 꾸미기</div><div class="dcg-header-actions"><button class="dcg-head-btn" data-a="undo"><b>↶</b><small>되돌리기</small></button><button class="dcg-head-btn" data-a="clear"><b>▤</b><small>치우기</small></button><button class="dcg-head-btn" data-a="help"><b>?</b><small>도움말</small></button></div></header>'+
+  '<header class="dcg-header"><div class="dcg-logo"><span class="bow">✿</span> 꼬마꾸미기 공방</div><div class="dcg-title" data-k="title">비밀 정원 꾸미기</div><div class="dcg-header-actions"><button class="dcg-head-btn" data-a="undo"><b>↶</b><small>되돌리기</small></button><button class="dcg-head-btn" data-a="clear"><b>▤</b><small>치우기</small></button><button class="dcg-head-btn" data-a="help"><b>?</b><small>도움말</small></button><button class="dcg-head-btn" data-a="settings"><b>⚙</b><small>설정</small></button></div></header>'+
   '<aside class="dcg-rooms" data-k="rooms"></aside>'+
   '<section class="dcg-scene" data-k="scene"><div class="dcg-scene-bg" data-k="bg"></div><div class="dcg-slots" data-k="slots"></div><div class="dcg-objects" data-k="objects"></div><div class="dcg-guide" data-k="guide"></div></section>'+
   '<nav class="dcg-categories" data-k="categories"></nav><div class="dcg-carousel" data-k="carousel"></div><button class="dcg-arrow left" data-a="prev" aria-label="이전 소품">‹</button><button class="dcg-arrow right" data-a="next" aria-label="다음 소품">›</button>'+
@@ -103,7 +114,9 @@ function mount(el,api){
  }
  function renderCarousel(){
   const list=ITEMS.filter(x=>category==="all"||x.cat===category);
-  carouselEl.innerHTML=list.map(it=>'<button class="dcg-item" data-a="item" data-id="'+it.id+'" aria-pressed="'+(selectedItem===it.id)+'"><span class="dcg-item-icon">'+sprite(it.icon)+'</span><small class="dcg-item-label">'+it.name+'</small></button>').join("");
+  const pages=Math.max(1,Math.ceil(list.length/10));carouselPage=Math.min(carouselPage,pages-1);
+  const visible=list.slice(carouselPage*10,carouselPage*10+10);
+  carouselEl.innerHTML=visible.map(it=>'<button class="dcg-item" data-a="item" data-id="'+it.id+'" aria-pressed="'+(selectedItem===it.id)+'"><span class="dcg-item-icon">'+sprite(it.icon)+'</span><small class="dcg-item-label">'+it.name+'</small></button>').join("");
  }
  function renderAll(){renderRooms();renderBg();renderSlots();renderObjects();renderCategories();renderCarousel();displayScore()}
  function point(e){
@@ -153,12 +166,13 @@ function mount(el,api){
   if(b){
    const a=b.dataset.a;
    if(a==="room"){useTheme(b.dataset.id);return}
-   if(a==="category"){category=b.dataset.id;selectedItem=null;renderCategories();renderCarousel();return}
+   if(a==="category"){category=b.dataset.id;carouselPage=0;selectedItem=null;renderCategories();renderCarousel();return}
    if(a==="item"){selectedItem=selectedItem===b.dataset.id?null:b.dataset.id;selectedId=null;renderCarousel();renderObjects();notify(selectedItem?"꾸밀 자리를 눌러 소품을 놓아 보세요.":"소품 선택을 취소했어요.");return}
    if(a==="slot"){if(!selectedItem){notify("먼저 아래에서 소품을 골라 주세요.");return}place(selectedItem,Number(b.dataset.x),Number(b.dataset.y));return}
    if(a==="undo"){undoAction();return}
    if(a==="clear"){if(selectedId){removeObject(selectedId)}else if(placements.length){openDialog("모든 소품을 치울까요?","현재 공간에 배치한 소품을 모두 치웁니다.",[{a:"clear-all-yes",label:"모두 치우기"},{a:"close-dialog",label:"취소"}])}else notify("치울 소품이 없어요.");return}
-   if(a==="help"){openDialog("꾸미기 방법","아래에서 소품을 고르고 정원에 놓으세요. 배치한 소품은 드래그로 옮기고, 선택 후 회전·삭제할 수 있어요. 작품 저장을 누르면 내 작품함에 보관됩니다.",[{a:"close-dialog",label:"알겠어요"}]);return}
+   if(a==="help"){openDialog("꾸미기 방법","아래에서 소품을 고른 뒤 정원 안을 눌러 배치해 보세요. 놓인 소품을 끌면 이동하고, 선택 후 회전·삭제할 수 있어요. 작품 저장을 누르면 내 작품함에 보관됩니다.",[{a:"close-dialog",label:"알겠어요"}]);return}
+   if(a==="settings"){openDialog("꾸미기 설정","내 작품은 자동 저장됩니다. 화면 비율은 기기에 맞춰 자동 조정됩니다.",[{a:"close-dialog",label:"닫기"}]);return}
    if(a==="rotate"){const o=placements.find(x=>x.id===b.dataset.id);if(o){pushUndo();o.rot=(o.rot+15)%360;persist();renderObjects()}return}
    if(a==="remove"){removeObject(b.dataset.id);return}
    if(a==="save"){saveDesign();return}
@@ -167,7 +181,7 @@ function mount(el,api){
    if(a==="clear-all-yes"){pushUndo();placements.splice(0,placements.length);selectedId=null;persist();renderAll();closeDialog();notify("현재 공간을 비웠어요.");return}
    if(a==="load-gallery"){const s=saved[Number(b.dataset.index)];if(s){pushUndo();room=s.theme;designs[room]=clone(s.placements);placements=designs[room];selectedId=null;selectedItem=null;category="all";persist();renderAll();closeDialog();notify("저장한 작품을 불러왔어요.")}return}
    if(a==="rooms"){notify("왼쪽의 공간 카드를 눌러 이동해 보세요.");return}
-   if(a==="prev"||a==="next"){const cats=CATS.map(c=>c[0]);let i=cats.indexOf(category);i=(i+(a==="next"?1:-1)+cats.length)%cats.length;category=cats[i];selectedItem=null;renderCategories();renderCarousel();return}
+   if(a==="prev"||a==="next"){const list=ITEMS.filter(x=>category==="all"||x.cat===category),pages=Math.max(1,Math.ceil(list.length/10));carouselPage=(carouselPage+(a==="next"?1:-1)+pages)%pages;renderCarousel();return}
   }
   const obj=e.target.closest(".dcg-object");
   if(obj){selectedId=obj.dataset.object;selectedItem=null;renderObjects();renderCarousel();return}
@@ -202,7 +216,15 @@ function mount(el,api){
  root.addEventListener("pointerup",onPointerUp);
  root.addEventListener("pointercancel",onPointerUp);
  renderAll();
- return {pause(){},resume(){},destroy(){root.removeEventListener("click",onClick);root.removeEventListener("pointerdown",onPointerDown);root.removeEventListener("pointermove",onPointerMove);root.removeEventListener("pointerup",onPointerUp);root.removeEventListener("pointercancel",onPointerUp);clearTimeout(toastTimer);}};
+ const fitCanvas=()=>{
+  const w=el.clientWidth||el.parentElement?.clientWidth||window.innerWidth;
+  const h=el.clientHeight||el.parentElement?.clientHeight||window.innerHeight;
+  const portrait=window.matchMedia&&window.matchMedia("(orientation:portrait) and (max-width:700px)").matches;
+  if(portrait){canvas.style.position="absolute";canvas.style.left="50%";canvas.style.top="50%";canvas.style.width=h+"px";canvas.style.height=w+"px";canvas.style.transform="translate(-50%,-50%) rotate(90deg)"}
+  else{const ratio=16/9,fw=Math.min(w,h*ratio),fh=fw/ratio;canvas.style.position="relative";canvas.style.left="auto";canvas.style.top="auto";canvas.style.width=fw+"px";canvas.style.height=fh+"px";canvas.style.transform="none"}
+ };
+ fitCanvas();window.addEventListener("resize",fitCanvas);
+ return {pause(){},resume(){fitCanvas()},destroy(){window.removeEventListener("resize",fitCanvas);root.removeEventListener("click",onClick);root.removeEventListener("pointerdown",onPointerDown);root.removeEventListener("pointermove",onPointerMove);root.removeEventListener("pointerup",onPointerUp);root.removeEventListener("pointercancel",onPointerUp);clearTimeout(toastTimer);}};
 }
 window.ChoiGames=window.ChoiGames||{};
 window.ChoiGames.decorate={mount};
