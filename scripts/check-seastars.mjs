@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -353,6 +353,10 @@ const checks = [
   ['V200 hero accessories merge per animated anchor without touching referenced parts', html.includes('function mergeActorStaticParts(actor)') && html.includes('mergeActorStaticParts(actor);') && html.includes('collectReferenced(actor)')],
   ['V200 lighting budget removes per-actor and arena point lights', !html.includes('new THREE.PointLight(color,.16,2.6)') && html.includes('fillLight.visible=false;topLight.visible=false')],
   ['Theme-driven floor and gem spawner keep their live materials', html.includes('function isThemeDrivenMesh(object)')],
+  ['V200 battle camera is frontal, closer, clamped to the arena and widened on portrait screens', html.includes('const BATTLE_CAM={x:0,y:20,z:15,clampX:6.5,clampZ:4.5}') && html.includes('.62/camera.aspect') && html.includes('.PerspectiveCamera(48,innerWidth/innerHeight,.1,240)')],
+  ['V200 toon shading and skinned hero outlines are applied', html.includes('new THREE.MeshToonMaterial(') && html.includes('function toonifyActor(actor)') && html.includes('line.bind(mesh.skeleton,mesh.bindMatrix)')],
+  ['V200 arena is surrounded by an animated cartoon sea', html.includes('function animateSea(dt)') && html.includes('const SEA_COLORS=')],
+  ['V200 KayKit nature props dress walls and bushes without changing colliders', html.includes("const NATURE_URL='assets/nature/seastars-nature.glb?v=200'") && html.includes('for(const c of mapLayoutColliders[id])') && html.includes('void loadNatureKit();') && existsSync(new URL('../public/playgames/seastars/assets/nature/seastars-nature.glb', import.meta.url))],
   ['ACES exposure is tuned for the upgraded character and arena materials', html.includes('toneMappingExposure=1.18')],
 ];
 for (const [name, passed] of checks) {
