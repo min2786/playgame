@@ -131,7 +131,19 @@ async function loadRhythmAssets(audioContext) {
       };
     }));
     SONGS.splice(0, SONGS.length, ...loaded);
-    // Optional key samples are not bundled; gameplay uses the note-hit SFX fallback.
+    // 레인 입력음도 곡의 주악기에 맞춰 실제 샘플을 사용합니다.
+    const leads = [...new Set(manifest.songs.map(meta => meta.lead).filter(Boolean))];
+    await Promise.all(leads.map(async lead => {
+      try {
+        keyAudio[lead] = await Promise.all([1, 2, 3, 4].map(async lane => {
+          const response = await fetch(base + 'sfx/' + lead + '/key_' + lane + '.wav');
+          if (!response.ok) throw new Error('key sample ' + lead + '/' + lane);
+          return audioContext.decodeAudioData(await response.arrayBuffer());
+        }));
+      } catch (error) {
+        console.warn('[Rhythm & Blues] key sample fallback:', lead, error);
+      }
+    }));
     return loaded.length;
   })().catch(err => { assetLoadError = err; console.error('[Rhythm & Blues] asset loading failed', err); throw err; });
   return assetLoadPromise;
