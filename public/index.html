@@ -796,7 +796,7 @@ function openGame(id,vs){
   $('playTitle').textContent=vs?(vs.multi?g.name+' 다같이':g.name+' 대전'):g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
   show('play');
   const stage=$('stage');stage.innerHTML='';
-  running={id,inst:null};playT0=performance.now();playAcc=0;activePlayMs=0;timeWarningShown=false;clearInterval(playTimer);
+  running={id,inst:null};playT0=performance.now();playAcc=0;clearInterval(playTimer);
   document.documentElement.classList.add('playing');document.documentElement.dataset.game=id;keepAwake();
   running.vs=vs||null;
   running.inst=mod.mount(stage,API,vs||null);

@@ -35,7 +35,7 @@ try {
   rmSync(indexTempDir, { recursive: true, force: true });
 }
 const timeGuardChecks = [
-  ['Game timer counts active play time and triggers one 15-minute parent warning', indexHtml.includes('activePlayMs>=15*60*1000') && indexHtml.includes('function showPlayTimeWarning()') && indexHtml.includes('게임 시간이 15분을 넘었어요.') && indexHtml.includes('부모님께 허락을 받으세요.') && indexHtml.includes('timeWarningShown=true') && indexHtml.includes('window.setInterval(flushTime,250)')],
+  ['Game timer counts active play time and triggers one 15-minute parent warning', indexHtml.includes('activePlayMs>=15*60*1000') && indexHtml.includes('function showPlayTimeWarning()') && indexHtml.includes('게임 시간이 15분을 넘었어요.') && indexHtml.includes('부모님께 허락을 받으세요.') && indexHtml.includes('timeWarningShown=true') && indexHtml.includes('window.setInterval(flushTime,250)') && !indexHtml.includes('activePlayMs=0;timeWarningShown=false')],
   ['15-minute warning has a high-contrast alert style and an acknowledgment button', indexHtml.includes('.modal.time-warning') && indexHtml.includes('@keyframes timeFlash') && indexHtml.includes("{label:'확인',primary:true}")],
 ];
 for (const [name, passed] of timeGuardChecks) { assert.ok(passed,name); process.stdout.write('PASS  '+name+'\\n'); }
