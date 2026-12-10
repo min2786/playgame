@@ -50,6 +50,13 @@ function mount(el,api){
  let designs=JSON.parse(JSON.stringify(old.worldDesigns||old.design||{}));
  if(Array.isArray(old.placements))designs[room]=old.placements;
  if(!Array.isArray(designs[room]))designs[room]=[];
+ const normalizeDesign=list=>list.map((o,i)=>{
+  if(o&&o.item&&Number.isFinite(o.x)&&Number.isFinite(o.y))return o;
+  const found=ITEMS.find(it=>it.id===(o?.id||o?.item)||it.icon===(o?.id||o?.item))||ITEMS[i%ITEMS.length];
+  const slot=SLOTS[i%SLOTS.length];
+  return {id:o?.id||("legacy"+i),item:found.id,x:Number.isFinite(o?.x)?o.x:slot.x,y:Number.isFinite(o?.y)?o.y:slot.y,rot:Number(o?.rot)||0};
+ });
+ Object.keys(designs).forEach(k=>{if(Array.isArray(designs[k]))designs[k]=normalizeDesign(designs[k])});
  let placements=designs[room];
  let score=Number(old.score)||0, saved=Array.isArray(old.savedDesigns)?old.savedDesigns.slice():[];
  let category="all",selectedItem=null,selectedId=null,undo=[],toastTimer=0,drag=null,modalState=null;
@@ -71,7 +78,7 @@ function mount(el,api){
  const persist=()=>{designs[room]=clone(placements);api.save("decorate",{theme:room,design:designs,worldDesigns:designs,placements:clone(placements),score:score,savedDesigns:saved})};
  const pushUndo=()=>{undo.push({room:room,design:clone(designs)});if(undo.length>30)undo.shift()};
  const useTheme=id=>{room=id;if(!Array.isArray(designs[room]))designs[room]=[];placements=designs[room];selectedId=null;selectedItem=null;category="all";root.querySelector('[data-k="title"]').textContent=ROOMS.find(x=>x.id===room).name+" 꾸미기";renderAll();persist()};
- const roomPreview=t=>t.id==="garden"?'<img src="assets/decorate-garden-scene.webp" alt="">':'<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><use href="assets/decorate-worlds.svg#world-'+(t.id==="room"?"room":"pet")+'"></use></svg>';
+ const roomPreview=t=>t.id==="garden"?'<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><use href="assets/decorate-worlds.svg#world-garden"></use></svg>':'<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><use href="assets/decorate-worlds.svg#world-'+(t.id==="room"?"room":"pet")+'"></use></svg>';
  function renderRooms(){roomsEl.innerHTML=ROOMS.map(t=>'<button class="dcg-room" data-a="room" data-id="'+t.id+'" aria-pressed="'+(room===t.id)+'"><div class="dcg-room-thumb">'+roomPreview(t)+'</div><div class="dcg-room-label">'+t.icon+' '+t.name+'</div>'+(room===t.id?'<span class="dcg-check">✓</span>':'')+'</button>').join("")}
  function renderBg(){
   if(room==="garden")bg.innerHTML='<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><use href="assets/decorate-worlds.svg#world-garden"></use></svg>';
