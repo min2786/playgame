@@ -89,7 +89,7 @@ try {
 }
 const studyChecks = [
   ['Linked members spend from the shared WooAh point ledger and are sent to the WooAh study room', indexHtml.includes("Cloud.req('POST','/points/spend'") && indexHtml.includes("Cloud.req('POST','/points/adjust'") && indexHtml.includes("const WOOAH='https://wooahmj.min-d85.workers.dev'")],
-  ['Admin study button opens the independent report page after administrator authentication', indexHtml.includes("if(Store.me()?.admin)Adm.open(null,'report');else location.assign(WOOAH+'/study');") && indexHtml.includes('id="admin-study"')],
+  ['Study button opens the new wooahmj study site (admin goes to its home)', indexHtml.includes("location.assign(WOOAH+(Store.me()?.admin?'/':'/study'))") && indexHtml.includes('id="admin-study"')],
   ['Admin report hub separates Inwoo and AIN reports by mode', study.includes("['inwoo', 'ain'].map(modeKey") && study.includes('modeSections') && study.includes('x.modeKey === modeKey')],
   ['Per-member report details open from the independent mode report page', study.includes("if (t.dataset.k) { V.rk = t.dataset.k; V.s = 'report'; draw(); return; }")],
   ['Report shortcuts have been moved out of the home and admin member rows', !indexHtml.includes('id="hRep"') && !indexHtml.includes('data-t="rep"')],
