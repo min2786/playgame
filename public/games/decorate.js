@@ -56,7 +56,7 @@ const SLOTS=[{x:38,y:41},{x:73,y:41},{x:38,y:54},{x:77,y:54},{x:54,y:56}];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svgIcon=id=>'<svg viewBox="0 0 160 160" aria-hidden="true"><use href="assets/decorate-items.svg#'+id+'"></use></svg>';
 function mount(el,api){
- if(!document.getElementById("dcg-css")){const st=document.createElement("style");st.id="dcg-css";st.textContent=CSS+"\n"+REFERENCE_CSS;document.head.appendChild(st)}
+ let st=document.getElementById("dcg-css");if(!st){st=document.createElement("style");st.id="dcg-css";document.head.appendChild(st)}st.textContent=CSS+"\n"+REFERENCE_SKIN_CSS+"\n"+REFERENCE_CSS+"\n.dcg-hot[aria-pressed=true]{background:#ffe36b33;box-shadow:inset 0 0 0 3px #ffe45c}";
  const old=api.data("decorate")||{};
  let room=ROOMS.some(x=>x.id===old.theme)?old.theme:"garden";
  let designs=JSON.parse(JSON.stringify(old.worldDesigns||old.design||{}));
@@ -122,18 +122,18 @@ function mount(el,api){
   carouselEl.innerHTML=visible.map(it=>'<button class="dcg-item" data-a="item" data-id="'+it.id+'" aria-pressed="'+(selectedItem===it.id)+'"><span class="dcg-item-icon">'+sprite(it.icon)+'</span><small class="dcg-item-label">'+it.name+'</small></button>').join("");
  }
  function renderHotspots(){
-  const cat=CATS.map((c,i)=>'<button class="dcg-hot category c'+i+'" data-a="category" data-id="'+c[0]+'" aria-label="'+c[1]+'"></button>').join("");
+  const cat=CATS.map((c,i)=>'<button class="dcg-hot category c'+i+'" data-a="category" data-id="'+c[0]+'" aria-pressed="'+(category===c[0])+'" aria-label="'+c[1]+'"></button>').join("");
   const first=ITEMS.filter(x=>category==="all"||x.cat===category);
   const pageItems=first.slice(carouselPage*10,carouselPage*10+10);
-  const items=Array.from({length:10},(_,i)=>{const it=pageItems[i];return it?'<button class="dcg-hot item i'+i+'" data-a="item" data-id="'+it.id+'" aria-label="'+esc(it.name)+'"></button>':''}).join("");
+  const items=Array.from({length:10},(_,i)=>{const it=pageItems[i];return it?'<button class="dcg-hot item i'+i+'" data-a="item" data-id="'+it.id+'" aria-pressed="'+(selectedItem===it.id)+'" aria-label="'+esc(it.name)+'"></button>':''}).join("");
   hotspotsEl.innerHTML=
    '<button class="dcg-hot top undo" data-a="undo" aria-label="되돌리기"></button>'+
    '<button class="dcg-hot top clear" data-a="clear" aria-label="치우기"></button>'+
    '<button class="dcg-hot top help" data-a="help" aria-label="도움말"></button>'+
    '<button class="dcg-hot top settings" data-a="settings" aria-label="설정"></button>'+
-   '<button class="dcg-hot room r1" data-a="room" data-id="room" aria-label="내 방"></button>'+
-   '<button class="dcg-hot room r2" data-a="room" data-id="garden" aria-label="비밀 정원"></button>'+
-   '<button class="dcg-hot room r3" data-a="room" data-id="pet" aria-label="펫 하우스"></button>'+
+   '<button class="dcg-hot room r1" data-a="room" data-id="room" aria-pressed="'+(room==="room")+'" aria-label="내 방"></button>'+
+   '<button class="dcg-hot room r2" data-a="room" data-id="garden" aria-pressed="'+(room==="garden")+'" aria-label="비밀 정원"></button>'+
+   '<button class="dcg-hot room r3" data-a="room" data-id="pet" aria-pressed="'+(room==="pet")+'" aria-label="펫 하우스"></button>'+
    cat+items+
    '<button class="dcg-hot arrow left" data-a="prev" aria-label="이전 소품"></button>'+
    '<button class="dcg-hot arrow right" data-a="next" aria-label="다음 소품"></button>'+
