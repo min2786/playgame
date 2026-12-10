@@ -317,6 +317,13 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 .dlg p{margin:0 0 16px;white-space:pre-line}
 .dlg .acts{display:grid;gap:10px}
 .dlg .btn{min-height:54px;font-size:20px}
+.modal.time-warning{background:rgba(28,0,12,.9);z-index:90;animation:timeFlash .45s ease-in-out 4 alternate}
+.modal.time-warning .dlg{color:#fff;background:radial-gradient(circle at 50% 0%,#5a0b18,#17030b 78%);border:3px solid #ff263c;box-shadow:0 0 0 5px rgba(255,20,40,.2),0 0 38px rgba(255,15,37,.8);animation:timePulse .8s ease-in-out infinite alternate}
+.modal.time-warning .dlg h3{color:#ff394e;font-size:clamp(28px,8vw,39px);text-shadow:0 0 12px rgba(255,30,50,.8)}
+.modal.time-warning .dlg p{font-size:19px;line-height:1.5;font-weight:700;color:#fff}
+.modal.time-warning .dlg .btn.pri{color:#22040a;background:linear-gradient(#fff17a,#ffb329);border:2px solid #fff6c0;box-shadow:0 4px 0 #ad4d12}
+@keyframes timeFlash{from{background:rgba(28,0,12,.82)}to{background:rgba(125,0,18,.96)}}
+@keyframes timePulse{from{transform:scale(1)}to{transform:scale(1.018)}}
 @media(max-width:640px){.row-cab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 12px}.cab .marq{font-size:18px;padding:8px 4px 6px}.cab .body{padding:8px 8px 0}.cab .scr{border-width:4px;border-radius:10px}.cab .panel{margin:10px -8px 0;padding:8px 10px;width:calc(100% + 16px)}.cab .stick{display:none}.cab .go{font-size:16px}.cab .plate b{font-size:17px}.cab .plate small{font-size:12.5px}.join{grid-template-columns:minmax(0,1fr)}.idcard{max-width:340px}.join .row .btn{flex:1}.panel2{padding:18px;margin:14px auto}.pbar .me span{display:none}.member .acts{width:100%}.member .acts .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -446,7 +453,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/memory.js?v=20261210-2"></script>
 <script src="games/chef.js?v=20261210-2"></script>
 <script src="games/decorate.js?v=20261210-2"></script>
-<script src="games/racer.js?v=20261210-2"></script>
+<script src="games/racer.js?v=20261210-3"></script>
 <script src="games/tblock.js"></script>
 <script src="games/tetris.js"></script>
 <script src="games/spot.js?v=20261209-storybookfinal3"></script>
@@ -490,10 +497,10 @@ const Sfx={on:true,ac:null,
 function modal(title,text,buttons){
   $('mTitle').textContent=title;$('mText').textContent=text||'';
   const acts=$('mActs');acts.innerHTML='';
-  buttons.forEach((b,i)=>{const el=document.createElement('button');el.className='btn'+(b.primary?' pri':'');el.textContent=b.label;el.onclick=()=>{$('modal').hidden=true;b.onClick&&b.onClick()};acts.appendChild(el)});
+  buttons.forEach((b,i)=>{const el=document.createElement('button');el.className='btn'+(b.primary?' pri':'');el.textContent=b.label;el.onclick=()=>{$('modal').hidden=true;$('modal').classList.remove('time-warning');b.onClick&&b.onClick()};acts.appendChild(el)});
   $('modal').hidden=false;acts.querySelector('.pri,.btn')?.focus();
 }
-const closeModal=()=>{$('modal').hidden=true};
+const closeModal=()=>{$('modal').hidden=true;$('modal').classList.remove('time-warning')};
 
 /* ================= 저장 ================= */
 const LS='choi-arcade-v1',DEV='choi-arcade-device';
@@ -653,15 +660,22 @@ $('games').onclick=e=>{const b=e.target.closest('.cab');if(!b||b.disabled)return
 
 /* ================= 게임 실행 ================= */
 window.ChoiGames=window.ChoiGames||{};
-let running=null,playT0=0,playAcc=0;
+let running=null,playT0=0,playAcc=0,activePlayMs=0,playTimer=0,timeWarningShown=false;
 const spk=on=>on?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function drawMute(){$('muteBtn').innerHTML=spk(Sfx.on);$('muteBtn').setAttribute('aria-pressed',!Sfx.on);$('muteBtn').setAttribute('aria-label',Sfx.on?'소리 끄기':'소리 켜기')}
 $('muteBtn').onclick=()=>{Sfx.on=!Sfx.on;try{localStorage.setItem('choi-mute',Sfx.on?'0':'1')}catch(e){}drawMute();running?.inst?.onMute?.(Sfx.on)};
 try{Sfx.on=localStorage.getItem('choi-mute')!=='1'}catch(e){}
+function showPlayTimeWarning(){
+  if(timeWarningShown||!running)return;timeWarningShown=true;
+  Sfx.tone([880,520,880,520,880],.18,'square',.24);
+  modal('🚨 게임 시간 경고 🚨','게임 시간이 15분을 넘었어요.\\n부모님께 허락을 받으세요.',[{label:'확인',primary:true}]);
+  $('modal').classList.add('time-warning');
+}
 function flushTime(){
   if(!running)return;
-  const now=performance.now();if(playT0){playAcc+=(now-playT0)/1000;playT0=now}
-  if(playAcc>=1){const g=Store.game(running.id);g.time=(g.time||0)+Math.round(playAcc);playAcc=0;Store.touch(Store.cur)}
+  const now=performance.now();if(playT0){const delta=Math.max(0,now-playT0);playAcc+=delta/1000;activePlayMs+=delta;playT0=now}
+  if(playAcc>=1){const g=Store.game(running.id);const seconds=Math.floor(playAcc);g.time=(g.time||0)+seconds;playAcc-=seconds;Store.touch(Store.cur)}
+  if(!timeWarningShown&&activePlayMs>=15*60*1000)showPlayTimeWarning();
 }
 document.addEventListener('visibilitychange',()=>{if(!running)return;if(document.hidden){flushTime();playT0=0;running.inst?.pause?.()}else playT0=performance.now()});
 /* ================= 포인트와 관리자 ================= */
@@ -782,15 +796,16 @@ function openGame(id,vs){
   $('playTitle').textContent=vs?(vs.multi?g.name+' 다같이':g.name+' 대전'):g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
   show('play');
   const stage=$('stage');stage.innerHTML='';
-  running={id,inst:null};playT0=performance.now();playAcc=0;
+  running={id,inst:null};playT0=performance.now();playAcc=0;activePlayMs=0;timeWarningShown=false;clearInterval(playTimer);
   document.documentElement.classList.add('playing');document.documentElement.dataset.game=id;keepAwake();
   running.vs=vs||null;
   running.inst=mod.mount(stage,API,vs||null);
+  playTimer=window.setInterval(flushTime,250);
   if(vs&&vs.multi){const b=document.createElement('div');b.className='mbar';b.id='mbar';b.setAttribute('aria-label','지금 순위');stage.before(b);Multi.drawBar()}
   else if(vs){const b=document.createElement('div');b.className='vsbar';b.innerHTML=`${avSvg(vs.opp.av)}<span></span>`;b.querySelector('span').textContent='상대 '+vs.opp.name+(vs.bot?' (컴퓨터)':'');stage.appendChild(b)}
 }
 function closeGame(){
-  if(!running)return;flushTime();
+  if(!running)return;flushTime();clearInterval(playTimer);playTimer=0;
   try{running.inst?.destroy?.()}catch(e){}
   const mv=!!running.vs?.multi;
   try{running.vs?.close()}catch(e){}

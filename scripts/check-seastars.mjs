@@ -34,6 +34,12 @@ try {
 } finally {
   rmSync(indexTempDir, { recursive: true, force: true });
 }
+const timeGuardChecks = [
+  ['Game timer counts active play time and triggers one 15-minute parent warning', indexHtml.includes('activePlayMs>=15*60*1000') && indexHtml.includes('function showPlayTimeWarning()') && indexHtml.includes('게임 시간이 15분을 넘었어요.') && indexHtml.includes('부모님께 허락을 받으세요.') && indexHtml.includes('timeWarningShown=true') && indexHtml.includes('window.setInterval(flushTime,250)')],
+  ['15-minute warning has a high-contrast alert style and an acknowledgment button', indexHtml.includes('.modal.time-warning') && indexHtml.includes('@keyframes timeFlash') && indexHtml.includes("{label:'확인',primary:true}")],
+];
+for (const [name, passed] of timeGuardChecks) { assert.ok(passed,name); process.stdout.write('PASS  '+name+'\\n'); }
+
 const accessChecks = [
   ['Only admins and members assigned Inwoo or AIN mode pass game access', indexHtml.includes("if(p.admin)return !Adm.need(Store.cur)") && indexHtml.includes("return ['inwoo','ain'].includes(p.study?.mode)")],
   ['Game hub, play view, versus and multiplayer lobby are guarded', indexHtml.includes("['hub','play','vsv','lobby'].includes(v)&&!gameAccessAllowed()")],
@@ -156,7 +162,7 @@ const memoryChecks = [
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
   ['Memory Pop uses a lightweight responsive 4-column touch board', memory.includes('grid-template-columns:repeat(4,minmax(0,1fr))') && memory.includes('touch-action:manipulation') && !memory.includes('getContext("webgl")')],
   ['Memory Pop stylesheet joins into real CSS lines and card dimensions adapt to narrow screens', memory.includes('].join("\\n");') && memory.includes('calc((100vw - 58px)/4 * 1.05)')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v165') && sw.includes('games/memory.js?v=20261210-2')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v166') && sw.includes('games/memory.js?v=20261210-2')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -185,8 +191,9 @@ const newGameChecks = [
   ['Decorating workshop uses tap-to-place controls and autosaves designs', decorate.includes('data-a="slot"') && decorate.includes('data-a="item"') && decorate.includes('api.save("decorate"') && decorate.includes('api.result("decorate"')],
   ['Racer is a lightweight Canvas 2D game with touch and keyboard controls', racer.includes('getContext("2d"') && racer.includes('data-a="left"') && racer.includes('data-a="right"') && racer.includes('ArrowLeft') && !racer.includes('getContext("webgl")')],
   ['Racer has a finish distance, collectibles, obstacles, pause and resume', racer.includes('const TARGET=1500') && racer.includes('function laneX(l,y)') && racer.includes('x=laneX(ob.lane,ob.y)') && racer.includes('px=laneX(lane,py)') && racer.includes('ob.kind==="star"') && racer.includes('lives<=0||distance>=TARGET') && racer.includes('function pause()') && racer.includes('function resume()')],
-  ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes("else window.addEventListener('resize',size)")],
-  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-2') && indexHtml.includes('games/decorate.js?v=20261210-2') && indexHtml.includes('games/racer.js?v=20261210-2') && sw.includes('games/chef.js?v=20261210-2') && sw.includes('games/decorate.js?v=20261210-2') && sw.includes('games/racer.js?v=20261210-2')],
+  ['Racer offers selectable drivers, karts and three scenic courses with refreshed cartoon rendering', racer.includes('const COURSES=') && racer.includes('const KARTS=') && racer.includes('const DRIVERS=') && racer.includes('function drawKart(') && racer.includes('function background()') && racer.includes('pointerUp(e)')],
+  ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes('typeof ResizeObserver') && racer.includes('window.addEventListener("resize",size)')],
+  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-2') && indexHtml.includes('games/decorate.js?v=20261210-2') && indexHtml.includes('games/racer.js?v=20261210-3') && sw.includes('games/chef.js?v=20261210-2') && sw.includes('games/decorate.js?v=20261210-2') && sw.includes('games/racer.js?v=20261210-2')],
 ];
 for (const [name, passed] of newGameChecks) {
   assert.ok(passed, name);
