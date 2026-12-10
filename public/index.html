@@ -756,7 +756,7 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       else if(Store.me()&&Store.me().apin===h){this.ph=h;this.then==='report'?this.repPick():this.panel()}else{$('admErr').textContent='비밀번호가 달라요.';inp.value=''}};
     $('admX').onclick=()=>{$('adm').hidden=true;this.ph=null;render();renderHome();if(this.cb)this.cb()};$('admOk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>inp.focus(),30);
   },
-  back(){if(this.from==='home'){this.from=null;this.ph=null;show('home');renderHome();return}if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
+  back(){if(this.from==='study'){this.from=null;$('adm').hidden=false;this.panel();return}if(this.from==='home'){this.from=null;this.ph=null;show('home');renderHome();return}if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
   repPick(){
     this.from='home';
     $('adm').hidden=true;
@@ -770,8 +770,8 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       return `<div class="mrow" data-k="${esc(k)}"><div class="mh"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b>${me?'<small>지금 나</small>':''}<button type="button" class="adb" data-t="admin" aria-pressed="${isAd}">관리자</button></div>
 <div class="mm">${mo('inwoo','인우 모드')}${mo('ain','아인이 모드')}${mo('off','끄기')}</div>
 <div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${s.pts||0}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mrep" data-t="rep">학습 리포트</button><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
-    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
-    $('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
+    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">공부방</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
+    $('admStudy').onclick=()=>{this.from='study';$('adm').hidden=true;Study.openAdminReports()};$('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
     b.querySelectorAll('.mrow').forEach(r=>r.onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=r.dataset.k,p=Store.profiles[k],s=stOf(k),w=t.dataset.t;
       if(w==='mode'){const m=t.dataset.m;s.mode=m==='off'?null:m;Store.touch(k)}
       else if(w==='rep'){$('adm').hidden=true;Study.openReport(k);return}
