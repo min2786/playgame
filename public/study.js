@@ -428,15 +428,20 @@ ${fixed ? `<div class="fb good" role="status">${OKI}<span>정답이에요! 잘 �
       const wrong = Object.values(st.h || {}).reduce((sum, h) => sum + (h.w || 0), 0);
       const books = Object.keys(st.books || {}).length;
       const last = st.hist && st.hist.length ? dstr(st.hist[st.hist.length - 1].t) : '아직 학습 기록 없음';
-      return { k, p, st, mode, total, wrong, books, last };
+      return { k, p, st, mode, modeKey: st.mode, total, wrong, books, last };
     }).filter(Boolean);
-    const cards = profiles.map(x => `<button type="button" class="ssub" data-k="${esc(x.k)}" style="--c:#2E4BD6;--d:#1b2f9a">
-      <span class="sic">${A.avSvg(x.p.av)}</span><span class="sin"><b>${esc(x.p.name)} · ${x.mode.mode}</b>
-      <small>학습 ${x.total}문제 · 정답률 ${x.total ? pc(x.wrong,x.total) : 0}% · 완료 ${x.books}권</small>
-      <small>최근 학습: ${esc(x.last)}</small></span><span aria-hidden="true">›</span></button>`).join('');
-    return `<div class="sbar"><button class="sbk" data-a="adminback" aria-label="관리자 메뉴로 돌아가기">${CHEV}</button><div class="stt">공부방 관리 · 학습 리포트</div></div>
-      <div class="sbody"><div class="scard"><h3>모드별 학습 리포트</h3><p>아이를 선택하면 기존 학습 분석, 과목별 성취도, 오답 및 학습 이력을 확인할 수 있어요.</p></div>
-      ${cards || '<div class="scard"><h3>학습 모드가 설정된 아이가 없어요.</h3><p>관리자 설정에서 인우 모드 또는 아인이 모드를 켜면 여기에 리포트가 표시됩니다.</p></div>'}</div>`;
+    const modeSections = ['inwoo', 'ain'].map(modeKey => {
+      const mode = AUD[modeKey], members = profiles.filter(x => x.modeKey === modeKey);
+      const cards = members.map(x => `<button type="button" class="ssub" data-k="${esc(x.k)}" style="--c:#2E4BD6;--d:#1b2f9a">
+        <span class="sic">${A.avSvg(x.p.av)}</span><span class="sin"><b>${esc(x.p.name)}</b>
+        <small>학습 ${x.total}문제 · 정답률 ${x.total ? pc(x.wrong,x.total) : 0}% · 완료 ${x.books}권</small>
+        <small>최근 학습: ${esc(x.last)}</small></span><span aria-hidden="true">›</span></button>`).join('');
+      return `<section class="scard"><h3>${mode ? mode.mode : (modeKey === 'inwoo' ? '인우 모드' : '아인이 모드')} · ${members.length}명</h3>
+        <div class="sgrid1">${cards || '<p>이 모드로 설정된 회원이 없습니다.</p>'}</div></section>`;
+    }).join('');
+    return `<div class="sbar"><button class="sbk" data-a="adminback" aria-label="관리자 메뉴로 돌아가기">${CHEV}</button><div class="stt">공부방 관리 · 모드별 학습 리포트</div></div>
+      <div class="sbody"><div class="scard"><h3>모드별 학습 리포트</h3><p>인우 모드와 아인이 모드가 분리되어 있어요. 회원을 선택하면 기존 학습 분석, 과목별 성취도, 오답 및 학습 이력을 확인할 수 있어요.</p></div>
+      ${modeSections}</div>`;
   }
   function vReport() {
     const k = V.rk, p = A.Store.profiles[k], st = p && ensure(A.stOf(k));
