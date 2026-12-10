@@ -357,6 +357,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 
 <div id="home" class="view" hidden></div>
 <div id="study" class="view" hidden></div>
+<div id="admin-study" class="view" hidden></div>
 
 <div id="who" class="view" hidden>
   <div class="wrap">
@@ -466,7 +467,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/tetris.js"></script>
 <script src="games/spot.js?v=20261209-storybookfinal3"></script>
 <script src="games/bomb.js"></script>
-<script src="games/rhythm.js"></script>
+<script src="games/rhythm.js?v=20261210-key-samples1"></script>
 <script src="games/fly.js"></script>
 <script src="games/mole.js"></script>
 <script src="games/baseball.js"></script>
@@ -562,7 +563,7 @@ const GAMES=[
  
  {id:'chef',name:'꼬마 셰프 키친',c:'#F79A51',d:'#C96C38',desc:'재료를 고르고 손질해 세 명의 손님에게 맛있는 요리를 대접해요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#fff1dc"/><rect x="35" y="42" width="250" height="125" rx="20" fill="#f5d8b8"/><path d="M83 84 Q80 38 126 47 Q159 12 187 54 Q232 37 237 84" fill="#fff" stroke="#e8b899" stroke-width="5"/><rect x="70" y="95" width="180" height="48" rx="17" fill="#cf7b52"/><circle cx="126" cy="117" r="19" fill="#ffe8a3"/><circle cx="174" cy="117" r="19" fill="#e95b44"/><circle cx="210" cy="117" r="10" fill="#fff"/><text x="160" y="35" font-size="29" text-anchor="middle">👩‍🍳</text></svg>`},
- {id:'decorate',name:'꼬마 꾸미기 공방',c:'#9287E9',d:'#655BB7',desc:'내 방과 비밀 정원, 펫 하우스를 좋아하는 물건으로 꾸며요.',
+ {id:'decorate',name:'꼬마꾸미기 공방',c:'#9287E9',d:'#655BB7',desc:'내 방과 비밀 정원, 펫 하우스를 좋아하는 물건으로 꾸며요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#e9f2ff"/><path d="M42 92 L160 28 L278 92 V178 H42Z" fill="#d9c7f5" stroke="#9c8bd1" stroke-width="5"/><rect x="72" y="102" width="74" height="76" rx="8" fill="#fff1d8"/><rect x="174" y="116" width="70" height="62" rx="10" fill="#7aa4e8"/><circle cx="109" cy="75" r="22" fill="#ffe184"/><text x="205" y="105" font-size="43" text-anchor="middle">🪴</text><text x="155" y="26" font-size="28" text-anchor="middle">✿</text></svg>`},
  {id:'racer',name:'꼬마 레이서',c:'#42A7E7',d:'#236EAC',desc:'세 개의 차선을 달리며 별을 모으고 장애물을 피해 결승선까지!',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#9edfff"/><path d="M90 20 H230 L300 200 H20Z" fill="#65758c"/><path d="M160 20 V200 M113 20 L77 200 M207 20 L243 200" stroke="#fff" stroke-width="5" stroke-dasharray="14 17"/><rect x="128" y="106" width="64" height="68" rx="17" fill="#f45f5f" stroke="#fff" stroke-width="5"/><rect x="139" y="115" width="42" height="23" rx="8" fill="#bdeeff"/><text x="160" y="165" font-size="26" text-anchor="middle">😊</text><text x="65" y="70" font-size="34">⭐</text><text x="246" y="78" font-size="34">🏁</text></svg>`},
@@ -585,6 +586,13 @@ const GAMES=[
  {id:'seastars',name:'씨스타즈',c:'#35A9E8',d:'#17618F',desc:'3명의 개성 있는 히어로 중 선택해 AI 팀과 3대3 전투! 먼저 5점을 얻어 승리해요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#9de7ff"/><stop offset="1" stop-color="#2d83bd"/></linearGradient></defs><rect width="320" height="200" rx="12" fill="url(#sea)"/><path d="M0 150 Q80 128 160 150 T320 148 V200 H0Z" fill="#5dbb83"/><path d="M34 136 L65 75 L95 136Z" fill="#e9c58b"/><path d="M225 140 L254 78 L285 140Z" fill="#e9c58b"/><g><circle cx="145" cy="95" r="28" fill="#e9a2a8"/><path d="M124 79 L130 46 L145 72 L160 46 L166 80" fill="#b64c6e"/><circle cx="136" cy="95" r="4" fill="#26364a"/><circle cx="154" cy="95" r="4" fill="#26364a"/><path d="M138 108 Q145 114 152 108" fill="none" stroke="#8b3d58" stroke-width="3" stroke-linecap="round"/><rect x="120" y="120" width="50" height="40" rx="16" fill="#45a8e8"/><circle cx="204" cy="110" r="23" fill="#f1d0a8"/><path d="M184 100 Q204 62 224 100" fill="#7c5bd6"/><rect x="184" y="132" width="40" height="30" rx="12" fill="#8d6be6"/></g><path d="M30 42 l8 -18 8 18 18 8 -18 8 -8 18 -8 -18 -18 -8Z" fill="#fff2a6"/><path d="M275 35 l6 -13 6 13 13 6 -13 6 -6 13 -6 -13 -13 -6Z" fill="#fff2a6"/></svg>`}
 ];
+
+/* 고해상도 게임 대표 아트: 오락기 카드의 기존 크기·배치·진입 동작은 유지 */
+const GAME_PREVIEW_ART={
+  aping:'aping',decorate:'decorate',mole:'mole',baseball:'baseball',rhythm:'rhythm',seastars:'seastars'
+};
+GAMES.forEach(g=>{const id=GAME_PREVIEW_ART[g.id];if(id)g.art='<svg viewBox="0 0 320 200" role="img" aria-label="'+g.name+' 대표 화면"><use href="assets/game-previews.svg#'+id+'"></use></svg>';});
+
 const progressText=(id,g)=>{
   if(id==='spot'&&g.st){const s=g.st.flat().reduce((a,b)=>a+b,0);return `스테이지 ${Math.min(10,(g.unl||0)+1)}, 별 ${s}개`}
   if(id==='bomb'&&g.lvl)return `${g.lvl}단계까지 열림`;
@@ -602,7 +610,7 @@ const progressText=(id,g)=>{
 };
 
 /* ================= 화면 ================= */
-function show(v){if(['hub','play','vsv','lobby'].includes(v)&&!gameAccessAllowed()){if(Store.me())denyGameAccess();v=Store.me()?'home':'who'}['hub','home','study','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+function show(v){if(['hub','play','vsv','lobby'].includes(v)&&!gameAccessAllowed()){if(Store.me())denyGameAccess();v=Store.me()?'home':'who'}['hub','home','study','admin-study','who','rec','play','vsv','lobby'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
 function render(){
   const p=Store.me();
   const tot=p?Object.values(p.games||{}).reduce((a,g)=>a+(g.time||0),0):0;
@@ -750,12 +758,9 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
   },
   back(){if(this.from==='home'){this.from=null;this.ph=null;show('home');renderHome();return}if(this.ph){$('adm').hidden=false;this.panel()}else this.open()},
   repPick(){
-    const ks=Object.keys(Store.profiles).filter(k=>stOf(k).mode),b=$('admBox');
-    const go=k=>{this.from='home';$('adm').hidden=true;Study.openReport(k)};
-    if(ks.length===1){go(ks[0]);return}
-    b.innerHTML=`<h3>누구의 학습 리포트를 볼까요?</h3>${ks.length?'':'<p style="font-size:15px;color:#7a5f45">공부방 모드가 켜진 아이가 없어요. 가족 계정 바꾸기에서 인우·아인이 모드를 골라 주세요.</p>'}<div class="mrows">${ks.map(k=>{const p=Store.profiles[k];return `<button type="button" class="mrep rp" data-k="${esc(k)}"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b><small>${MODE_NAME[stOf(k).mode][0]}</small></button>`}).join('')}</div><div class="acts"><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
-    $('admDone').onclick=()=>{$('adm').hidden=true;this.ph=null};
-    b.querySelectorAll('.rp').forEach(x=>x.onclick=()=>go(x.dataset.k))
+    this.from='home';
+    $('adm').hidden=true;
+    Study.openAdminReports();
   },
   panel(){
     if(Store.cur)this.setAuthed(Store.cur);
