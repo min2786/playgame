@@ -22,6 +22,7 @@ const CSS=[
 "@media(max-width:800px){.dcg-logo{font-size:16px}.dcg-title{font-size:17px}.dcg-head-btn{width:43px;border-radius:12px}.dcg-head-btn b{font-size:17px}.dcg-head-btn small{font-size:8px}.dcg-room{padding:3px;border-radius:12px}.dcg-room-label{font-size:12px}.dcg-category{font-size:11px;border-radius:12px}.dcg-item{border-radius:9px;border-width:2px}.dcg-item-label{font-size:8px}.dcg-object{border-radius:12px;border-width:2px}.dcg-footer-btn{font-size:15px}.dcg-footer-btn.gallery{font-size:10px}}",
 "@media(orientation:portrait) and (max-width:700px){.dcg-canvas{position:absolute;left:50%;top:50%;width:100dvh;height:100vw;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg)}.dcg-logo{font-size:15px}.dcg-title{font-size:17px}.dcg-header-actions{gap:4px}.dcg-head-btn{width:44px}.dcg-room-label{font-size:11px}.dcg-category{font-size:10px}.dcg-footer-btn{font-size:14px}.dcg-dialog{width:60%}}"
 ].join("\n");
+const REFERENCE_SKIN_CSS="\n.dcg{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;background:#b68ce9}\n.dcg-canvas{width:100%;height:100%;margin:0;aspect-ratio:16/9;position:relative;overflow:hidden}\n.dcg-reference{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0;pointer-events:none}\n.dcg-header,.dcg-rooms,.dcg-categories,.dcg-carousel,.dcg-arrow,.dcg-footer{display:none!important}\n.dcg-scene{position:absolute;inset:0;left:0;top:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:transparent;z-index:3;overflow:visible}\n.dcg-scene-bg,.dcg-guide{display:none!important}.dcg-scene:after{display:none}\n.dcg-slots{pointer-events:none}.dcg-slot{width:9.2%;height:9.2%;min-width:0;min-height:0;border:0;outline:0;border-radius:12px;background:transparent;box-shadow:none;transform:translate(-50%,-50%);text-shadow:none}\n.dcg-slot span{width:100%;height:100%;border:0;border-radius:12px;background:transparent;color:transparent;box-shadow:none;font-size:0}\n.dcg-slot:focus-visible{outline:3px solid #fff56c;outline-offset:2px}\n.dcg-slots:has(.dcg-slot.used){pointer-events:none}\n.dcg-objects{pointer-events:none;z-index:5}.dcg-object{width:8.3%;aspect-ratio:1;background:transparent;border:2px solid transparent;box-shadow:0 4px 12px #39204b55;pointer-events:auto;border-radius:18px;padding:2px}\n.dcg-object.selected{background:#fff3;border:2px solid #ffeb68}\n.dcg-object .dcg-sprite{filter:drop-shadow(0 5px 4px #30204455)}\n.dcg-object-tool{right:-16%;top:-16%}\n.dcg-hotspots{position:absolute;inset:0;z-index:12;pointer-events:none}\n.dcg-hot{position:absolute;border:0;border-radius:12px;background:transparent;padding:0;margin:0;pointer-events:auto;cursor:pointer;color:transparent}\n.dcg-hot:focus-visible{outline:3px solid #fff36a;outline-offset:1px;background:#fff2}\n.dcg-hot.room{left:.2%;width:13.7%;height:20.8%}\n.dcg-hot.room.r1{top:15.8%}.dcg-hot.room.r2{top:37.2%}.dcg-hot.room.r3{top:59.7%}\n.dcg-hot.top{top:.7%;height:9.2%;width:5.2%}\n.dcg-hot.undo{left:76.8%}.dcg-hot.clear{left:82.7%}.dcg-hot.help{left:88.7%}.dcg-hot.settings{left:94.4%}\n.dcg-hot.category{top:63.4%;height:7.2%;width:9.2%}\n.dcg-hot.category.c0{left:21.5%}.dcg-hot.category.c1{left:30.3%}.dcg-hot.category.c2{left:39.2%}.dcg-hot.category.c3{left:48.0%}.dcg-hot.category.c4{left:56.8%}.dcg-hot.category.c5{left:65.6%}.dcg-hot.category.c6{left:74.4%}\n.dcg-hot.item{top:70.3%;height:15%;width:8.15%}\n.dcg-hot.item.i0{left:19.1%}.dcg-hot.item.i1{left:27.8%}.dcg-hot.item.i2{left:36.45%}.dcg-hot.item.i3{left:45.1%}.dcg-hot.item.i4{left:53.75%}.dcg-hot.item.i5{left:62.4%}.dcg-hot.item.i6{left:71.05%}.dcg-hot.item.i7{left:79.7%}.dcg-hot.item.i8{left:88.35%}.dcg-hot.item.i9{left:96.9%;width:2.8%}\n.dcg-hot.arrow{top:72.8%;height:10.5%;width:3.5%}.dcg-hot.arrow.left{left:15.2%}.dcg-hot.arrow.right{right:.6%}\n.dcg-hot.gallery{left:7.5%;top:86.2%;width:15%;height:12%}\n.dcg-hot.rooms{left:26%;top:86.2%;width:24%;height:12%}\n.dcg-hot.save{left:49%;top:86.2%;width:24%;height:12%}\n.dcg-hot.score{right:3%;top:86.2%;width:17%;height:12%}\n";
 const REFERENCE_CSS="\n.dcg{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(ellipse at 50% 20%,#fff6ff,#b99bed)}\n.dcg-canvas{width:100%;height:100%;margin:0;aspect-ratio:16/9}\n.dcg-header-actions{gap:clamp(3px,.45vw,8px)}\n.dcg-head-btn{width:clamp(37px,4.4vw,70px);border-radius:clamp(10px,1.1vw,18px)}\n.dcg-head-btn small{white-space:nowrap}\n.dcg-logo{font-size:clamp(14px,1.9vw,29px);border-radius:18px}\n.dcg-title{font-size:clamp(14px,2vw,30px)}\n.dcg-rooms{gap:1.6%}\n.dcg-room{border-radius:clamp(9px,1.1vw,19px);padding:3px}\n.dcg-room-label{font-size:clamp(10px,1.2vw,19px)}\n.dcg-scene{border-radius:clamp(10px,1vw,18px)}\n.dcg-categories{left:21.3%;width:64.8%;gap:.42%}\n.dcg-category{font-size:clamp(8px,1.05vw,16px);border-radius:14px 14px 10px 10px}\n.dcg-carousel{grid-template-columns:repeat(10,minmax(0,1fr));gap:.45%;padding:4px .9%}\n.dcg-item{border-radius:clamp(8px,.9vw,15px);padding:2px;border-width:2px}\n.dcg-item-icon svg{width:95%;height:95%}\n.dcg-item-label{font-size:clamp(7px,.68vw,10px)}\n.dcg-arrow{border-radius:10px}\n.dcg-footer-btn{font-size:clamp(11px,1.55vw,24px)}\n.dcg-footer-btn.gallery{left:7.3%}\n.dcg-score{font-size:clamp(9px,1vw,16px)}\n.dcg-object{background:transparent;border:2px solid #fff9;box-shadow:0 4px 9px #3b235633}\n.dcg-object.selected{background:#fff3}\n.dcg-object .dcg-sprite{filter:drop-shadow(0 5px 5px #2e1a3d55)}\n@media(max-width:800px){.dcg-title{font-size:16px}.dcg-logo{font-size:14px}.dcg-categories{gap:2px}.dcg-category{font-size:9px}.dcg-carousel{gap:3px}.dcg-item-label{font-size:7px}.dcg-score{font-size:8px}.dcg-footer-btn{font-size:13px}}\n";
 const ROOMS=[
  {id:"room",name:"내 방",icon:"🛏️"},
@@ -51,7 +52,7 @@ const ITEMS=[
  {id:"bowl",name:"간식 그릇",icon:"bowl",cat:"furniture",points:16}
 ];
 const CATS=[["all","▦ 전체"],["furniture","▣ 가구"],["decor","✦ 장식"],["plants","❀ 식물"],["animals","♧ 동물"],["lights","♜ 조명"],["special","◇ 특수"]];
-const SLOTS=[{x:34,y:49},{x:35,y:77},{x:61,y:78},{x:86,y:49},{x:87,y:76}];
+const SLOTS=[{x:38,y:41},{x:73,y:41},{x:38,y:54},{x:77,y:54},{x:54,y:56}];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svgIcon=id=>'<svg viewBox="0 0 160 160" aria-hidden="true"><use href="assets/decorate-items.svg#'+id+'"></use></svg>';
 function mount(el,api){
@@ -72,6 +73,8 @@ function mount(el,api){
  let score=Number(old.score)||0, saved=Array.isArray(old.savedDesigns)?old.savedDesigns.slice():[];
  let category="all",carouselPage=0,selectedItem=null,selectedId=null,undo=[],toastTimer=0,drag=null,modalState=null;
  const canvasHTML='<div class="dcg"><div class="dcg-canvas">'+
+  '<img class="dcg-reference" src="assets/decor-reference-ui.webp" alt="">'+
+  '<div class="dcg-hotspots" data-k="hotspots"></div>'+
   '<header class="dcg-header"><div class="dcg-logo"><span class="bow">✿</span> 꼬마꾸미기 공방</div><div class="dcg-title" data-k="title">비밀 정원 꾸미기</div><div class="dcg-header-actions"><button class="dcg-head-btn" data-a="undo"><b>↶</b><small>되돌리기</small></button><button class="dcg-head-btn" data-a="clear"><b>▤</b><small>치우기</small></button><button class="dcg-head-btn" data-a="help"><b>?</b><small>도움말</small></button><button class="dcg-head-btn" data-a="settings"><b>⚙</b><small>설정</small></button></div></header>'+
   '<aside class="dcg-rooms" data-k="rooms"></aside>'+
   '<section class="dcg-scene" data-k="scene"><div class="dcg-scene-bg" data-k="bg"></div><div class="dcg-slots" data-k="slots"></div><div class="dcg-objects" data-k="objects"></div><div class="dcg-guide" data-k="guide"></div></section>'+
@@ -118,7 +121,28 @@ function mount(el,api){
   const visible=list.slice(carouselPage*10,carouselPage*10+10);
   carouselEl.innerHTML=visible.map(it=>'<button class="dcg-item" data-a="item" data-id="'+it.id+'" aria-pressed="'+(selectedItem===it.id)+'"><span class="dcg-item-icon">'+sprite(it.icon)+'</span><small class="dcg-item-label">'+it.name+'</small></button>').join("");
  }
- function renderAll(){renderRooms();renderBg();renderSlots();renderObjects();renderCategories();renderCarousel();displayScore()}
+ function renderHotspots(){
+  const cat=CATS.map((c,i)=>'<button class="dcg-hot category c'+i+'" data-a="category" data-id="'+c[0]+'" aria-label="'+c[1]+'"></button>').join("");
+  const first=ITEMS.filter(x=>category==="all"||x.cat===category);
+  const pageItems=first.slice(carouselPage*10,carouselPage*10+10);
+  const items=Array.from({length:10},(_,i)=>{const it=pageItems[i];return it?'<button class="dcg-hot item i'+i+'" data-a="item" data-id="'+it.id+'" aria-label="'+esc(it.name)+'"></button>':''}).join("");
+  hotspotsEl.innerHTML=
+   '<button class="dcg-hot top undo" data-a="undo" aria-label="되돌리기"></button>'+
+   '<button class="dcg-hot top clear" data-a="clear" aria-label="치우기"></button>'+
+   '<button class="dcg-hot top help" data-a="help" aria-label="도움말"></button>'+
+   '<button class="dcg-hot top settings" data-a="settings" aria-label="설정"></button>'+
+   '<button class="dcg-hot room r1" data-a="room" data-id="room" aria-label="내 방"></button>'+
+   '<button class="dcg-hot room r2" data-a="room" data-id="garden" aria-label="비밀 정원"></button>'+
+   '<button class="dcg-hot room r3" data-a="room" data-id="pet" aria-label="펫 하우스"></button>'+
+   cat+items+
+   '<button class="dcg-hot arrow left" data-a="prev" aria-label="이전 소품"></button>'+
+   '<button class="dcg-hot arrow right" data-a="next" aria-label="다음 소품"></button>'+
+   '<button class="dcg-hot gallery" data-a="gallery" aria-label="내 작품함"></button>'+
+   '<button class="dcg-hot rooms" data-a="rooms" aria-label="다른 공간"></button>'+
+   '<button class="dcg-hot save" data-a="save" aria-label="작품 저장"></button>'+
+   '<button class="dcg-hot score" data-a="score-info" aria-label="꾸미기 점수"></button>';
+ }
+ function renderAll(){renderRooms();renderBg();renderSlots();renderObjects();renderCategories();renderCarousel();renderHotspots();displayScore()}
  function point(e){
   const r=scene.getBoundingClientRect();
   const portrait=window.matchMedia&&window.matchMedia("(orientation:portrait) and (max-width:700px)").matches;
@@ -166,7 +190,7 @@ function mount(el,api){
   if(b){
    const a=b.dataset.a;
    if(a==="room"){useTheme(b.dataset.id);return}
-   if(a==="category"){category=b.dataset.id;carouselPage=0;selectedItem=null;renderCategories();renderCarousel();return}
+   if(a==="category"){category=b.dataset.id;carouselPage=0;selectedItem=null;renderCategories();renderCarousel();renderHotspots();return}
    if(a==="item"){selectedItem=selectedItem===b.dataset.id?null:b.dataset.id;selectedId=null;renderCarousel();renderObjects();notify(selectedItem?"꾸밀 자리를 눌러 소품을 놓아 보세요.":"소품 선택을 취소했어요.");return}
    if(a==="slot"){if(!selectedItem){notify("먼저 아래에서 소품을 골라 주세요.");return}place(selectedItem,Number(b.dataset.x),Number(b.dataset.y));return}
    if(a==="undo"){undoAction();return}
@@ -180,8 +204,9 @@ function mount(el,api){
    if(a==="close-dialog"){closeDialog();return}
    if(a==="clear-all-yes"){pushUndo();placements.splice(0,placements.length);selectedId=null;persist();renderAll();closeDialog();notify("현재 공간을 비웠어요.");return}
    if(a==="load-gallery"){const s=saved[Number(b.dataset.index)];if(s){pushUndo();room=s.theme;designs[room]=clone(s.placements);placements=designs[room];selectedId=null;selectedItem=null;category="all";persist();renderAll();closeDialog();notify("저장한 작품을 불러왔어요.")}return}
-   if(a==="rooms"){notify("왼쪽의 공간 카드를 눌러 이동해 보세요.");return}
-   if(a==="prev"||a==="next"){const list=ITEMS.filter(x=>category==="all"||x.cat===category),pages=Math.max(1,Math.ceil(list.length/10));carouselPage=(carouselPage+(a==="next"?1:-1)+pages)%pages;renderCarousel();return}
+   if(a==="rooms"){openDialog("공간을 선택해 주세요","꾸미고 싶은 공간을 왼쪽에서 골라 보세요.",[{a:"close-dialog",label:"확인"}]);return}
+   if(a==="score-info"){notify("꾸미기 활동으로 점수를 모아 보세요!");return}
+   if(a==="prev"||a==="next"){const list=ITEMS.filter(x=>category==="all"||x.cat===category),pages=Math.max(1,Math.ceil(list.length/10));carouselPage=(carouselPage+(a==="next"?1:-1)+pages)%pages;renderCarousel();renderHotspots();return}
   }
   const obj=e.target.closest(".dcg-object");
   if(obj){selectedId=obj.dataset.object;selectedItem=null;renderObjects();renderCarousel();return}
