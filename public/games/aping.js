@@ -121,7 +121,31 @@ const DECOS = [['o_tree', 'o_tree2', 'o_bush', 'o_ball1', 'o_ball2', 'o_sign', '
 const ITEMS = { i_star: '별', i_heart: '하트', i_crown: '왕관', i_wing: '날개', i_potion: '물약', i_bag: '금화', i_chest: '보물상자', i_gem: '보석', i_shield: '방패', i_watch: '시계', i_magnet: '자석', i_badge: '날개 배지' };
 const DECO_H = { o_tree: 128, o_tree2: 122, o_lamp: 112, o_banner: 96, o_banner2: 96, o_sign: 74, o_bush: 56, o_ball1: 76, o_ball2: 70, o_bench: 34, o_fence: 50, o_fountain: 88, o_pillar: 96, o_arch: 118, o_ctree: 80, o_crys1: 62, o_crys2: 58, o_portal: 100, o_flowers: 40 };
 let atlasImg = null, bgImg = null, animImg = null, enemyImg = null;
-const loadP = Promise.all([['assets/ap-atlas.webp?v=21', i => atlasImg = i], ['assets/ap-bg.webp?v=21', i => bgImg = i], ['assets/ap-anim.webp?v=21', i => animImg = i], ['assets/ap-enemy.webp?v=21', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(im); res(true); }; im.onerror = () => res(false); im.src = src; })));
+/* 스프라이트 가장자리의 반투명 픽셀에 주변 불투명 픽셀의 색을 확장해
+   투명 배경에서 생기는 검정/흰색 헤일로를 줄입니다. 알파값은 보존합니다. */
+function bleedAlphaEdges(img) {
+  try {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const cx = canvas.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0);
+    const frame = cx.getImageData(0, 0, w, h), src = frame.data, out = new Uint8ClampedArray(src);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = (y * w + x) * 4, alpha = src[i + 3];
+      if (alpha === 255) continue;
+      let near = -1, best = 99;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const j = ((y + dy) * w + x + dx) * 4, a = src[j + 3];
+        if (a > 220) { const d = dx * dx + dy * dy; if (d < best) { best = d; near = j; } }
+      }
+      if (near >= 0) { out[i] = src[near]; out[i + 1] = src[near + 1]; out[i + 2] = src[near + 2]; }
+    }
+    frame.data.set(out); cx.putImageData(frame, 0, 0);
+    return canvas;
+  } catch (e) { return img; }
+}
+const loadP = Promise.all([['assets/ap-atlas.webp?v=21', i => atlasImg = i], ['assets/ap-bg.webp?v=21', i => bgImg = i], ['assets/ap-anim.webp?v=21', i => animImg = i], ['assets/ap-enemy.webp?v=21', i => enemyImg = i]].map(([src, set]) => new Promise(res => { const im = new Image(); im.onload = () => { set(src.includes('ap-bg') ? im : bleedAlphaEdges(im)); res(true); }; im.onerror = () => res(false); im.src = src; })));
 
 /* 친구 위치: 받은 위치를 0.12초 늦게 이어 그려서 끊김 없이 */
 function snapPush(m, x, y) { const b = m.buf || (m.buf = []), now = performance.now(); b.push({ at: now, x, y }); if (b.length > 8) b.shift(); }
