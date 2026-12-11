@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const A = "games/assets/memory/";
-const IMG = n => A + n + ".webp?v=4";
+const IMG = n => A + n + ".webp?v=5";
 const CSS = [
 ".mp{position:absolute;inset:0;overflow:hidden;container-type:size;font-family:Jua,sans-serif;color:#3d2a6e;user-select:none;-webkit-user-select:none;background:#8fd3ff url('" + IMG("bg") + "') center/cover no-repeat}",
 ".mp [hidden]{display:none!important}",
@@ -36,7 +36,10 @@ const CSS = [
 ".mp-diff[aria-pressed=true]:after{content:'✓';position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;background:#3fcf7a;color:#fff;font-size:17px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}",
 ".mp-mode-tag{position:absolute;left:50%;top:-15px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#8a4fd8;border-radius:12px;padding:3px 12px;font-size:clamp(12px,2.4cqh,16px);box-shadow:0 3px 0 #d9c8ff;z-index:4}",
 /* 세로 화면 배치 */
+".mp-ib{position:relative}.mp-ib .pr{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;opacity:0}.mp-ib:active .pr{opacity:1}.mp-ib:active img:not(.pr){opacity:0}",
+".mp-pet{position:absolute;bottom:14cqh;height:min(21cqh,16cqw);z-index:2;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(40,60,40,.22));animation:mp-bob 2.2s ease-in-out infinite}.mp-pet.bunny{left:max(20cqw,calc(7cqw + 22cqh))}.mp-pet.cat{right:max(20cqw,calc(7cqw + 22cqh));animation-delay:.7s}",
 "@container (max-aspect-ratio: 1/1){",
+" .mp-pet{display:none}",
 " .mp-col{top:9cqh;width:82cqw;gap:1.1cqh}",
 " .mp-logo-img{max-height:22cqh}",
 " .mp-start-btn{width:72%}.mp-sub-btn{width:58%}",
@@ -163,12 +166,13 @@ function mount(el, api) {
       '<div class="mp-topbar"><div class="mp-starbar" title="최고 점수" aria-label="최고 점수 ' + best + '"><span>' + best + '</span></div></div>' +
       '<img class="mp-char boy" src="' + IMG("boy") + '" alt="">' +
       '<img class="mp-char girl" src="' + IMG("girl") + '" alt="">' +
+      '<img class="mp-pet bunny" src="' + IMG("bunny") + '" alt=""><img class="mp-pet cat" src="' + IMG("cat") + '" alt="">' +
       '<div class="mp-col">' +
         '<img class="mp-logo-img" src="' + IMG("logo") + '" alt="메모리팡">' +
-        '<button class="mp-ib mp-start-btn" type="button" data-a="start"><img src="' + IMG("btn_start") + '" alt="게임 시작"></button>' +
-        '<button class="mp-ib mp-sub-btn" type="button" data-a="stage"><img src="' + IMG("btn_stage") + '" alt="스테이지 선택"></button>' +
-        '<button class="mp-ib mp-sub-btn" type="button" data-a="challenge"><img src="' + IMG("btn_challenge") + '" alt="도전 모드"></button>' +
-        '<button class="mp-ib mp-sub-btn" type="button" data-a="records"><img src="' + IMG("btn_records") + '" alt="기록 보기"></button>' +
+        '<button class="mp-ib mp-start-btn" type="button" data-a="start"><img src="' + IMG("btn_start") + '" alt="게임 시작"><img class="pr" src="' + IMG("btn_start_p") + '" alt=""></button>' +
+        '<button class="mp-ib mp-sub-btn" type="button" data-a="stage"><img src="' + IMG("btn_stage") + '" alt="스테이지 선택"><img class="pr" src="' + IMG("btn_stage_p") + '" alt=""></button>' +
+        '<button class="mp-ib mp-sub-btn" type="button" data-a="challenge"><img src="' + IMG("btn_challenge") + '" alt="도전 모드"><img class="pr" src="' + IMG("btn_challenge_p") + '" alt=""></button>' +
+        '<button class="mp-ib mp-sub-btn" type="button" data-a="records"><img src="' + IMG("btn_records") + '" alt="기록 보기"><img class="pr" src="' + IMG("btn_records_p") + '" alt=""></button>' +
       '</div>' +
       '<div class="mp-tray" role="group" aria-label="난이도"><span class="mp-mode-tag">' + tag + '</span>' +
         DIFFS.map((d, i) => '<button class="mp-diff" type="button" data-a="diff" data-i="' + i + '" aria-pressed="' + (i === diffIdx) + '"><img src="' + IMG(d.img) + '" alt="' + d.n + ' ' + d.cols + '×' + d.rows + '"></button>').join("") +

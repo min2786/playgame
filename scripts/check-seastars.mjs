@@ -168,14 +168,14 @@ try {
   rmSync(memoryTempDir, { recursive: true, force: true });
 }
 const memoryChecks = [
-  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261211-mp2') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
+  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261211-mp3') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
   ['Memory Pop V2 offers asset difficulties 4x3, 4x4, 5x4 and 6x4', memory.includes("cols:4, rows:3") && memory.includes("cols:4, rows:4") && memory.includes("cols:5, rows:4") && memory.includes("cols:6, rows:4")],
   ['Memory Pop supports solo and alternating two-player turns', memory.includes('번갈아 뒤집기') && memory.includes('if (players === 2) turn = 1 - turn')],
   ['Memory Pop can pause and resume and has an optional timed challenge mode', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs') && memory.includes('startGame("challenge")')],
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && memory.includes('challengeBest') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
   ['Memory Pop V2 uses the illustrated asset kit, 3D flip cards and a responsive board', ['bg','logo','boy','girl','btn_start','btn_stage','btn_challenge','btn_records','card_back'].every(n => memory.includes('IMG("' + n + '")') && existsSync(join(root, 'public/games/assets/memory/' + n + '.webp'))) && ['diff_easy','diff_normal','diff_hard','diff_challenge'].every(n => memory.includes('img:"' + n + '"') && existsSync(join(root, 'public/games/assets/memory/' + n + '.webp'))) && memory.includes('perspective:700px') && memory.includes('container-type:size') && memory.includes('function layoutBoard()')],
   ['Memory Pop stylesheet joins into real CSS lines', memory.includes('].join("\\n");')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v206') && sw.includes('games/memory.js?v=20261211-mp2')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v207') && sw.includes('games/memory.js?v=20261211-mp3')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -277,7 +277,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object)||isThemeDrivenMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v206') && ['games/memory.js?v=20261211-mp2','games/chef.js?v=20261210-3','games/decorate.js?v=20261211-dress1','games/racer.js?v=20261211-kr2'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v207') && ['games/memory.js?v=20261211-mp3','games/chef.js?v=20261210-3','games/decorate.js?v=20261211-dress1','games/racer.js?v=20261211-kr2'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
