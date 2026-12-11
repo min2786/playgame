@@ -56,7 +56,7 @@ const SLOTS=[{x:38,y:41},{x:73,y:41},{x:38,y:54},{x:77,y:54},{x:54,y:56}];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const svgIcon=id=>'<svg viewBox="0 0 160 160" aria-hidden="true"><use href="assets/decorate-items.svg#'+id+'"></use></svg>';
 function mount(el,api){
- let st=document.getElementById("dcg-css");if(!st){st=document.createElement("style");st.id="dcg-css";document.head.appendChild(st)}st.textContent=CSS+"\n"+REFERENCE_SKIN_CSS+"\n"+REFERENCE_CSS+"\n.dcg-hot[aria-pressed=true]{background:#ffe36b33;box-shadow:inset 0 0 0 3px #ffe45c}";
+ let st=document.getElementById("dcg-css");if(!st){st=document.createElement("style");st.id="dcg-css";document.head.appendChild(st)}st.textContent=CSS+"\n"+REFERENCE_SKIN_CSS+"\n"+REFERENCE_CSS+"\n.dcg-hot[aria-pressed=true]{background:#ffe36b33;box-shadow:inset 0 0 0 3px #ffe45c}.dcg-dress-btn{position:absolute;z-index:30;left:24.6%;top:3.4%;width:11.2%;height:8.4%;display:flex;align-items:center;justify-content:center;gap:4%;padding:0;border:3px solid #fff;border-radius:999px;background:linear-gradient(180deg,#ff9bd2,#e05aa8);color:#fff;font-family:Jua,sans-serif;font-size:2.4cqh;cursor:pointer;box-shadow:0 4px 0 #a8357a,0 6px 14px rgba(150,40,110,.35);animation:dcgDressPulse 1.8s ease-in-out infinite}.dcg-dress-btn b{font-family:system-ui,sans-serif;font-size:3.6cqh;font-weight:400}.dcg-dress-btn span{-webkit-text-stroke:3px #a8357a;paint-order:stroke fill;white-space:nowrap;font-size:3.1cqh}.dcg-dress-btn i{position:absolute;right:-6%;top:-28%;font-style:normal;font-size:1.7cqh;padding:1px 6px;border-radius:99px;background:#ffe14f;color:#a14a00;border:2px solid #fff}.dcg-dress-btn:active{transform:translateY(2px)}@keyframes dcgDressPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}";
  const old=api.data("decorate")||{};
  let room=ROOMS.some(x=>x.id===old.theme)?old.theme:"garden";
  let designs=JSON.parse(JSON.stringify(old.worldDesigns||old.design||{}));
@@ -75,6 +75,7 @@ function mount(el,api){
  const canvasHTML='<div class="dcg"><div class="dcg-canvas">'+
   '<img class="dcg-reference" src="assets/decor-reference-ui.webp" alt="">'+
   '<div class="dcg-hotspots" data-k="hotspots"></div>'+
+  '<button class="dcg-dress-btn" data-a="dressup" aria-label="옷 입히기"><b>👗</b><span>옷 입히기</span><i>NEW</i></button>'+
   '<header class="dcg-header"><div class="dcg-logo"><span class="bow">✿</span> 꼬마꾸미기 공방</div><div class="dcg-title" data-k="title">비밀 정원 꾸미기</div><div class="dcg-header-actions"><button class="dcg-head-btn" data-a="undo"><b>↶</b><small>되돌리기</small></button><button class="dcg-head-btn" data-a="clear"><b>▤</b><small>치우기</small></button><button class="dcg-head-btn" data-a="help"><b>?</b><small>도움말</small></button><button class="dcg-head-btn" data-a="settings"><b>⚙</b><small>설정</small></button></div></header>'+
   '<aside class="dcg-rooms" data-k="rooms"></aside>'+
   '<section class="dcg-scene" data-k="scene"><div class="dcg-scene-bg" data-k="bg"></div><div class="dcg-slots" data-k="slots"></div><div class="dcg-objects" data-k="objects"></div><div class="dcg-guide" data-k="guide"></div></section>'+
@@ -189,6 +190,7 @@ function mount(el,api){
   const b=e.target.closest("button[data-a]");
   if(b){
    const a=b.dataset.a;
+   if(a==="dressup"){if(window.ChoiDressup)window.ChoiDressup.open(el,api);else notify("옷 입히기를 불러오는 중이에요.");return}
    if(a==="room"){useTheme(b.dataset.id);return}
    if(a==="category"){category=b.dataset.id;carouselPage=0;selectedItem=null;renderCategories();renderCarousel();renderHotspots();return}
    if(a==="item"){selectedItem=selectedItem===b.dataset.id?null:b.dataset.id;selectedId=null;renderCarousel();renderObjects();renderHotspots();notify(selectedItem?"꾸밀 자리를 눌러 소품을 놓아 보세요.":"소품 선택을 취소했어요.");return}
