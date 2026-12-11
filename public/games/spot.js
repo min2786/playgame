@@ -9,8 +9,9 @@ let CSS = `
 .sp .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
 .sp .total{background:#fff;border:1px solid #e5dcfa;border-radius:999px;padding:6px 16px;font-size:20px;white-space:nowrap;box-shadow:0 3px 12px #7460a51a}
 .sp .total b{color:#e39b00;font-weight:400}
-.sp .lead{margin:8px 0 16px;font-size:17px;color:#817493}
-.sp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.sp .lead{margin:8px 0 16px;font-size:17px;color:#817493;word-break:keep-all}
+.sp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+@media(max-width:520px){.sp .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp .card .info{padding:7px 9px 10px}.sp .nm{font-size:18px}.sp .num{font-size:13px}}
 .sp .card{font:inherit;color:inherit;text-align:left;border:1px solid #e8def8;padding:0;background:#fff;border-radius:22px;overflow:hidden;cursor:pointer;box-shadow:0 5px 18px #64518c18;display:flex;flex-direction:column}
 .sp .card svg{display:block;width:100%;height:auto;aspect-ratio:3/2}
 .sp .card .info{padding:8px 12px 12px;display:grid;gap:2px}
@@ -19,9 +20,12 @@ let CSS = `
 .sp .nm{font-size:21px}
 .sp .age{font-size:14px;background:#eee8ff;color:#7154a8;border-radius:999px;padding:2px 10px;white-space:nowrap;justify-self:start}.sp .difficulty{font-size:14px;color:#e3a52e;white-space:nowrap}.sp .difficulty b{color:#8c70c2;font-weight:400}
 .sp .mini{display:flex;gap:2px}.sp .mini svg{width:20px;height:20px;aspect-ratio:auto}
-.sp .card.lock{cursor:not-allowed}.sp .card.lock svg.th{filter:grayscale(1) brightness(.7)}
-.sp .lk{position:relative}.sp .lk::after{content:"잠김";position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 10px;font-size:14px}
-.sp .card.cur{outline:3px solid #b69be9;outline-offset:-3px}
+.sp .card{position:relative}.sp .card.lock{cursor:not-allowed;background:#f7f4fc}.sp .card.lock svg.th{filter:grayscale(.85) brightness(1.02) blur(1.2px);opacity:.55}.sp .card.lock .nm{color:#a89bbd}
+.sp .lk{position:relative}.sp .lockbadge{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#6c5a8c;font-size:13px;text-align:center;padding:0 8px;word-break:keep-all}.sp .lockbadge i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 10px #5a468033}.sp .lockbadge svg{width:22px!important;height:22px!important;aspect-ratio:auto!important}
+.sp .lvl{font-size:13px;border-radius:999px;padding:2px 9px;white-space:nowrap}.sp .lvl.l1{background:#dff7e8;color:#23874f}.sp .lvl.l2{background:#fff1d1;color:#a8670a}.sp .lvl.l3{background:#ffe0e6;color:#c2334f}
+.sp .earned{display:flex;align-items:center;gap:2px}.sp .earned svg{width:24px;height:24px;aspect-ratio:auto;color:#cbbfe0}.sp .earned small{margin-left:4px;font-size:13px;color:#9a8cb3}
+.sp .ribbon{position:absolute;top:10px;left:-4px;background:#ff7a59;color:#fff;font-size:14px;padding:3px 12px 3px 10px;border-radius:0 999px 999px 0;box-shadow:0 3px 8px #ff7a5955;z-index:1}
+.sp .card.cur{outline:4px solid #ff9c7d;outline-offset:-4px;box-shadow:0 8px 22px #ff7a5933}
 .sp .btn{font:inherit;font-size:18px;border:1px solid #e5dcfa;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;background:#fff;color:#554471;box-shadow:0 3px 10px #64518c18;white-space:nowrap}
 .sp .btn:disabled{opacity:.45;cursor:default}
 .sp .gtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:8px}
@@ -300,12 +304,13 @@ function scene(list,P,T,lite){
 /* ---------- 게임장 연결 ---------- */
 
 
+CSS += "\n/* 스테이지 지도: 좁은 화면 2열 (앞선 규칙보다 우선) */\n@media(max-width:560px){.sp .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sp .card .info{padding:7px 9px 10px}.sp .nm{font-size:17px}.sp .lockbadge{font-size:11px}.sp .earned svg{width:20px;height:20px}}";
 function mount(el, api, vs) {
   if (!document.getElementById('sp-css')) { const s = document.createElement('style'); s.id = 'sp-css'; s.textContent = CSS; document.head.appendChild(s); }
   el.innerHTML = `<div class="sp">
   <div class="screen" data-v="map">
     <div class="top"><div class="brandmark"><svg class="mascot" viewBox="0 0 100 100" aria-label="별구름 마스코트" role="img"><defs><linearGradient id="spM" x2="0" y2="1"><stop stop-color="#ffd8f0"/><stop offset="1" stop-color="#f28dc9"/></linearGradient></defs><path d="M50 5l8 14 16-2-5 15 12 10-15 5-2 16-14-8-14 8-2-16-15-5 12-10-5-15 16 2z" fill="#ffd85e" stroke="#e7a92f" stroke-width="3"/><path d="M18 48Q8 32 22 28Q29 13 43 23Q57 9 68 25Q91 20 88 42Q98 57 79 66Q72 88 52 80Q29 91 22 72Q5 65 18 48Z" fill="url(#spM)" stroke="#df75b5" stroke-width="3"/><ellipse cx="38" cy="53" rx="7" ry="10" fill="#61345f"/><ellipse cx="65" cy="53" rx="7" ry="10" fill="#61345f"/><circle cx="40" cy="50" r="2.5" fill="#fff"/><circle cx="67" cy="50" r="2.5" fill="#fff"/><path d="M47 64Q52 70 58 64" fill="none" stroke="#b94e89" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="61" r="5" fill="#ff9bbd"/><circle cx="78" cy="61" r="5" fill="#ff9bbd"/></svg><h1>별구름의 틀린그림 대모험</h1></div><div class="total" data-k="total"></div></div>
-    <p class="lead">총 17개 스테이지 · 각 스테이지마다 다른 그림 3개를 시간 제한 없이 즐겨요!</p>
+    <p class="lead">17개 스테이지 · 스테이지마다 그림 3장 · 시간 제한 없이 천천히 찾아요!</p>
     <div class="grid" data-k="grid"></div>
   </div>
   <div class="screen" data-v="game" hidden>
@@ -342,7 +347,9 @@ function mount(el, api, vs) {
     K('total').innerHTML = `<b>★</b> ${totalStars()} / 153`;
     K('grid').innerHTML = TH.map((T, i) => {
       const lk = !open(i), st = save.st[i], sum = st.reduce((a, b) => a + b, 0);
-      return `<button class="card${lk ? ' lock' : ''}${i === save.u ? ' cur' : ''}" data-s="${i}" ${lk ? 'disabled aria-disabled="true"' : ''} aria-label="스테이지 ${i + 1} ${T.n} ${AGE[i]}${lk ? ' 잠김' : ''}"><div class="${lk ? 'lk' : ''}"><svg class="th" viewBox="0 0 600 400" aria-hidden="true">${thumbs[i]}</svg></div><div class="info"><div class="row"><span class="num">스테이지 ${i + 1}</span><span class="mini">${st.map(v => starI(v > 0)).join('')}</span></div><span class="nm">${T.n}</span><div class="row"><span class="age">${AGE[i]}</span><span class="difficulty">${'★'.repeat(T.level)}<b>${'☆'.repeat(3-T.level)}</b></span></div></div></button>`;
+      const LV = ['', '쉬움', '보통', '어려움'][T.level] || '보통';
+      const lockSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a62a8" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#efe8fb"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+      return `<button class="card${lk ? ' lock' : ''}${i === save.u ? ' cur' : ''}" data-s="${i}" ${lk ? 'disabled aria-disabled="true"' : ''} aria-label="스테이지 ${i + 1} ${T.n} 난이도 ${LV} 별 ${sum}개${lk ? ' 잠김' : ''}">${i === save.u && !lk ? '<span class="ribbon">이어하기</span>' : ''}<div class="lk"><svg class="th" viewBox="0 0 600 400" aria-hidden="true">${thumbs[i]}</svg>${lk ? `<span class="lockbadge"><i>${lockSvg}</i>스테이지 ${i}${[2,4,5,9].includes(i % 10) ? '를' : '을'} 깨면 열려요</span>` : ''}</div><div class="info"><div class="row"><span class="num">스테이지 ${i + 1}</span><span class="lvl l${T.level}">${LV}</span></div><span class="nm">${T.n}</span><div class="row"><span class="earned">${st.map(v => starI(v > 0)).join('')}<small>그림 ${st.filter(v => v > 0).length}/3</small></span></div></div></button>`;
     }).join('');
   }
   const show = v => { root.querySelectorAll('.screen').forEach(x => x.hidden = x.dataset.v !== v); root.scrollTop = 0; };
