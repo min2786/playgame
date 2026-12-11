@@ -4,7 +4,7 @@
 (() => {
 'use strict';
 const A = "games/assets/memory/";
-const IMG = n => A + n + ".webp?v=3";
+const IMG = n => A + n + ".webp?v=4";
 const CSS = [
 ".mp{position:absolute;inset:0;overflow:hidden;container-type:size;font-family:Jua,sans-serif;color:#3d2a6e;user-select:none;-webkit-user-select:none;background:#8fd3ff url('" + IMG("bg") + "') center/cover no-repeat}",
 ".mp [hidden]{display:none!important}",
