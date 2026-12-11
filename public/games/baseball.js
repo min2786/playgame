@@ -3,7 +3,7 @@
 const CSS = `
 html[data-game=baseball] #play .pbar{display:none}
 html[data-game=baseball] #play{background:#0d1b3d}
-.bb{position:absolute;left:0;top:0;overflow:hidden;background:#0d1b3d;font-family:Jua,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;--u:3.6px}
+.bb{-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light;-webkit-tap-highlight-color:transparent;position:absolute;left:0;top:0;overflow:hidden;background:#0d1b3d;font-family:Jua,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;--u:3.6px}
 .bb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .bb [hidden]{display:none!important}
 .bb button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
@@ -76,7 +76,7 @@ html[data-game=baseball] #play{background:#0d1b3d}
 .bb .rt svg{width:44%;height:44%}
 .bb .msg{position:absolute;left:50%;top:calc(var(--u)*3);transform:translateX(-50%);font-size:calc(var(--u)*4.2);padding:calc(var(--u)*.8) calc(var(--u)*3.6);border-radius:999px;background:rgba(10,24,60,.8);border:2px solid rgba(255,255,255,.35);opacity:0;transition:opacity .2s;white-space:nowrap}
 .bb .msg.on{opacity:1}
-.bb .rb{border:0;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;align-content:center;touch-action:none;position:absolute;pointer-events:auto}
+.bb .rb{-webkit-appearance:none;appearance:none;box-sizing:border-box;aspect-ratio:1/1;min-width:0;min-height:0;max-width:none;margin:0;border:0;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;align-content:center;touch-action:none;position:absolute;pointer-events:auto;overflow:hidden;color:#fff;font-family:inherit;line-height:1;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.rb span{white-space:nowrap}
 .bb .rb svg{width:50%;height:50%;display:block}
 .bb .rb span{font-size:calc(var(--u)*3.6);line-height:1;margin-top:calc(var(--u)*.3);text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .bb .rb:active{transform:scale(.93)}
