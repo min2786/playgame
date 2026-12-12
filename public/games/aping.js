@@ -305,6 +305,7 @@ function mount(el, api, vs) {
   function record() { if (score > 0 && !recorded) { recorded = true; api.result('aping', score, { lvl: unlocked, hero }); } }
   let recorded = false;
   function startStage(s) {
+    if (api.round && !api.round('스테이지 ' + s)) return; 
     stage = s; stageScore0 = score; recorded = false; buildStage(s); buildBg(THEME[s - 1]); gbul = [];
     if (CO) { CO.dead = false; CO.pend = {}; P.max = P.hp = [7, 5, 5, 4][CO.dif]; P.inv = 2; Object.values(CO.mates).forEach(m => { m.alive = true; m.x = m.tx = 200; m.buf = []; }); }
     hideMenu(); state = 'play'; last = 0; t = 0;

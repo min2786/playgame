@@ -257,6 +257,7 @@ function mountClassic(el, api, vs, opts = {}) {
   }
 
   function start() {
+    if (api.round && !api.round('새 판')) return; 
     grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
     bag = newBag(); nextT = take(); score = 0; lines = 0; level = 1; dropMs = 850; acc = 0; flash = null;
     ui(); over.hidden = true; state = 'play'; spawn(); draw();

@@ -160,6 +160,7 @@ function mount(el, api, vs) {
     else if (a === 'quit') api.exit();
   });
   function startLevel(l, seed) {
+    if (api.round && !api.round(l + '단계')) return; 
     L = l; C = vs ? (vs.multi ? Object.assign(cfg([3, 5, 7, 9][vs.dif ?? 1]), { dur: 45 }) : Object.assign(cfg(5), { dur: 45, rows: 3 })) : cfg(L);
     holes = holesFor(C.rows);
     plan = schedule(C, seed || (L * 7919 + Math.floor(Math.random() * 1e6)), holes);

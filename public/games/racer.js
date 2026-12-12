@@ -219,6 +219,7 @@ function mount(el,api){
   if(state==="menu"){ctx.fillStyle="rgba(8,21,66,.13)";ctx.fillRect(0,0,W,H);}
  }
  function start(keepChamp){
+   if (api.round && !api.round('코스')) return; 
   if(!keepChamp)champ=null;
   K("menu").hidden=true;K("sheet").hidden=true;
   state="count";countT=3.2;countShown=-1;lane=1;entities=[];effects=[];spawn=.75;distance=0;stars=0;lives=3;boost=0;boosts=1;roadOffset=0;elapsed=0;score=0;hitFlash=0;last=performance.now();

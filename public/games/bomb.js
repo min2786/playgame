@@ -276,6 +276,7 @@ function mount(el, api, vs) {
 
   function startRun(level) { runScore = 0; shields = 3; cracks = []; redrawCracks(); startLevel(level); }
   function startLevel(level) {
+    if (api.round && !api.round(level + '단계')) return; 
     L = level; cfg = P(L); bombs = []; hearts = []; parts = []; pops = []; thrown = 0; stopped = 0; score = 0;
     K('menu').hidden = true; state = 'play'; nextThrow = tNow + 1.6; throwAnim = -1; last = 0; hud();
     banner(`${L}단계`, `폭탄 ${cfg.count}개를 막아요!`);

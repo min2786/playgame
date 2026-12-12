@@ -295,6 +295,7 @@ function mount(el, api, vs) {
   });
   function startRun(s) { runScore = 0; lives = vs && !CO ? 3 : DF().lives; bombs = 2; power = 1 + Math.min(2, Math.floor(s / 10)); hp = HPMAX; startStage(s); }
   function startStage(s) {
+    if (api.round && !api.round('스테이지 ' + (s + 1))) return; 
     stage = s; score = 0; hp = HPMAX; resetStage();
     hideMenu(); state = 'play'; last = 0; hud();
     banner(`STAGE ${pad2(stage + 1)}`, `${ST().n}${vs ? '' : ' · ' + DF().n}`);

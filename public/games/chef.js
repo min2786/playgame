@@ -110,7 +110,7 @@ function mount(el,api){
   q('[data-k="round"]').textContent="주방장!";
   try{api.sfx.tone([523,659,784,1046],.12,"triangle",.08)}catch(e){}
  }
- function start(){round=0;score=0;chooseOrder()}
+ function start(){if (api.round && !api.round('주방 열기')) return; round=0;score=0;chooseOrder()}
  function chooseOrder(){
   selected=[];prep=0;cook=0;
   dish=RECIPES[(startIndex+round)%RECIPES.length];

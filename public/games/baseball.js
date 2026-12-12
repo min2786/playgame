@@ -310,6 +310,7 @@ function mount(el, api) {
 
   /* ---------- 경기 시작 ---------- */
   function startMatch(m, l) {
+    if (api.round && !api.round('경기')) return; 
     mode = m; L = l; C = cfg(L);
     M = { team: L, inn: 1, maxInn: m === 'friendly' ? 1 : C.inn, half: 'atk', my: 0, op: 0, outs: 0, balls: 0, strikes: 0, bases: [0, 0, 0], score: 0, hits: 0, homers: 0, ks: 0, pitches: 0 };
     scene = 'game'; state = 'play'; t = 0; last = 0; fx = []; fly = null; pitch = null; swing = null; badge = null;

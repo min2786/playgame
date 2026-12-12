@@ -353,7 +353,7 @@ function mount(el, api, vs) {
     }).join('');
   }
   const show = v => { root.querySelectorAll('.screen').forEach(x => x.hidden = x.dataset.v !== v); root.scrollTop = 0; };
-  K('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b || b.disabled) return; const s = +b.dataset.s; const g = save.st[s].findIndex(v => !v); start(s, g < 0 ? 0 : g); });
+  K('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b || b.disabled) return; const s = +b.dataset.s; if (api.round && !api.round('스테이지 ' + (s + 1))) return; const g = save.st[s].findIndex(v => !v); start(s, g < 0 ? 0 : g); });
 
   let G = null, tick = null;
   function start(s, g) {
@@ -431,7 +431,7 @@ function mount(el, api, vs) {
     overlay(`<h2>시간이 다 됐어요</h2><p>${G.diffs.filter(d => d.found).length}개를 찾았어요. 다시 도전해 볼까요?</p><div class="acts"><button class="btn go" data-a2="retry">다시 하기</button><button class="btn" data-a2="map">스테이지 지도</button></div>`);
   }
   K('win').addEventListener('click', e => {
-    const a = e.target.closest('button')?.dataset.a2; if (!a || !G) return; K('over').classList.remove('on'); const { s, g } = G;
+    const a = e.target.closest('button')?.dataset.a2; if (!a || !G) return; if ((a === 'retry' || a === 'stage') && api.round && !api.round(a === 'stage' ? '스테이지 ' + (G.s + 2) : '다시 하기')) return; K('over').classList.remove('on'); const { s, g } = G;
     if (a === 'resume') { K('over').classList.remove('on'); return; } if (a === 'next') start(s, g + 1); else if (a === 'retry') start(s, g); else if (a === 'stage') start(s + 1, 0); else toMap();
   });
   /* ---------- 1:1 대전 ---------- */

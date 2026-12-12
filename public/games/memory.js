@@ -218,6 +218,7 @@ function mount(el, api) {
     board.style.setProperty("--ch", Math.floor(cw * 1.06) + "px");
   }
   function startGame(m) {
+    if (api.round && !api.round('새 판')) return; 
     mode = m || mode;
     clearInterval(clockTimer);
     const set = THEMES[theme].set.slice(0, pairs());

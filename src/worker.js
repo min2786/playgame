@@ -107,7 +107,7 @@ async function api(req, env, url) {
     const rules = async () => {
       const { results } = await P.prepare("SELECT key, value FROM point_rules").all();
       const r = Object.fromEntries(results.map(x => [x.key, x.value]));
-      return { unit_x2: r.unit_x2 ?? 1, daily_cap_x2: r.daily_cap_x2 ?? 20, game_x2: r.game_x2 ?? 2 };
+      return { unit_x2: r.unit_x2 ?? 1, daily_cap_x2: r.daily_cap_x2 ?? 20, game_x2: r.game_x2 ?? 2, free_min: r.free_min ?? 10 };
     };
     const kstMidnight = () => { const d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return Math.floor((Date.parse(d + "T00:00:00Z") - 9 * 36e5) / 1000); };
     const linkOf = async pid => (await P.prepare("SELECT user_id FROM point_links WHERE arcade_family_id = ? AND arcade_profile_id = ?").bind(me.familyId, String(pid || "")).first())?.user_id || null;
@@ -138,11 +138,8 @@ async function api(req, env, url) {
       return json({ ok: true, ...(await balance(uid)), cost_x2: cost });
     }
     if (path === "/api/points/adjust" && m === "POST") {
-      const d = Number(b.amount_x2);
-      if (!Number.isInteger(d) || d === 0 || Math.abs(d) > 200) return err("bad_request", 400, "포인트 값이 잘못됐어요.");
-      await P.prepare("INSERT INTO points_ledger (user_id, amount_x2, kind, source, reason) VALUES (?, ?, 'parent', 'arcade', ?)")
-        .bind(uid, d, ("게임장 " + String(b.why || "관리자")).slice(0, 40)).run();
-      return json({ ok: true, ...(await balance(uid)) });
+      // V210: 포인트 주기·빼기는 공부방 선생님방(보호자 비밀번호)에서만 해요.
+      return err("use_teacher", 403, "공부방 선생님방에서 해 주세요.");
     }
     return err("not_found", 404, "없는 주소예요.");
   }

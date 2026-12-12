@@ -242,6 +242,7 @@ function mount(el, api, vs) {
   let state = 'menu', cur = null, raf = 0;
   function start(song) {
     if (!ac) { api.modal('소리를 낼 수 없어요', '이 브라우저에서는 소리를 쓸 수 없어서 리듬 게임을 할 수 없어요.', [{ label: '알겠어요', primary: true }]); return; }
+    if (api.round && !api.round('곡')) return; 
     if (ac.state === 'suspended') ac.resume();
     audioInit();
     const sd = songData(song);

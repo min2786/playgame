@@ -336,6 +336,15 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 @keyframes time-warning-pulse{from{box-shadow:0 0 0 4px rgba(255,55,40,.18),0 0 24px rgba(255,25,25,.42),0 14px 0 rgba(80,0,10,.45)}to{box-shadow:0 0 0 7px rgba(255,55,40,.32),0 0 42px rgba(255,25,25,.78),0 14px 0 rgba(80,0,10,.45)}}
 @media(prefers-reduced-motion:reduce){#modal.time-warning .dlg{animation:none}}
 .hlink{font-size:13px;color:#8a6a4a;font-weight:700;margin:-2px 0 10px}
+/* V210 게임 1판 기준: 새 판 버튼의 포인트 표시, 꾸미기 공방 시간, 관리자 안내 */
+#stage .cost{display:inline-flex;align-items:center;gap:2px;margin-left:8px;background:#FFD447;color:#3b2414;border-radius:999px;padding:0 9px 0 5px;font-size:15px;line-height:24px;box-shadow:0 2px 0 #c99b12;vertical-align:middle;font-family:Jua,sans-serif;font-weight:400;text-shadow:none;letter-spacing:0;white-space:nowrap;flex:none}
+#stage .cost svg{width:15px;height:15px;flex:none}
+.pbar .tchip{display:inline-flex;align-items:center;gap:4px;font-style:normal;background:#fff;color:#1d2a7a;border-radius:999px;padding:2px 11px 2px 8px;font-size:15px;box-shadow:0 3px 0 #9aa6e6;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
+.pbar .tchip svg{width:16px;height:16px}
+#mText .mpt{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:15px;color:#7a5f45}#mText .mpt .ptchip{margin:0}
+.adm .lnote{font-size:13px;color:#7a5f45;background:#FFF7E6;border-radius:12px;padding:8px 10px;margin:-2px 0 10px;text-align:left}
+.adm .mp .bal{display:flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.adm .mp .bal .ptchip{margin:0}.adm .mp .mdel{margin-left:auto}.adm .mp .bal.nol{color:#7a5f45;font-size:14px}
+.adm .mp .tlink{flex:1 1 auto;min-height:44px;border:0;border-radius:12px;background:#fde7db;color:#8a3d1c;font:inherit;font-size:15px;padding:0 12px;box-shadow:0 3px 0 #f0c3ab;cursor:pointer;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="study.css?v=20261210-adminreports1">
 </head>
@@ -461,20 +470,20 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <div class="modal adm" id="adm" hidden><div class="dlg" id="admBox" role="dialog" aria-modal="true"></div></div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts" id="mActs"></div></div></div>
 
-<script src="games/memory.js?v=20261211-mp3"></script>
-<script src="games/chef.js?v=20261210-3"></script>
+<script src="games/memory.js?v=20261212-r210"></script>
+<script src="games/chef.js?v=20261212-r210"></script>
 <script src="games/decorate.js?v=20261211-dress1"></script>
 <script src="games/dressup.js?v=20261211-1"></script>
-<script src="games/racer.js?v=20261211-kr2"></script>
+<script src="games/racer.js?v=20261212-r210"></script>
 <script src="games/tblock.js"></script>
-<script src="games/tetris.js"></script>
-<script src="games/spot.js?v=20261211-map2"></script>
-<script src="games/bomb.js"></script>
-<script src="games/rhythm.js?v=20261210-melodylanes3"></script>
-<script src="games/fly.js"></script>
-<script src="games/mole.js?v=20261210-renderquality1"></script>
-<script src="games/baseball.js"></script>
-<script src="games/aping.js?v=20261210-alphaedge2"></script>
+<script src="games/tetris.js?v=20261212-r210"></script>
+<script src="games/spot.js?v=20261212-r210"></script>
+<script src="games/bomb.js?v=20261212-r210"></script>
+<script src="games/rhythm.js?v=20261212-r210"></script>
+<script src="games/fly.js?v=20261212-r210"></script>
+<script src="games/mole.js?v=20261212-r210"></script>
+<script src="games/baseball.js?v=20261212-r210"></script>
+<script src="games/aping.js?v=20261212-r210"></script>
 <script src="study-bank.js?v=20261210-3"></script>
 <script src="study.js?v=20261210-adminreports2"></script>
 <script>
@@ -697,6 +706,13 @@ function flushTime(){
   if(playAcc>=1){const g=Store.game(running.id);const seconds=Math.floor(playAcc);g.time=(g.time||0)+seconds;playAcc-=seconds;Store.touch(Store.cur)}
   if(!timeWarningShown&&activePlayMs>=15*60*1000)showPlayTimeWarning();
 }
+let decLast=0;
+function tickDec(){
+  const d=running&&running.dec;if(!d)return;const now=performance.now(),dt=decLast&&!document.hidden?now-decLast:0;decLast=now;
+  if(d.ask){if($('modal').hidden)askDec();return}
+  if(!$('modal').hidden)return;
+  d.left-=dt;drawDec();if(d.left<=0)askDec();
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Cloud.token)Pts.sync().then(()=>{if(!running&&Store.me()&&!$('home').hidden)renderHome()});if(!running)return;if(document.hidden){flushTime();playT0=0;running.inst?.pause?.()}else playT0=performance.now()});
 /* ================= 포인트와 관리자 ================= */
 const MODE_NAME={inwoo:['인우 모드','초등 1~2학년 · 국어 영어 수학'],ain:['아인이 모드','6~7살 · 국어 수학']};
@@ -713,7 +729,7 @@ const Pts={
   n(){return this.val(Store.cur)},
   async sync(){if(!Cloud.token)return;try{const d=await Cloud.req('GET','/points');this.srv={links:d.links||{},rules:d.rules||this.srv.rules,at:Date.now()};this.draw()}catch(e){}},
   add(d,why,k){k=k||Store.cur;const l=this.link(k);
-    if(l){const amt=Math.round(d*2);l.balance_x2+=amt;this.draw();Cloud.req('POST','/points/adjust',{pid:k,amount_x2:amt,why}).then(r=>{l.balance_x2=r.balance_x2;l.today_x2=r.today_x2;this.draw();if(Adm.ph&&!$('adm').hidden)Adm.panel()}).catch(()=>{this.sync();modal('포인트를 저장하지 못했어요','인터넷을 확인하고 다시 해 주세요.',[{label:'알겠어요',primary:true}])});return}
+    if(l){modal('선생님방에서 해 주세요','공부방과 연결된 회원의 포인트는\n우아한남매 공부방 선생님방에서 주고 빼요.',[{label:'선생님방 가기 ↗',primary:true,onClick:()=>location.assign(WOOAH+'/teacher?tab=points')},{label:'닫기'}]);return}
     const s=stOf(k);if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k);this.draw()},
   charge(why){if(!this.on())return true;const l=this.link();
     if(l){const c=this.srv.rules.game_x2||0;if(c<=0)return true;if(l.balance_x2<c){this.sync();return false}
@@ -726,6 +742,8 @@ const Pts={
   empty(){const l=this.link(),c=this.fmt(this.cost());
     modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:'게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
 };
+const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const ptChipV=v=>`<em class="ptchip">${STAR_SVG}<strong>${Pts.fmt(v)}</strong>P</em>`;
 const ptChip=()=>Pts.on()?`<em class="ptchip" aria-label="내 포인트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg><strong class="ptv">${Pts.fmt(Pts.n())}</strong>P</em>`:'';
 function renderHome(){
   const p=Store.me(),h=$('home');
@@ -788,11 +806,12 @@ const Adm={cb:null,ph:null,authed:(()=>{try{return JSON.parse(sessionStorage.get
       const mo=(m,t)=>`<button type="button" class="mo" data-t="mode" data-m="${m}" aria-pressed="${(s.mode||'off')===m}">${t}</button>`;
       return `<div class="mrow" data-k="${esc(k)}"><div class="mh"><span class="mav">${avSvg(p.av)}</span><b>${esc(p.name)}</b>${me?'<small>지금 나</small>':''}<button type="button" class="adb" data-t="admin" aria-pressed="${isAd}">관리자</button></div>
 <div class="mm">${mo('inwoo','인우 모드')}${mo('ain','아인이 모드')}${mo('off','끄기')}</div>
-<div class="mp"><span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${Pts.fmt(Pts.val(k))}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span><button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
-    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드와 포인트를 정해요.'}</p><div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">모드별 리포트</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
+<div class="mp">${Pts.link(k)?`<span class="bal">포인트 ${ptChipV(Pts.val(k))}</span><button type="button" class="tlink" data-t="tlink">선생님방에서 관리 ↗</button>`:s.mode?`<span>포인트</span><span class="step"><button type="button" data-t="m" aria-label="${esc(p.name)} 포인트 1 빼기">−</button><b>${Pts.fmt(Pts.val(k))}</b><button type="button" data-t="p" aria-label="${esc(p.name)} 포인트 1 더하기">+</button></span>`:'<span class="bal nol">공부방과 연결 안 된 회원</span>'}<button type="button" class="mdel" data-t="del">회원 지우기</button></div></div>`};
+    b.innerHTML=`<h3>관리자 설정</h3><p style="font-size:15px;color:#7a5f45;margin-bottom:10px">${first?'먼저 관리자를 한 명 이상 골라 주세요. 관리자는 여러 명도 돼요.':'관리자는 여러 명도 돼요. 아이마다 모드를 정해요.'}</p>${Object.keys(Pts.srv.links||{}).length?'<p class="lnote">⭐ 포인트 주기·빼기와 규칙은 우아한남매 공부방 <b>선생님방</b>에서 보호자 비밀번호로 해요.</p>':''}<div class="mrows">${ks.map(row).join('')}</div><p class="err" id="admErr" role="alert"></p><div class="acts"><button class="btn" id="admStudy" type="button">모드별 리포트</button><button class="btn" id="admPw" type="button">비밀번호 바꾸기</button><button class="btn pri" id="admDone" type="button">닫기</button></div>`;
     $('admStudy').onclick=()=>{this.from='study';$('adm').hidden=true;Study.openAdminReports()};$('admPw').onclick=()=>this.pin('change');$('admDone').onclick=()=>this.close();
     b.querySelectorAll('.mrow').forEach(r=>r.onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=r.dataset.k,p=Store.profiles[k],s=stOf(k),w=t.dataset.t;
       if(w==='mode'){const m=t.dataset.m;s.mode=m==='off'?null:m;Store.touch(k)}
+      else if(w==='tlink'){location.assign(WOOAH+'/teacher?tab=points');return}
       else if(w==='p'){Pts.add(1,'관리자',k)}else if(w==='m'){Pts.add(-1,'관리자',k)}
       else if(w==='admin'){if(p.admin){if(this.admins().length<2){$('admErr').textContent='관리자는 한 명 이상 있어야 해요.';return}p.admin=false;delete p.apin}else{p.admin=true;p.apin=this.ph}Store.touch(k)}
       else if(w==='del'){
@@ -817,13 +836,49 @@ const API={
   result(id,score,extra){const g=Store.game(id);g.last=score;g.best=Math.max(g.best||0,score);g.plays=(g.plays||0)+1;if(extra)Object.assign(g,extra);flushTime();Store.touch(Store.cur);return g.best},
   player:()=>Store.me(),
   exit:()=>closeGame(),
-  setTitle:t=>{$('playTitle').textContent=t}
+  setTitle:t=>{$('playTitle').textContent=t},
+  /* 새 판을 시작할 때 부르는 곳. 포인트가 모자라면 false (대전·다같이는 들어올 때 한 번만 써요) */
+  round(why){
+    if(!running||running.vs||!Pts.on()||!Pts.cost())return true;
+    const g=GAMES.find(x=>x.id===running.id);
+    if(Pts.charge((g?g.name:'게임')+' '+(why||'새 판'))){drawPlayPts();return true}
+    Pts.empty();return false;
+  }
 };
+/* 게임 1판 기준 (V210): 아래 게임은 들어갈 때가 아니라 새 판을 시작할 때마다 포인트를 써요 */
+const ROUND_BTN={
+  mole:'[data-a=next],[data-a=retry],.go',bomb:'[data-a=next],[data-a=retry],.go',
+  fly:'[data-a=start],[data-a=next],[data-a=retry]',aping:'[data-a=start],[data-a=next],[data-a=retry]',
+  spot:'[data-a2=retry],[data-a2=stage]',racer:'[data-a=start],[data-a=retry],[data-a=champ],[data-a=champ-next]',
+  rhythm:'[data-a=retry]',chef:'[data-a=start],[data-a=retry]',memory:'[data-a=retry],[data-a=start-normal],[data-a=start-challenge]',
+  baseball:'[data-a=retry],[data-a=next]',tetris:''
+};
+let costRaf=0;
+function markCost(){
+  costRaf=0;if(!running||running.vs||!Pts.on())return;const sel=ROUND_BTN[running.id];if(!sel)return;
+  const c=Pts.cost();if(!c)return;
+  $('stage').querySelectorAll(sel).forEach(b=>{if(b.tagName!=='BUTTON'||b.querySelector('.cost'))return;b.insertAdjacentHTML('beforeend',`<span class="cost" title="새 판을 시작하면 포인트 ${Pts.fmt(c)}개를 써요">${STAR_SVG}${Pts.fmt(c)}</span>`)});
+}
+const costObs=new MutationObserver(()=>{if(!costRaf)costRaf=requestAnimationFrame(markCost)});
+function drawPlayPts(){const p=Store.me();if(!p||!running)return;$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>${running.vs?'':ptChip()}${running.dec?'<em class="tchip" id="decT" aria-live="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="#2E4BD6" stroke-width="2.4"/><path d="M12 9v4l3 2M9 3h6" stroke="#2E4BD6" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><span></span></em>':''}`;drawDec()}
+/* 꼬마꾸미기 공방: 들어갈 때 1판, 그다음은 정해진 분(선생님방 규칙)마다 1판 */
+const freeMin=()=>Math.max(5,Math.min(60,Number(Pts.srv.rules.free_min)||10));
+function drawDec(){const d=running&&running.dec,e=document.querySelector('#decT span');if(!d||!e)return;const t=Math.max(0,Math.ceil(d.left/1000)),v=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' 남음';if(e.textContent!==v)e.textContent=v}
+function askDec(){
+  const d=running&&running.dec;if(!d)return;d.ask=true;const m=freeMin(),c=Pts.fmt(Pts.cost());
+  Sfx.tone([659,784],.1,'triangle',.08);
+  modal(`${m}분 다 꾸몄어요!`,`포인트 ${c}개로 ${m}분 더 꾸밀까요?\n만든 방은 그대로 저장돼 있어요.`,[
+    {label:`⭐${c}개로 ${m}분 더`,primary:true,onClick:()=>{if(!running||!running.dec)return;if(Pts.charge('꼬마꾸미기 공방 '+m+'분 더')){running.dec.left=m*60000;running.dec.ask=false;drawPlayPts()}else Pts.empty()}},
+    {label:'그만할래요',onClick:()=>closeGame()}]);
+  $('mText').insertAdjacentHTML('beforeend',`<span class="mpt">지금 내 포인트 ${ptChip()}</span>`);
+}
 function openGame(id,vs){
   if(!gameAccessAllowed()){try{vs&&vs.close&&vs.close()}catch(e){}denyGameAccess();return}
   const g=GAMES.find(x=>x.id===id);const mod=window.ChoiGames[id];
   if(!mod){modal('잠깐만요','게임을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.',[{label:'알겠어요',primary:true}]);return}
-  if(!Pts.charge(g.name+' 시작')){try{vs&&vs.close&&vs.close()}catch(e){}Pts.empty();return}
+  const byRound=!vs&&id in ROUND_BTN;
+  if(byRound){if(Pts.on()&&Pts.cost()>0&&Pts.n()<Pts.cost()){Pts.sync();Pts.empty();return}}
+  else if(!Pts.charge(g.name+' 시작')){try{vs&&vs.close&&vs.close()}catch(e){}Pts.empty();return}
   Sfx.ctx();
   $('playTitle').textContent=vs?(vs.multi?g.name+' 다같이':g.name+' 대전'):g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
   show('play');
@@ -831,13 +886,16 @@ function openGame(id,vs){
   running={id,inst:null};playT0=performance.now();playAcc=0;clearInterval(playTimer);
   document.documentElement.classList.add('playing');document.documentElement.dataset.game=id;keepAwake();
   running.vs=vs||null;
+  running.dec=(id==='decorate'&&!vs&&Pts.on()&&Pts.cost()>0)?{left:freeMin()*60000,ask:false}:null;decLast=0;
+  drawPlayPts();
   running.inst=mod.mount(stage,API,vs||null);
-  playTimer=window.setInterval(flushTime,250);
+  costObs.observe(stage,{childList:true,subtree:true});markCost();
+  playTimer=window.setInterval(()=>{flushTime();tickDec()},250);
   if(vs&&vs.multi){const b=document.createElement('div');b.className='mbar';b.id='mbar';b.setAttribute('aria-label','지금 순위');stage.before(b);Multi.drawBar()}
   else if(vs){const b=document.createElement('div');b.className='vsbar';b.innerHTML=`${avSvg(vs.opp.av)}<span></span>`;b.querySelector('span').textContent='상대 '+vs.opp.name+(vs.bot?' (컴퓨터)':'');stage.appendChild(b)}
 }
 function closeGame(){
-  if(!running)return;flushTime();clearInterval(playTimer);playTimer=0;
+  if(!running)return;flushTime();clearInterval(playTimer);playTimer=0;costObs.disconnect();
   try{running.inst?.destroy?.()}catch(e){}
   const mv=!!running.vs?.multi;
   try{running.vs?.close()}catch(e){}
@@ -845,15 +903,6 @@ function closeGame(){
   if(mv){show('lobby');Multi.mode(Multi.room?'room':'list')}else show('hub');
 }
 $('playBack').onclick=()=>closeGame();
-/* 포인트가 켜져 있으면 '다시 하기'도 1포인트 */
-document.addEventListener('click',e=>{
-  if(!running||!Pts.on())return;const b=e.target.closest('button');if(!b)return;
-  if(!$('stage').contains(b)&&!$('modal').contains(b))return;
-  const t=(b.textContent||'').trim();
-  if(b.dataset.a==='retry'||t==='다시 하기'){
-    if(!Pts.charge('다시 하기')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();Pts.empty()}
-  }
-},true);
 
 /* ================= 1:1 대전 ================= */
 const VS_GAMES=[
