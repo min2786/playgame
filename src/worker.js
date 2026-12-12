@@ -111,13 +111,25 @@ async function api(req, env, url) {
     };
     const kstMidnight = () => { const d = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); return Math.floor((Date.parse(d + "T00:00:00Z") - 9 * 36e5) / 1000); };
     const linkOf = async pid => (await P.prepare("SELECT user_id FROM point_links WHERE arcade_family_id = ? AND arcade_profile_id = ?").bind(me.familyId, String(pid || "")).first())?.user_id || null;
+    // 공부 먼저: 보호자가 켠 아이(point_rules game_lock_<아이>)는 오늘의 코스를 다 마쳐야 게임 가능
+    const kstDay = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+    const courseLock = async uid => {
+      const on = await P.prepare("SELECT value FROM point_rules WHERE key = ?").bind("game_lock_" + uid).first();
+      if (!on || !on.value) return null;
+      const c = await P.prepare("SELECT slots FROM course_days WHERE user_id = ? AND day = ?").bind(uid, kstDay()).first().catch(() => null);
+      if (!c) return { left: null };
+      let sl = [];
+      try { sl = JSON.parse(c.slots); } catch {}
+      const left = sl.filter(x => !x.done).length;
+      return left ? { left, total: sl.length } : null;
+    };
     const balance = async uid => P.prepare(`SELECT (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) AS balance_x2,
         (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1 AND kind = 'study' AND created_at >= ?2) AS today_x2`).bind(uid, kstMidnight()).first();
 
     if (path === "/api/points" && m === "GET") {
       const { results } = await P.prepare("SELECT arcade_profile_id AS pid, user_id FROM point_links WHERE arcade_family_id = ?").bind(me.familyId).all();
       const links = {};
-      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)) };
+      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)), lock: await courseLock(l.user_id) };
       return json({ links, rules: await rules() });
     }
     const b = await readBody(req).catch(() => ({})) || {};
@@ -126,6 +138,8 @@ async function api(req, env, url) {
     if (path === "/api/points/spend" && m === "POST") {
       const r = await rules(), cost = r.game_x2, rid = String(b.rid || "");
       if (!/^[a-z0-9_-]{8,40}$/i.test(rid)) return err("bad_request", 400, "요청 번호가 잘못됐어요.");
+      const lock = await courseLock(uid);
+      if (lock) return json({ ok: false, error: "course_first", code: "course_first", lock, ...(await balance(uid)) }, 403);
       if (cost > 0) {
         const res = await P.prepare(`INSERT OR IGNORE INTO points_ledger (user_id, amount_x2, kind, source, reason, ref)
             SELECT ?1, -?2, 'game', 'arcade', ?3, ?4 WHERE (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) >= ?2`)

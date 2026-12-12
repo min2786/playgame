@@ -746,13 +746,15 @@ const Pts={
     if(l){modal('선생님방에서 해 주세요','공부방과 연결된 회원의 포인트는\n우아한남매 공부방 선생님방에서 주고 빼요.',[{label:'선생님방 가기 ↗',primary:true,onClick:()=>location.assign(WOOAH+'/teacher?tab=points')},{label:'닫기'}]);return}
     const s=stOf(k);if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k);this.draw()},
   charge(why){if(!this.on())return true;const l=this.link();
+    if(l&&l.lock){this.locked(l.lock);return false}
     if(l){const c=this.srv.rules.game_x2||0;if(c<=0)return true;if(l.balance_x2<c){this.sync();return false}
       l.balance_x2-=c;this.draw();Sfx.tone([440,330],.08,'square',.06);
       const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}})});
+      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}else if(e.code==='course_first'){if(running)closeGame();this.locked((this.link()||{}).lock||{})}})});
       return true}
     if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
   draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.fmt(this.n()));document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.fmt(this.n())+' P')},
+  locked(k){modal('공부 먼저 해요! 📚',k&&k.left?`오늘의 공부 코스가 ${k.left}칸 남았어요.\n코스를 다 마치면 게임을 할 수 있어요.`:'공부방에서 오늘의 공부 코스를 먼저 해요.\n코스를 다 마치면 게임을 할 수 있어요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'닫기'}])},
   empty(){const l=this.link(),c=this.fmt(this.cost());
     modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:'게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
 };
