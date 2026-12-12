@@ -705,6 +705,7 @@ function flushTime(){
   const now=performance.now();if(playT0){const delta=Math.max(0,now-playT0);playAcc+=delta/1000;activePlayMs+=delta;playT0=now;try{sessionStorage.setItem('choi-arcade-play-ms',String(activePlayMs))}catch(e){}}
   if(playAcc>=1){const g=Store.game(running.id);const seconds=Math.floor(playAcc);g.time=(g.time||0)+seconds;playAcc-=seconds;Store.touch(Store.cur)}
   if(!timeWarningShown&&activePlayMs>=15*60*1000)showPlayTimeWarning();
+  tickDec();
 }
 let decLast=0;
 function tickDec(){
@@ -890,7 +891,7 @@ function openGame(id,vs){
   drawPlayPts();
   running.inst=mod.mount(stage,API,vs||null);
   costObs.observe(stage,{childList:true,subtree:true});markCost();
-  playTimer=window.setInterval(()=>{flushTime();tickDec()},250);
+  playTimer=window.setInterval(flushTime,250);
   if(vs&&vs.multi){const b=document.createElement('div');b.className='mbar';b.id='mbar';b.setAttribute('aria-label','지금 순위');stage.before(b);Multi.drawBar()}
   else if(vs){const b=document.createElement('div');b.className='vsbar';b.innerHTML=`${avSvg(vs.opp.av)}<span></span>`;b.querySelector('span').textContent='상대 '+vs.opp.name+(vs.bot?' (컴퓨터)':'');stage.appendChild(b)}
 }

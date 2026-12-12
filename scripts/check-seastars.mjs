@@ -89,7 +89,10 @@ try {
   rmSync(studyTempDir, { recursive: true, force: true });
 }
 const studyChecks = [
-  ['Linked members spend from the shared WooAh point ledger and are sent to the WooAh study room', indexHtml.includes("Cloud.req('POST','/points/spend'") && indexHtml.includes("Cloud.req('POST','/points/adjust'") && indexHtml.includes("const WOOAH='https://wooahmj.min-d85.workers.dev'")],
+  ['Linked members spend from the shared WooAh point ledger and are sent to the WooAh study room', indexHtml.includes("Cloud.req('POST','/points/spend'") && indexHtml.includes("const WOOAH='https://wooahmj.min-d85.workers.dev'")],
+  ['V210: linked members are given or charged points only in the WooAh teacher room', !indexHtml.includes("Cloud.req('POST','/points/adjust'") && indexHtml.includes("WOOAH+'/teacher?tab=points'") && worker.includes('"use_teacher", 403')],
+  ['V210: games spend one round when a new round starts', indexHtml.includes('round(why){') && ['mole','bomb','fly','aping','racer','chef','memory','tetris','baseball','rhythm','spot'].every(g => readFileSync(join(root, 'public/games/' + g + '.js'), 'utf8').includes('api.round && !api.round('))],
+  ['V210: decorate asks every free_min minutes', indexHtml.includes('function askDec()') && indexHtml.includes('Pts.srv.rules.free_min') && worker.includes('free_min: r.free_min ?? 10')],
   ['Study button opens the new wooahmj study site (admin goes to its home)', indexHtml.includes("location.assign(WOOAH+(Store.me()?.admin?'/':'/study'))") && indexHtml.includes('id="admin-study"')],
   ['Admin report hub separates Inwoo and AIN reports by mode', study.includes("['inwoo', 'ain'].map(modeKey") && study.includes('modeSections') && study.includes('x.modeKey === modeKey')],
   ['Per-member report details open from the independent mode report page', study.includes("if (t.dataset.k) { V.rk = t.dataset.k; V.s = 'report'; draw(); return; }")],
@@ -168,14 +171,14 @@ try {
   rmSync(memoryTempDir, { recursive: true, force: true });
 }
 const memoryChecks = [
-  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261211-mp3') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
+  ['Memory Pop is registered and loaded in the game hall', memory.includes('window.ChoiGames.memory = { mount: mount }') && indexHtml.includes('games/memory.js?v=20261212-r210') && indexHtml.includes("{id:'memory',name:'메모리팡'")],
   ['Memory Pop V2 offers asset difficulties 4x3, 4x4, 5x4 and 6x4', memory.includes("cols:4, rows:3") && memory.includes("cols:4, rows:4") && memory.includes("cols:5, rows:4") && memory.includes("cols:6, rows:4")],
   ['Memory Pop supports solo and alternating two-player turns', memory.includes('번갈아 뒤집기') && memory.includes('if (players === 2) turn = 1 - turn')],
   ['Memory Pop can pause and resume and has an optional timed challenge mode', memory.includes('function pauseGame()') && memory.includes('function resumeGame()') && memory.includes('elapsedMs') && memory.includes('startGame("challenge")')],
   ['Memory Pop saves completion score and progress to player records', memory.includes('api.result("memory", score') && memory.includes('bestMoves') && memory.includes('challengeBest') && indexHtml.includes("if(id==='memory'&&g.completed)return")],
   ['Memory Pop V2 uses the illustrated asset kit, 3D flip cards and a responsive board', ['bg','logo','boy','girl','btn_start','btn_stage','btn_challenge','btn_records','card_back'].every(n => memory.includes('IMG("' + n + '")') && existsSync(join(root, 'public/games/assets/memory/' + n + '.webp'))) && ['diff_easy','diff_normal','diff_hard','diff_challenge'].every(n => memory.includes('img:"' + n + '"') && existsSync(join(root, 'public/games/assets/memory/' + n + '.webp'))) && memory.includes('perspective:700px') && memory.includes('container-type:size') && memory.includes('function layoutBoard()')],
   ['Memory Pop stylesheet joins into real CSS lines', memory.includes('].join("\\n");')],
-  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v209') && sw.includes('games/memory.js?v=20261211-mp3')],
+  ['Memory Pop is precached by the latest service worker', sw.includes('choi-arcade-v210') && sw.includes('games/memory.js?v=20261212-r210')],
 ];
 for (const [name, passed] of memoryChecks) {
   assert.ok(passed, name);
@@ -228,7 +231,7 @@ const newGameChecks = [
   ['Racer offers selectable drivers, karts and three scenic courses with refreshed cartoon rendering', racer.includes('const COURSES=') && racer.includes('const KARTS=') && racer.includes('const DRIVERS=') && racer.includes('function drawKart(') && racer.includes('function background()') && racer.includes('pointerUp(e)')],
   ['Racer avoids newer Canvas roundRect dependency and falls back without ResizeObserver', !racer.includes('ctx.roundRect') && racer.includes('function roundedRect(') && racer.includes('typeof ResizeObserver') && racer.includes('window.addEventListener("resize",size)')],
   ['Decorating workshop opens the dress-up mode with layered outfit assets', decorate.includes('data-a="dressup"') && decorate.includes('window.ChoiDressup.open(el,api)') && dressup.includes('window.ChoiDressup={open') && dressup.includes('base_body') && indexHtml.includes('games/dressup.js?v=20261211-1') && sw.includes('games/dressup.js?v=20261211-1')],
-  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261210-3') && indexHtml.includes('games/decorate.js?v=20261211-dress1') && indexHtml.includes('games/racer.js?v=20261211-kr2') && sw.includes('games/chef.js?v=20261210-3') && sw.includes('games/decorate.js?v=20261211-dress1') && sw.includes('games/racer.js?v=20261211-kr2')],
+  ['All three games are registered, loaded and precached', indexHtml.includes("{id:'chef'") && indexHtml.includes("{id:'decorate'") && indexHtml.includes("{id:'racer'") && indexHtml.includes('games/chef.js?v=20261212-r210') && indexHtml.includes('games/decorate.js?v=20261211-dress1') && indexHtml.includes('games/racer.js?v=20261212-r210') && sw.includes('games/chef.js?v=20261212-r210') && sw.includes('games/decorate.js?v=20261211-dress1') && sw.includes('games/racer.js?v=20261212-r210')],
 ];
 for (const [name, passed] of newGameChecks) {
   assert.ok(passed, name);
@@ -277,7 +280,7 @@ const checks = [
   ['Worn arena material map excludes hero meshes', html.includes('function createWornArenaSurfaceMap()') && html.includes('function isHeroVisualMesh(object)') && html.includes('if(!object.isMesh||isHeroVisualMesh(object)||isThemeDrivenMesh(object))return')],
   ['Layered role-specific projectile visuals', html.includes('new THREE.TorusGeometry(r*(role===') && html.includes('const glint=new THREE.Mesh')],
   ['Rigged GLB characters restored with matte texture grading', html.includes('proHeroSources.scout=armed.scene') && html.includes("if(proHeroSources[role]&&proHeroClone)return createProfessionalHero(team,idx,me,role,cfg)") && html.includes('function applyHeroSurfaceStyle(root)') && html.includes('material.flatShading=false') && html.includes('material.roughness=Math.max(material.roughness??.58,.48)') && html.includes('material.color.setHSL(hsl.h,Math.min(1,hsl.s*1.06),hsl.l)')],
-  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v209') && ['games/memory.js?v=20261211-mp3','games/chef.js?v=20261210-3','games/decorate.js?v=20261211-dress1','games/racer.js?v=20261211-kr2'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
+  ['V166 service worker cache includes memory and all three new games', sw.includes('choi-arcade-v210') && ['games/memory.js?v=20261212-r210','games/chef.js?v=20261212-r210','games/decorate.js?v=20261211-dress1','games/racer.js?v=20261212-r210'].every(path => sw.includes(path)) && sw.includes('study.js?v=20261210-adminreports2')],
   ['Moonlit Harbor menu entry', html.includes('data-map="harbor"')],
   ['Moonlit Harbor theme', /harbor:\{floor:/.test(html)],
   ['Moonlit Harbor collision layout', /mapLayoutColliders=\{[^;]*harbor:\[\]/.test(html)],
