@@ -123,13 +123,38 @@ async function api(req, env, url) {
       const left = sl.filter(x => !x.done).length;
       return left ? { left, total: sl.length } : null;
     };
+    // 하루 게임 판수: 보호자가 켠 아이(game_limit_<아이>)만. 기본 판수(평일·주말) + 코스 완주 + 공부 시간 + 주간 완주 보너스(주말), 최대치까지
+    const allowance = async uid => {
+      const all = Object.fromEntries((await P.prepare("SELECT key, value FROM point_rules").all()).results.map(x => [x.key, x.value]));
+      if (!all["game_limit_" + uid]) return null;
+      const g = (k, d) => all[k] ?? d;
+      const day = kstDay(), wd = new Date(day + "T00:00:00Z").getUTCDay(), weekend = wd === 0 || wd === 6;
+      const base = weekend ? g("game_we", 8) : g("game_wd", 5);
+      const course = await P.prepare("SELECT slots FROM course_days WHERE user_id = ? AND day = ?").bind(uid, day).first().catch(() => null);
+      const full = c => { try { const sl = JSON.parse(c.slots); return sl.length > 0 && sl.every(x => x.done); } catch { return false; } };
+      const courseBonus = course && full(course) ? g("game_course_bonus", 2) : 0;
+      const sec = (await P.prepare("SELECT seconds FROM study_days WHERE user_id = ? AND day = ?").bind(uid, day).first().catch(() => null))?.seconds || 0;
+      const per = Math.max(5, g("game_study_min", 15)), studyBonus = Math.min(g("game_study_max", 4), Math.floor(sec / 60 / per));
+      let weekBonus = 0;
+      if (weekend && g("game_week_bonus", 3) > 0) {          // 이번 주 월~금 코스를 모두 마쳤으면 주말 보너스
+        const back = wd === 6 ? 5 : 6, mon = new Date(Date.parse(day + "T00:00:00Z") - back * 864e5).toISOString().slice(0, 10);
+        const fri = new Date(Date.parse(mon + "T00:00:00Z") + 4 * 864e5).toISOString().slice(0, 10);
+        const { results } = await P.prepare("SELECT slots FROM course_days WHERE user_id = ? AND day BETWEEN ? AND ?").bind(uid, mon, fri).all().catch(() => ({ results: [] }));
+        if (results.length >= 5 && results.every(full)) weekBonus = g("game_week_bonus", 3);
+      }
+      const allowed = Math.min(g("game_max", 14), base + courseBonus + studyBonus + weekBonus);
+      const played = (await P.prepare("SELECT COUNT(*) AS n FROM points_ledger WHERE user_id = ? AND kind = 'game' AND created_at >= ?").bind(uid, kstMidnight()).first())?.n || 0;
+      const nextIn = studyBonus < g("game_study_max", 4) ? Math.max(1, per * (studyBonus + 1) - Math.floor(sec / 60)) : null;
+      return { base, course_bonus: courseBonus, course_done: courseBonus > 0, study_bonus: studyBonus, week_bonus: weekBonus, allowed, played, left: Math.max(0, allowed - played),
+        study_min: Math.floor(sec / 60), next_study_min: nextIn, per_min: per, course_bonus_n: g("game_course_bonus", 2), max: g("game_max", 14) };
+    };
     const balance = async uid => P.prepare(`SELECT (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) AS balance_x2,
         (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1 AND kind = 'study' AND created_at >= ?2) AS today_x2`).bind(uid, kstMidnight()).first();
 
     if (path === "/api/points" && m === "GET") {
       const { results } = await P.prepare("SELECT arcade_profile_id AS pid, user_id FROM point_links WHERE arcade_family_id = ?").bind(me.familyId).all();
       const links = {};
-      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)), lock: await courseLock(l.user_id) };
+      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)), lock: await courseLock(l.user_id), allow: await allowance(l.user_id) };
       return json({ links, rules: await rules() });
     }
     const b = await readBody(req).catch(() => ({})) || {};
@@ -140,7 +165,12 @@ async function api(req, env, url) {
       if (!/^[a-z0-9_-]{8,40}$/i.test(rid)) return err("bad_request", 400, "요청 번호가 잘못됐어요.");
       const lock = await courseLock(uid);
       if (lock) return json({ ok: false, error: "course_first", code: "course_first", lock, ...(await balance(uid)) }, 403);
-      if (cost > 0) {
+      const allow = await allowance(uid);
+      if (allow && allow.left <= 0) {
+        const dup = await P.prepare("SELECT 1 FROM points_ledger WHERE ref = ?").bind("arcade:" + me.familyId + ":" + rid).first();
+        if (!dup) return json({ ok: false, error: "game_limit", code: "game_limit", allow, ...(await balance(uid)) }, 403);
+      }
+      if (cost > 0 || allow) {     // 판수를 세려면 0P 게임도 한 줄 남김
         const res = await P.prepare(`INSERT OR IGNORE INTO points_ledger (user_id, amount_x2, kind, source, reason, ref)
             SELECT ?1, -?2, 'game', 'arcade', ?3, ?4 WHERE (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) >= ?2`)
           .bind(uid, cost, String(b.why || "게임").slice(0, 30), "arcade:" + me.familyId + ":" + rid).run();
@@ -149,7 +179,7 @@ async function api(req, env, url) {
           if (!dup) return json({ ok: false, error: "not_enough", ...(await balance(uid)), cost_x2: cost }, 409);
         }
       }
-      return json({ ok: true, ...(await balance(uid)), cost_x2: cost });
+      return json({ ok: true, ...(await balance(uid)), cost_x2: cost, allow: await allowance(uid) });
     }
     if (path === "/api/points/adjust" && m === "POST") {
       // V210: 포인트 주기·빼기는 공부방 선생님방(보호자 비밀번호)에서만 해요.

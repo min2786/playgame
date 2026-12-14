@@ -747,13 +747,16 @@ const Pts={
     const s=stOf(k);if(!s||!d)return;s.pts=(s.pts||0)+d;s.log=(s.log||[]).concat([{t:Date.now(),d,why:String(why||'').slice(0,30)}]).slice(-30);Store.touch(k);this.draw()},
   charge(why){if(!this.on())return true;const l=this.link();
     if(l&&l.lock){this.locked(l.lock);return false}
-    if(l){const c=this.srv.rules.game_x2||0;if(c<=0)return true;if(l.balance_x2<c){this.sync();return false}
-      l.balance_x2-=c;this.draw();Sfx.tone([440,330],.08,'square',.06);
+    if(l&&l.allow&&l.allow.left<=0){this.limited(l.allow);return false}
+    if(l){const c=this.srv.rules.game_x2||0;if(c<=0&&!l.allow)return true;if(l.balance_x2<c){this.sync();return false}
+      l.balance_x2-=c;if(l.allow){l.allow.played++;l.allow.left--}this.draw();Sfx.tone([440,330],.08,'square',.06);
       const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}else if(e.code==='course_first'){if(running)closeGame();this.locked((this.link()||{}).lock||{})}})});
+      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;if(r.allow)l.allow=r.allow;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}else if(e.code==='course_first'){if(running)closeGame();this.locked((this.link()||{}).lock||{})}else if(e.code==='game_limit'){if(running)closeGame();this.limited((this.link()||{}).allow||{})}})});
       return true}
     if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
   draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.fmt(this.n()));document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.fmt(this.n())+' P')},
+  limited(a){const tips=[];if(!a.course_done)tips.push(`오늘의 코스를 다 하면 +${a.course_bonus_n||2}판`);if(a.next_study_min)tips.push(`공부를 ${a.next_study_min}분 더 하면 +1판`);
+    modal('오늘 게임은 여기까지! 🌙',`오늘 ${a.allowed}판을 다 했어요.\n${tips.length?tips.join('\n')+'\n(하루 최대 '+(a.max||14)+'판)':'내일 또 만나요!'}`,[...(tips.length?[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}}]:[]),{label:'닫기',primary:!tips.length}])},
   locked(k){modal('공부 먼저 해요! 📚',k&&k.left?`오늘의 공부 코스가 ${k.left}칸 남았어요.\n코스를 다 마치면 게임을 할 수 있어요.`:'공부방에서 오늘의 공부 코스를 먼저 해요.\n코스를 다 마치면 게임을 할 수 있어요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'닫기'}])},
   empty(){const l=this.link(),c=this.fmt(this.cost());
     modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:'게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
@@ -765,7 +768,7 @@ function renderHome(){
   const p=Store.me(),h=$('home');
   if(!p){h.innerHTML='';return}
   const m=Pts.on()?MODE_NAME[Pts.st().mode]:null,playable=gameAccessAllowed(p);
-  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>${Pts.link()?`<div class="hlink">🔗 우아한남매 공부방과 같은 포인트예요${Pts.link().today_x2?` · 오늘 공부로 +${Pts.fmt(Pts.link().today_x2/2)}P`:''}</div>`:''}`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
+  h.innerHTML=`<div class="hwrap"><div class="hhead">최씨네 게임장</div><div class="hcard"><div class="hav">${avSvg(p.av)}</div><div class="hnm">${esc(p.name)}</div>${m?`<span class="hmode">${m[0]} · ${m[1].split(' · ')[0]}</span><div class="hpt">내 포인트 ${ptChip()}</div>${Pts.link()?`<div class="hlink">🔗 우아한남매 공부방과 같은 포인트예요${Pts.link().today_x2?` · 오늘 공부로 +${Pts.fmt(Pts.link().today_x2/2)}P`:''}</div>${Pts.link().allow?`<div class="hlink">🎮 오늘 남은 게임 <b>${Pts.link().allow.left}판</b> / ${Pts.link().allow.allowed}판${Pts.link().allow.next_study_min?` · 공부 ${Pts.link().allow.next_study_min}분 더 하면 +1판`:''}</div>`:''}`:''}`:''}<div class="hbtns"><button class="hsm" id="hWho">회원 바꾸기</button><button class="hsm" id="hRec">내 기록</button></div></div>
 <div class="hq">어디로 갈까요?</div>
 <button class="hbig study" id="hStudy"><span class="hic"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8h13q2 0 2 3v22q0-3-3-3H5z M35 8H22q-2 0-2 3v22q0-3 3-3h12z" fill="#fff"/></svg></span><span><b>우아한남매 공부방 가기 ↗</b><span>${p.admin?'새 공부방에서 아이들 공부와 포인트를 관리해요':`단원을 하나 마칠 때마다 ${Pts.fmt((Pts.srv.rules.unit_x2??1)/2)}포인트 (하루 ${Pts.fmt((Pts.srv.rules.daily_cap_x2??20)/2)}P까지)`}</span></span></button>
 <button class="hbig game" id="hGame" ${playable?'':'disabled title="관리자가 인우 모드 또는 아인이 모드를 설정해야 게임을 이용할 수 있어요."'}><span class="hic"><svg width="46" height="52" viewBox="0 0 54 62" aria-hidden="true"><rect x="2" y="2" width="50" height="58" rx="9" fill="#e8433b"/><rect x="9" y="9" width="36" height="24" rx="4" fill="#15173F"/><circle cx="18" cy="45" r="4.5" fill="#FFD447"/><rect x="29" y="42" width="16" height="7" rx="3.5" fill="#fff" opacity=".85"/></svg></span><span><b>게임방으로 가기</b><span>${playable?(Pts.on()?`포인트 ${Pts.fmt(Pts.cost())}개로 게임 1판!`:'신나게 한 판!'):'관리자에게 모드 설정을 요청해 주세요.'}</span></span></button></div>`;
