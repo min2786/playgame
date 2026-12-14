@@ -63,6 +63,7 @@ const SONGS = [
       return [P(3), P(3), P(3), P(4), P(4), P(4), 'B4 r B4 r | B3:2 B4:2'].join(' '); })(),
     chords: 'Bm:96 Bm:4 Bm:4' }
 ];
+const BUILTIN = SONGS.slice(); // 1:1·협동 대전은 모두 같은 곡이 나오도록 내장 4곡만 써요
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const midi = n => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
 const toks = str => str.split(/\s+/).filter(x => x && x !== '|').map(x => { const [n, d] = x.split(':'); return { n, d: d ? +d : 1 }; });
@@ -104,6 +105,7 @@ const composerKo = {
   'George Frideric Handel':'헨델','Gioachino Rossini':'로시니',
   'Pyotr Ilyich Tchaikovsky':'차이콥스키'
 };
+const LEAD_KO = { piano: '피아노', violin: '바이올린', brass: '금관', flute: '플루트', strings: '현악', choir: '합창' };
 const levelForBpm = bpm => bpm < 105 ? '쉬움' : bpm < 130 ? '보통' : '어려움';
 async function loadRhythmAssets(audioContext) {
   if (assetLoadPromise) return assetLoadPromise;
@@ -132,10 +134,10 @@ async function loadRhythmAssets(audioContext) {
         tAt: beat => beat * 60 / meta.bpm
       };
       return {
-        id: meta.id, name: meta.title, by: composerKo[meta.composer] || meta.composer,
+        id: meta.id, name: chart.title || meta.title, by: composerKo[meta.composer] || meta.composer,
         lv: levelForBpm(meta.bpm), col: ['#9b5cff','#5bb3ff','#ff70bd','#4cd4a0'][index % 4],
         bpm: meta.bpm, bar: 4, fall: 1.65, wf: 1, acc: 'asset',
-        lead: meta.lead, style: meta.style, cover: meta.cover, audio: meta.audio, asset: true
+        lead: meta.lead, leadKo: LEAD_KO[meta.lead] || meta.lead, style: meta.style, cover: meta.cover || ('covers/' + meta.id + '.jpg'), audio: meta.audio, asset: true
       };
     }));
     SONGS.splice(0, SONGS.length, ...loaded);
@@ -222,8 +224,8 @@ function mount(el, api, vs) {
   function menu() {
     state = 'menu'; hudEl.hidden = true;
     const songs = data().songs || {};
-    K('box').innerHTML = `<h3>Rhythm & Blues</h3><p class="lead">클래식 명곡 10곡 · 오케스트라 사운드<br>메인 악기 소리와 함께 리듬을 연주해요.</p>
-      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col};${s.cover ? "background-image:url('/assets/rhythm/"+s.cover+"');background-size:cover;background-position:center" : ""}">${s.cover ? "" : s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${s.bpm} BPM · ${s.lead || '클래식'}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
+    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">클래식 명곡 10곡 · 오케스트라 사운드<br>메인 악기 소리와 함께 리듬을 연주해요.</p>
+      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col};${s.cover ? "background-image:url('/assets/rhythm/"+s.cover+"');background-size:cover;background-position:center" : ""}">${s.cover ? "" : s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${s.lv}${s.bpm ? ' · ' + s.bpm + ' BPM' : ''}${s.leadKo ? ' · ' + s.leadKo : ''}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
       <p class="help">컴퓨터에서는 D F J K 키 또는 방향키로 연주할 수 있어요.</p>`;
     K('menu').hidden = false;
   }
@@ -242,7 +244,8 @@ function mount(el, api, vs) {
   let state = 'menu', cur = null, raf = 0;
   function start(song) {
     if (!ac) { api.modal('소리를 낼 수 없어요', '이 브라우저에서는 소리를 쓸 수 없어서 리듬 게임을 할 수 없어요.', [{ label: '알겠어요', primary: true }]); return; }
-    if (api.round && !api.round('곡')) return; 
+    if (song.asset && !assetAudio[song.id]) { api.modal('음원을 불러오는 중이에요', '잠시 후 다시 곡을 선택해 주세요.', [{ label: '확인', primary: true }]); return; }
+    if (api.round && !api.round('곡')) return;
     if (ac.state === 'suspended') ac.resume();
     audioInit();
     const sd = songData(song);
@@ -429,10 +432,10 @@ function mount(el, api, vs) {
       if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
     });
     oppUi();
-    if (vs.multi) { const d = vs.dif ?? 1, pick = d === 0 ? SONGS[0] : d === 1 ? SONGS[1 + vs.seed % 2] : SONGS[3]; start(d === 3 ? Object.assign({}, pick, { fall: pick.fall * .8, wf: .85 }) : pick); }
-    else start(SONGS[vs.seed % SONGS.length]);
+    if (vs.multi) { const d = vs.dif ?? 1, pick = d === 0 ? BUILTIN[0] : d === 1 ? BUILTIN[1 + vs.seed % 2] : BUILTIN[3]; start(d === 3 ? Object.assign({}, pick, { fall: pick.fall * .8, wf: .85 }) : pick); }
+    else start(BUILTIN[vs.seed % BUILTIN.length]);
   } else {
-    K('box').innerHTML = '<h3>Rhythm & Blues</h3><p class="lead">10곡의 클래식 사운드를 준비하고 있어요…</p>';
+    K('box').innerHTML = '<h3>리듬앤브루스</h3><p class="lead">10곡의 클래식 사운드를 준비하고 있어요…</p>';
     K('menu').hidden = false;
     loadRhythmAssets(ac).then(() => { if (!vs && state === 'menu') menu(); }).catch(() => {
       K('box').innerHTML = '<div class="card"><h3>에셋을 불러오지 못했어요</h3><p>네트워크 연결을 확인하고 다시 시도해 주세요.</p><button class="go" data-a="songs">다시 시도</button></div>';
