@@ -1,451 +1,345 @@
-/* 최씨네 게임장 · 리듬앤브루스 (클래식 명곡) */
-(() => {
+/* 리듬앤브루스 v2 — 클래식 원곡 악보 그대로의 음원 + 멜로디에 맞춘 노트
+   mount(el, api, vs) -> { pause, onMute, destroy } */
+(function () {
+'use strict';
+const BASE = 'assets/rhythm/v2/';
+const LANE = ['#ff5fa2', '#ffd447', '#4be3a4', '#5fb2ff'];
+const LANE_RGB = ['255,95,162', '255,212,71', '75,227,164', '95,178,255'];
+const KEYS = { d: 0, f: 1, j: 2, k: 3, D: 0, F: 1, J: 2, K: 3, ㅇ: 0, ㄹ: 1, ㅓ: 2, ㅏ: 3 };
+const LEVELS = [{ k: 'e', n: '쉬움', win: 1.4 }, { k: 'n', n: '보통', win: 1.18 }, { k: 'h', n: '어려움', win: 1 }];
+const JUDGE = [{ n: '완벽해요!', w: .055, pts: 1000, acc: 1, c: '#8dffd0', rgb: '141,255,208' }, { n: '좋아요!', w: .105, pts: 700, acc: .75, c: '#ffe27a', rgb: '255,226,122' }, { n: '괜찮아요', w: .16, pts: 400, acc: .45, c: '#9cc8ff', rgb: '156,200,255' }, { n: '놓쳤어요', w: 0, pts: 0, acc: 0, c: '#ff9a9a', rgb: '255,154,154' }];
+const SPEEDS = [{ n: '천천히', t: 2.1 }, { n: '보통', t: 1.6 }, { n: '빠르게', t: 1.2 }];
+const TINT = { elise: ['#ff8fb8', '#7b5cff'], turkish: ['#ffb347', '#ff5f6d'], ode: ['#ffd447', '#ff7a45'], nacht: ['#6fa8ff', '#3b3fbf'], hallelujah: ['#ffe27a', '#d9488b'], king: ['#59e0b0', '#1f6f8b'], air: ['#a6d8ff', '#6a7dff'], lullaby: ['#ffc6e0', '#9a7bff'], waltz: ['#ffcf8f', '#c4577a'], canon: ['#b7f0c2', '#2f9e8f'] };
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
 const CSS = `
-.rb{position:absolute;inset:0;overflow:hidden;background:#1a1036;color:#fff;font-family:Jua,sans-serif;user-select:none;-webkit-user-select:none}
-.rb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.rb .hud{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:10px 12px;pointer-events:none}
-.rb .pill{background:rgba(255,255,255,.12);border-radius:999px;padding:4px 14px;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rb .sp{flex:1}
-.rb .pbtn{pointer-events:auto;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;width:44px;height:40px;display:grid;place-items:center;cursor:pointer}
-.rb .pbtn svg{width:20px;height:20px}
-.rb .menu{position:absolute;inset:0;display:grid;place-items:center;padding:16px;overflow-y:auto;background:radial-gradient(120% 80% at 50% 0%,#4a2a8a,#1a1036 70%)}
-.rb .menu[hidden]{display:none}
-.rb .box{width:100%;max-width:520px}
-.rb h3{margin:0 0 4px;font-weight:400;font-size:clamp(30px,8vw,44px);line-height:1.05;text-align:center}
-.rb .lead{margin:0 0 16px;text-align:center;color:#d8c8ff;font-size:16px}
-.rb .songs{display:grid;gap:12px}
-.rb .song{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;border:0;border-radius:20px;padding:14px 16px;background:#fff;color:#2a1c10;text-align:left;cursor:pointer;font:inherit;box-shadow:0 5px 0 rgba(0,0,0,.3)}
-.rb .song:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
-.rb .song .dot{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:15px}
-.rb .song b{display:block;font-weight:400;font-size:22px;line-height:1.1}
-.rb .song small{display:block;color:#7a6a8a;font-size:14px}
-.rb .song .best{text-align:right;font-size:14px;color:#7a6a8a;white-space:nowrap}
-.rb .song .best b{font-size:18px;color:#2a1c10}
-.rb .card{background:#fff;color:#2a1c10;border-radius:24px;padding:20px;text-align:center}
-.rb .card h3{font-size:clamp(28px,7vw,38px)}
-.rb .stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
-.rb .stars svg{width:50px;height:50px}
-.rb table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:17px}
-.rb td{padding:5px 8px;border-bottom:2px dashed #eee}
-.rb td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.rb .acts{display:grid;gap:10px}
-.rb .go{border:0;border-radius:16px;min-height:54px;font:inherit;font-size:21px;background:#FF4F9A;color:#fff;box-shadow:0 5px 0 #C21F69;cursor:pointer}
-.rb .ghost{border:0;border-radius:16px;min-height:48px;font:inherit;font-size:18px;background:#EEF1FF;color:#1d2a7a;box-shadow:0 4px 0 #c3cbf2;cursor:pointer}
-.rb .help{margin:14px 0 0;color:#d8c8ff;font-size:14px;text-align:center}
+.rb2{position:absolute;inset:0;overflow:hidden;background:#070a1c;color:#fff;font-family:inherit;touch-action:none;user-select:none;-webkit-user-select:none}
+.rb2 [hidden]{display:none!important}
+.rb2 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rb2 .hud{position:absolute;left:8px;right:8px;top:8px;pointer-events:none}
+.rb2 .hc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(8,10,30,.78);border:1.5px solid rgba(185,166,255,.45)}
+.rb2 .cov{width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:22px;color:#1a1040}
+.rb2 .ti{flex:1;min-width:0}.rb2 .ti b{display:block;font-weight:400;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb2 .ti small{display:block;font-size:12px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb2 .sc{text-align:right;flex:none}.rb2 .sc b{display:block;font-weight:400;font-size:20px;color:#ffd447;line-height:1.1}.rb2 .sc small{font-size:11.5px;opacity:.75}
+.rb2 .pz{pointer-events:auto;width:44px;height:44px;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:18px;cursor:pointer}
+.rb2 .bar{height:7px;border-radius:4px;background:rgba(255,255,255,.14);margin:7px 2px 0;overflow:hidden}.rb2 .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#5fb2ff,#ff5fa2)}
+.rb2 .opp{display:inline-block;margin:6px 2px 0;padding:3px 10px;border-radius:99px;background:rgba(8,10,30,.8);border:1.5px solid #ff9a9a;font-size:13px}
+.rb2 .menu{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 12px 24px;background:radial-gradient(120% 80% at 50% 0%,#2a1c66 0%,#0d0c2c 55%,#070a1c 100%);touch-action:pan-y}
+.rb2 .menu.dim{background:rgba(6,8,24,.78);display:grid;place-items:center;touch-action:none}
+.rb2 .box{max-width:520px;margin:0 auto}
+.rb2 h3{font-weight:400;font-size:30px;margin:4px 0 2px;text-align:center}
+.rb2 .lead{text-align:center;font-size:14px;opacity:.8;margin:0 0 12px;line-height:1.4}
+.rb2 .opts{display:grid;gap:8px;margin:0 0 12px}
+.rb2 .seg{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border-radius:14px;padding:5px}
+.rb2 .seg span{flex:none;width:68px;text-align:center;font-size:13px;opacity:.8}
+.rb2 .seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;font-size:16px;cursor:pointer}
+.rb2 .seg button.on{background:#fff;color:#1a1040}
+.rb2 .seg b{flex:1;text-align:center;font-weight:400;font-size:15px}
+.rb2 .songs{display:grid;gap:9px}
+.rb2 .song{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.96);color:#1a1040;font:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.rb2 .song:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+.rb2 .song .cov{width:52px;height:52px;border-radius:14px;font-size:26px}
+.rb2 .song .ti b{font-size:19px}.rb2 .song .ti small{font-size:13px;opacity:.7}
+.rb2 .song .best{flex:none;text-align:right;font-size:12.5px;color:#6b5f8f;line-height:1.3}.rb2 .song .best b{display:block;font-weight:400;font-size:15px;color:#1a1040}
+.rb2 .stars{letter-spacing:1px;color:#ffb300}.rb2 .stars i{font-style:normal;color:#d5cfe6}
+.rb2 .card{width:min(100%,400px);margin:0 auto;background:#fffaf0;color:#2a1d12;border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.rb2 .card h3{font-size:28px;margin:0 0 2px}.rb2 .card p{font-size:15px;line-height:1.45;margin:6px 0;color:#5b4632}
+.rb2 .card .big{font-size:40px;letter-spacing:4px;color:#ffb300;margin:4px 0}.rb2 .card .big i{font-style:normal;color:#e6dcc8}
+.rb2 .rows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}.rb2 .rows.two{grid-template-columns:1fr 1fr}
+.rb2 .rows div{background:#fff;border-radius:12px;padding:8px 4px;font-size:12.5px;color:#7a654e}.rb2 .rows b{display:block;font-weight:400;font-size:20px;color:#2a1d12}
+.rb2 .go{width:100%;min-height:52px;border:0;border-radius:16px;background:#7b5cff;color:#fff;font:inherit;font-size:20px;cursor:pointer;box-shadow:0 4px 0 #4f37c4;margin-top:6px}
+.rb2 .go.sub{background:#efe5d2;color:#2a1d12;box-shadow:0 4px 0 #d8c9ac;font-size:17px;min-height:46px;margin-top:9px}
+.rb2 .new{display:inline-block;background:#ff5fa2;color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;margin-bottom:4px}
+.rb2 .ld{height:10px;border-radius:5px;background:#eadfca;overflow:hidden;margin:12px 0 4px}.rb2 .ld i{display:block;height:100%;width:8%;background:#7b5cff;border-radius:5px;transition:width .2s}
 `;
-const LANES = ['#ff6fa5', '#ffd23f', '#4cd4a0', '#5bb3ff'];
-const JUDGE = [
-  { t: '훌륭해요!', w: .045, pts: 300, c: '#ffd447' },
-  { t: '좋아요!', w: .085, pts: 200, c: '#4cd4a0' },
-  { t: '그저그래요!', w: .125, pts: 100, c: '#5bb3ff' },
-  { t: '힘내요!', w: .17, pts: 50, c: '#ff9f43' }
-];
-const BAD = { t: '나빠요!', pts: 0, c: '#ff5a5a' };
-/* 저작권이 끝난 클래식 명곡의 가장 유명한 부분을 직접 편곡해 소리를 만들어 연주해요.
-   mel: 음이름+옥타브[:박자] (r은 쉼표, |는 읽기 편하라고 넣은 마디 줄)
-   chords: 화음[:박자] (-는 반주 쉼) */
-const SONGS = [
-  { id: 'joy', name: '환희의 송가', by: '베토벤', lv: '쉬움', col: '#4cd4a0', bpm: 108, bar: 4, fall: 1.9, wf: 1.3, acc: 'block',
-    mel: (() => { const A = 'E5 E5 F5 G5 | G5 F5 E5 D5 | C5 C5 D5 E5 |', A1 = A + ' E5:1.5 D5:.5 D5:2 |', A2 = A + ' D5:1.5 C5:.5 C5:2 |',
-      B = 'D5 D5 E5 C5 | D5 E5:.5 F5:.5 E5 C5 | D5 E5:.5 F5:.5 E5 D5 | C5 D5 G4:2 |'; return [A1, A2, B, A2, B, A2].join(' '); })(),
-    chords: (() => { const A1 = 'C:4 G:4 C:4 G:4', A2 = 'C:4 G:4 C:4 G:2 C:2', B = 'G:4 G:2 C:2 G:2 C:2 C:2 G:2'; return [A1, A2, B, A2, B, A2].join(' '); })() },
-  { id: 'canon', name: '캐논', by: '파헬벨', lv: '보통', col: '#5bb3ff', bpm: 100, bar: 4, fall: 1.7, wf: 1.2, acc: 'arp',
-    mel: 'F#5:2 E5:2 D5:2 C#5:2 | B4:2 A4:2 B4:2 C#5:2 | D5:2 C#5:2 B4:2 A4:2 | G4:2 F#4:2 G4:2 E4:2 | D4 F#4 A4 G4 | F#4 D4 F#4 E4 | D4 B3 D4 A4 | G4 B4 A4 G4 | D5 F#5 A5 G5 | F#5 D5 F#5 E5 | D5 B4 D5 A5 | G5 B5 A5 G5 | F#5:.5 D5:.5 E5:.5 F#5:.5 G5:.5 A5:.5 B5:.5 A5:.5 | G5:.5 B5:.5 A5:.5 G5:.5 F#5:.5 E5:.5 D5:.5 C#5:.5 | B4:.5 D5:.5 C#5:.5 B4:.5 A4:.5 G4:.5 F#4:.5 E4:.5 | G4:.5 F#4:.5 E4:.5 G4:.5 F#4:.5 E4:.5 D4:.5 C#4:.5 | D4:4',
-    chords: 'D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:2 A:2 Bm:2 F#m:2 G:2 D:2 G:2 A:2 D:4' },
-  { id: 'elise', name: '엘리제를 위하여', by: '베토벤', lv: '보통', col: '#ffb020', bpm: 138, bar: 3, fall: 1.6, wf: 1.12, acc: 'elise', pick: 1,
-    mel: (() => { const H = 'E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 | A4 r:.5 C4:.5 E4:.5 A4:.5 | B4 r:.5 E4:.5 G#4:.5 B4:.5 |',
-      A1 = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4 r E5:.5 D#5:.5 |', A2 = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4 r:.5 B4:.5 C5:.5 D5:.5 |',
-      B = 'E5:1.5 G4:.5 F5:.5 E5:.5 | D5:1.5 F4:.5 E5:.5 D5:.5 | C5:1.5 E4:.5 D5:.5 C5:.5 | B4 r:.5 E4:.5 E5:.5 r:.5 | r:.5 E5:.5 E6:.5 r:.5 r:.5 D#5:.5 | E5:.5 r:.5 r:.5 D#5:.5 E5:.5 D#5:.5 |',
-      END = H + ' C5 r:.5 E4:.5 E5:.5 D#5:.5 | ' + H + ' A4:3'; return 'E5:.5 D#5:.5 | ' + A1 + ' ' + A2 + ' ' + B + ' ' + END; })(),
-    chords: (() => { const A = '-:3 Am:3 E:3 Am:3 -:3 Am:3 E:3 Am:3'; return ['-:1', A, A, 'C:3 G:3 Am:3 E:3 -:3 -:3', A].join(' '); })() },
-  { id: 'king', name: '산속 마왕의 궁전에서', by: '그리그', lv: '어려움', col: '#ff4f7a', bpm: 108, bar: 4, fall: 1.35, wf: 1, acc: 'king', speedUp: 12,
-    mel: (() => { const P = o => `B${o}:.5 C#${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1} | F${o + 1}:.5 C#${o + 1}:.5 F${o + 1} E${o + 1}:.5 C${o + 1}:.5 E${o + 1} | B${o}:.5 C#${o + 1}:.5 D${o + 1}:.5 E${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1}:.5 B${o + 1}:.5 | A${o + 1}:.5 F#${o + 1}:.5 D${o + 1}:.5 F#${o + 1}:.5 A${o + 1}:2 |`;
-      return [P(3), P(3), P(3), P(4), P(4), P(4), 'B4 r B4 r | B3:2 B4:2'].join(' '); })(),
-    chords: 'Bm:96 Bm:4 Bm:4' }
-];
-const BUILTIN = SONGS.slice(); // 1:1·협동 대전은 모두 같은 곡이 나오도록 내장 4곡만 써요
-const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const midi = n => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
-const toks = str => str.split(/\s+/).filter(x => x && x !== '|').map(x => { const [n, d] = x.split(':'); return { n, d: d ? +d : 1 }; });
-const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-const COUNT = 4; // 시작 전 하나 둘 셋 시작!
-function chordNotes(name) {
-  const m = /^([A-G])(#|b)?(m)?$/.exec(name); if (!m) return null;
-  const r = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
-  return { root: r, tones: m[3] ? [0, 3, 7] : [0, 4, 7] };
-}
-/* 곡 한 개를 박자 시간표, 음표(누를 것), 반주로 바꿔요 */
-function compile(song) {
-  const bpmAt = beat => song.bpm + (song.speedUp ? Math.min(5, Math.floor(Math.max(0, beat - COUNT) / 16)) * song.speedUp : 0);
-  const times = [0]; // 각 박이 시작하는 시각(초)
-  const tAt = beat => { while (times.length <= Math.ceil(beat) + 1) { const i = times.length - 1; times.push(times[i] + 60 / bpmAt(i)); } const i = Math.floor(beat); return times[i] + (times[i + 1] - times[i]) * (beat - i); };
-  const notes = []; let b = COUNT - (song.pick || 0);
-  toks(song.mel).forEach(({ n, d }) => { if (n !== 'r') notes.push({ beat: b, pitch: midi(n), d }); b += d; });
-  const endBeat = b;
-  // 줄 정하기: 주변 음들 사이에서 높낮이 순서대로 왼쪽→오른쪽
-  notes.forEach((n, i) => {
-    const w = notes.slice(Math.max(0, i - 6), i + 7).map(x => x.pitch), lo = Math.min(...w), hi = Math.max(...w);
-    n.lane = hi === lo ? 1 : Math.min(3, Math.floor((n.pitch - lo) / (hi - lo + 1) * 4));
-    const p = notes[i - 1];
-    if (p && p.lane === n.lane && p.pitch !== n.pitch && tAt(n.beat) - tAt(p.beat) < .3) n.lane = Math.max(0, Math.min(3, n.lane + (n.pitch > p.pitch ? 1 : -1)));
-    if (p && p.lane === n.lane && p.pitch !== n.pitch) n.lane = n.lane === 3 ? 2 : n.lane === 0 ? 1 : n.lane + (n.pitch > p.pitch ? 1 : -1);
-  });
-  notes.forEach(n => { n.ts = tAt(n.beat); n.dur = tAt(n.beat + n.d) - n.ts; });
-  const chords = []; b = 0;
-  toks(song.chords).forEach(({ n, d }) => { chords.push({ beat: b + COUNT, c: chordNotes(n), d }); b += d; });
-  return { notes, chords, tAt, endBeat, len: tAt(endBeat) };
-}
-const starSvg = on => `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 25,15 38,15 27.5,23 31.5,36 20,28 8.5,36 12.5,23 2,15 15,15" fill="${on ? '#ffd23f' : 'none'}" stroke="${on ? '#f59e0b' : '#c9c3d8'}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-const SONG_DATA = {};
-const songData = s => SONG_DATA[s.id] || (SONG_DATA[s.id] = compile(s));
-let assetAudio = {}, keyAudio = {}, assetLoadPromise = null, assetLoadError = null;
-const composerKo = {
-  'Ludwig van Beethoven':'베토벤','Johann Pachelbel':'파헬벨',
-  'Wolfgang Amadeus Mozart':'모차르트','Antonio Vivaldi':'비발디',
-  'George Frideric Handel':'헨델','Gioachino Rossini':'로시니',
-  'Pyotr Ilyich Tchaikovsky':'차이콥스키'
-};
-const LEAD_KO = { piano: '피아노', violin: '바이올린', brass: '금관', flute: '플루트', strings: '현악', choir: '합창' };
-const levelForBpm = bpm => bpm < 105 ? '쉬움' : bpm < 130 ? '보통' : '어려움';
-async function loadRhythmAssets(audioContext) {
-  if (assetLoadPromise) return assetLoadPromise;
-  assetLoadPromise = (async () => {
-    const base = '/assets/rhythm/';
-    const manifest = await fetch(base + 'manifest.json').then(r => { if (!r.ok) throw new Error('manifest'); return r.json(); });
-    const loaded = await Promise.all(manifest.songs.map(async (meta, index) => {
-      const chart = await fetch(base + meta.chart).then(r => { if (!r.ok) throw new Error('chart '+meta.id); return r.json(); });
-      const audioBytes = await fetch(base + meta.audio).then(r => { if (!r.ok) throw new Error('audio '+meta.id); return r.arrayBuffer(); });
-      const audioBuffer = await audioContext.decodeAudioData(audioBytes);
-      assetAudio[meta.id] = audioBuffer;
-      const orderedNotes = chart.notes.slice().sort((a, b) => a.t - b.t);
-      const placeholderLaneCycle = orderedNotes.length > 16 && orderedNotes.every((n, i) => Number(n.lane) === i % 4);
-      const pitches = orderedNotes.map(n => Number(n.note)).filter(Number.isFinite).sort((a, b) => a - b);
-      const pitchCuts = pitches.length ? [0.25, 0.5, 0.75].map(q => pitches[Math.floor((pitches.length - 1) * q)]) : [64, 68, 72];
-      const notes = orderedNotes.map(n => {
-        const pitch = Number.isFinite(Number(n.note)) ? Number(n.note) : pitchCuts[1];
-        const lane = placeholderLaneCycle ? (pitch >= pitchCuts[2] ? 3 : pitch >= pitchCuts[1] ? 2 : pitch >= pitchCuts[0] ? 1 : 0) : Math.max(0, Math.min(3, Number(n.lane) | 0));
-        return { beat: n.t * meta.bpm / 60, pitch, lane, d: n.duration, ts: n.t, dur: n.duration };
-      });
-      const duration = audioBuffer.duration;
-      const countIn = COUNT * 60 / meta.bpm;
-      SONG_DATA[meta.id] = {
-        notes, chords: [], endBeat: duration * meta.bpm / 60,
-        len: countIn + duration,
-        tAt: beat => beat * 60 / meta.bpm
-      };
-      return {
-        id: meta.id, name: chart.title || meta.title, by: composerKo[meta.composer] || meta.composer,
-        lv: levelForBpm(meta.bpm), col: ['#9b5cff','#5bb3ff','#ff70bd','#4cd4a0'][index % 4],
-        bpm: meta.bpm, bar: 4, fall: 1.65, wf: 1, acc: 'asset',
-        lead: meta.lead, leadKo: LEAD_KO[meta.lead] || meta.lead, style: meta.style, cover: meta.cover || ('covers/' + meta.id + '.jpg'), audio: meta.audio, asset: true
-      };
-    }));
-    SONGS.splice(0, SONGS.length, ...loaded);
-    // 레인 입력음도 곡의 주악기에 맞춰 실제 샘플을 사용합니다.
-    const leads = [...new Set(manifest.songs.map(meta => meta.lead).filter(Boolean))];
-    await Promise.all(leads.map(async lead => {
-      try {
-        keyAudio[lead] = await Promise.all([1, 2, 3, 4].map(async lane => {
-          const response = await fetch(base + 'sfx/' + lead + '/key_' + lane + '.wav');
-          if (!response.ok) throw new Error('key sample ' + lead + '/' + lane);
-          return audioContext.decodeAudioData(await response.arrayBuffer());
-        }));
-      } catch (error) {
-        console.warn('[Rhythm & Blues] key sample fallback:', lead, error);
-      }
-    }));
-    return loaded.length;
-  })().catch(err => { assetLoadError = err; console.error('[Rhythm & Blues] asset loading failed', err); throw err; });
-  return assetLoadPromise;
-}
-function playKeySample(song, lane, audioContext, output) {
-  const buffers = keyAudio[song.lead];
-  if (!buffers || !buffers[lane] || !output || !audioContext) return;
-  try {
-    const source = audioContext.createBufferSource(), gain = audioContext.createGain();
-    source.buffer = buffers[lane]; gain.gain.value = .72;
-    source.connect(gain).connect(output); source.start();
-  } catch (e) {}
-}
 
 function mount(el, api, vs) {
-  if (!document.getElementById('rb-css')) { const s = document.createElement('style'); s.id = 'rb-css'; s.textContent = CSS; document.head.appendChild(s); }
-  el.innerHTML = `<div class="rb"><canvas></canvas>
-    <div class="hud" hidden><span class="pill" data-k="song"></span><span class="sp"></span><span class="pill" data-k="opp" hidden></span><span class="pill" data-k="score">0</span><button class="pbtn" data-a="pause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button></div>
+  if (!document.getElementById('rb2-css')) { const s = document.createElement('style'); s.id = 'rb2-css'; s.textContent = CSS; document.head.appendChild(s); }
+  el.innerHTML = `<div class="rb2"><canvas></canvas>
+    <div class="hud" data-k="hud" hidden><div class="hc"><span class="cov" data-k="cov">♬</span><span class="ti"><b data-k="song"></b><small data-k="sub"></small></span><span class="sc"><b data-k="score">0</b><small data-k="acc">정확도 100%</small></span><button class="pz" data-a="pause" aria-label="잠깐 멈춤">Ⅱ</button></div><div class="bar"><i data-k="prog"></i></div><span class="opp" data-k="opp" hidden></span></div>
     <div class="menu" data-k="menu"><div class="box" data-k="box"></div></div></div>`;
   const root = el.firstElementChild, q = s => root.querySelector(s), K = k => q(`[data-k="${k}"]`);
-  const cv = q('canvas'), ctx = cv.getContext('2d'), hudEl = q('.hud');
-  const sfx = api.sfx;
-  let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1);
-  const size = () => { const r = root.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; };
-  const ro = new ResizeObserver(size); ro.observe(root); size();
+  const cv = q('canvas'), c = cv.getContext('2d'), sfx = api.sfx;
+  const data = () => api.data('rhythm');
+  let W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), bg = null, raf = 0, dead = false;
+  let SONGS = null, state = 'menu', cur = null;
+  const cache = {};
+  const opt = { lv: clamp(data().lv | 0, 0, 2), sp: data().sp == null ? 1 : clamp(data().sp | 0, 0, 2), off: clamp(Number(data().off) || 0, -200, 200) };
 
-  const ac = sfx.ctx();
-  let master = null, noiseBuf = null;
-  function audioInit() {
-    if (!ac) return;
-    if (master) { try { master.disconnect(); } catch (e) {} }
-    master = ac.createGain(); master.gain.value = sfx.on ? .9 : 0; master.connect(ac.destination);
-    if (!noiseBuf) { const n = ac.sampleRate; noiseBuf = ac.createBuffer(1, n, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; }
+  /* ---------- 소리 ---------- */
+  let ac = null, master = null, src = null;
+  function audio() { if (!ac) { try { ac = sfx.ctx(); } catch (e) { ac = null; } } if (ac && !master) { master = ac.createGain(); master.gain.value = sfx.on ? .95 : 0; master.connect(ac.destination); } return ac; }
+  function stopAudio() { if (src) { try { src.stop(); } catch (e) {} try { src.disconnect(); } catch (e) {} src = null; } }
+  function tick(f, vol, when) { if (!master) return; const o = ac.createOscillator(), g = ac.createGain(), t = when || ac.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .05); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + .07); o.connect(g); g.connect(master); o.start(t); o.stop(t + .09); }
+  let nbuf = null;
+  function tap(ji) { // 타격음: 짧고 가벼운 '탁' — 음악을 가리지 않게
+    if (!master) return; const t = ac.currentTime;
+    if (!nbuf) { const n = Math.floor(ac.sampleRate * .05); nbuf = ac.createBuffer(1, n, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nbuf; f.type = 'bandpass'; f.frequency.value = ji === 0 ? 3600 : 2400; f.Q.value = .9; g.gain.value = ji === 0 ? .34 : .24; s.connect(f); f.connect(g); g.connect(master); s.start(t);
+    if (ji === 0) tick(1760, .07, t);
   }
-  const env = (g, t, v, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(0.0001, t + d); };
-  function osc(type, f, t, d, v, f2) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .6); env(g, t, v, d); o.connect(g).connect(master); o.start(t); o.stop(t + d + .05); }
-  function noise(t, d, v, type, f) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; env(g, t, v, d); s.connect(fl).connect(g).connect(master); s.start(t, Math.random() * .5); s.stop(t + d + .05); }
-  const kick = t => osc('sine', 150, t, .28, .9, 45);
-  const snare = t => { noise(t, .16, .35, 'bandpass', 1900); osc('triangle', 190, t, .08, .2); };
-  const hat = (t, v = .1) => noise(t, .05, v, 'highpass', 7000);
-  function scheduleSong(song, t0, sd) {
-    const at = beat => t0 + sd.tAt(beat);
-    // 하나 둘 셋 시작!
-    for (let k = 0; k < COUNT; k++) { hat(at(k), .18); osc('square', k === COUNT - 1 ? 1320 : 880, at(k), .07, .045); }
-    // 반주
-    sd.chords.forEach(ch => {
-      if (!ch.c) return;
-      const r = 36 + ch.c.root + (ch.c.root > 6 ? -12 : 0) + 12, tn = ch.c.tones;
-      for (let k = 0; k < ch.d; k++) {
-        const beat = ch.beat + k, t = at(beat), bt = at(beat + 1) - t;
-        if (song.acc === 'block') { if (k % 4 === 0 || k === 0) osc('triangle', mtof(r - 12), t, bt * 1.8, .22); else tn.forEach(x => osc('sine', mtof(r + 12 + x), t, bt * .7, .045)); hat(t, .05); }
-        if (song.acc === 'arp') { [0, 7, 12, 16].forEach((x, j) => osc('triangle', mtof(r - 12 + (j === 3 ? (tn[1] === 3 ? 15 : 16) : x)), t + j * bt / 4, bt * .6, j ? .07 : .16)); if (k % 2 === 0) hat(t, .04); }
-        if (song.acc === 'elise') { if (k === 0) [0, 7, 12].forEach((x, j) => osc('triangle', mtof(r - 12 + x), t + j * bt / 2, bt * .9, .1)); }
-        if (song.acc === 'king') { kick(t); if (k % 2 === 1) noise(t, .08, .08, 'highpass', 6000); }
-      }
-    });
-    // 멜로디: 피아노처럼 톡 치고 사라지는 소리
-    sd.notes.forEach(n => {
-      const t = t0 + n.ts, d = Math.min(1.4, Math.max(.18, n.dur * 1.1));
-      osc('triangle', mtof(n.pitch), t, d, .16); osc('sine', mtof(n.pitch + 12), t, d * .5, .035);
-      if (song.acc === 'king') osc('triangle', mtof(n.pitch - 24), t, Math.min(.2, n.dur * .7), .18);
-    });
-    const tend = at(sd.endBeat); osc('triangle', mtof(45), tend, 1.4, .25);
+  const lat = () => (ac && (ac.outputLatency || ac.baseLatency)) || 0;
+  const songT = () => ac.currentTime - cur.t0 - lat() - opt.off / 1000;
+
+  /* ---------- 불러오기 ---------- */
+  function loadList() { return SONGS ? Promise.resolve(SONGS) : fetch(BASE + 'manifest.json').then(r => { if (!r.ok) throw new Error('manifest'); return r.json(); }).then(m => (SONGS = m.songs)); }
+  function loadSong(s, onProg) {
+    if (cache[s.id]) return Promise.resolve(cache[s.id]);
+    audio(); if (!ac) return Promise.reject(new Error('audio'));
+    onProg && onProg(.1);
+    return Promise.all([fetch(BASE + s.id + '.json').then(r => { if (!r.ok) throw new Error('chart'); return r.json(); }), fetch(BASE + s.id + '.mp3').then(r => { if (!r.ok) throw new Error('mp3'); onProg && onProg(.45); return r.arrayBuffer(); }).then(b => { onProg && onProg(.75); return new Promise((res, rej) => ac.decodeAudioData(b, res, rej)); })])
+      .then(([chart, buf]) => { onProg && onProg(1); return (cache[s.id] = { chart, buf }); });
+  }
+
+  /* ---------- 화면 배치 ---------- */
+  function size() {
+    const r = root.getBoundingClientRect(); W = r.width; H = r.height; if (!W || !H) return;
+    cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr); paintBg();
+  }
+  function geom() {
+    const padH = clamp(H * .1, 54, 82), hitY = H - padH - 26, topY = clamp(H * .2, 104, 170);
+    const botW = Math.min(W - 16, 470), topW = botW * .4;
+    return { padH, hitY, topY, botW, topW, cx: W / 2 };
+  }
+  const PK = 2.4;
+  const proj = p => (1 / (1 + PK * (1 - p)) - 1 / (1 + PK)) / (1 - 1 / (1 + PK)); // 0(멀리)…1(판정선)
+  function paintBg() {
+    bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height; const b = bg.getContext('2d'); b.scale(dpr, dpr);
+    let g = b.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070a1c'); g.addColorStop(.6, '#131040'); g.addColorStop(1, '#2a0f45'); b.fillStyle = g; b.fillRect(0, 0, W, H);
+    let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) { b.fillStyle = `rgba(255,255,255,${.15 + rnd() * .55})`; b.beginPath(); b.arc(rnd() * W, rnd() * H * .5, rnd() * 1.4, 0, 7); b.fill(); }
   }
 
   /* ---------- 곡 고르기 ---------- */
-  const data = () => api.data('rhythm');
+  const stars = n => `<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>`;
+  const cov = id => { const t = TINT[id] || ['#ffd447', '#ff5fa2']; return `background:linear-gradient(135deg,${t[0]},${t[1]})`; };
+  function saveOpt() { api.save('rhythm', { lv: opt.lv, sp: opt.sp, off: opt.off }); }
   function menu() {
-    state = 'menu'; hudEl.hidden = true;
-    const songs = data().songs || {};
-    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">클래식 명곡 10곡 · 오케스트라 사운드<br>메인 악기 소리와 함께 리듬을 연주해요.</p>
-      <div class="songs">${SONGS.map(s => { const r = songs[s.id]; return `<button class="song" data-s="${s.id}"><span class="dot" style="background:${s.col};${s.cover ? "background-image:url('/assets/rhythm/"+s.cover+"');background-size:cover;background-position:center" : ""}">${s.cover ? "" : s.lv}</span><span><b>${s.name}</b><small>${s.by} · ${s.lv}${s.bpm ? ' · ' + s.bpm + ' BPM' : ''}${s.leadKo ? ' · ' + s.leadKo : ''}</small></span><span class="best">${r ? `<b>${r.best.toLocaleString('ko-KR')}</b>${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : '처음'}</span></button>`; }).join('')}</div>
-      <p class="help">컴퓨터에서는 D F J K 키 또는 방향키로 연주할 수 있어요.</p>`;
-    K('menu').hidden = false;
+    state = 'menu'; cur = null; stopAudio(); K('hud').hidden = true; const m = K('menu'); m.hidden = false; m.className = 'menu';
+    if (!SONGS) { K('box').innerHTML = '<h3>리듬앤브루스</h3><p class="lead">곡 목록을 불러오고 있어요…</p>'; loadList().then(() => { if (!dead && state === 'menu') menu(); }).catch(() => { K('box').innerHTML = '<div class="card"><h3>곡을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p><button class="go" data-a="menu">다시 불러오기</button></div>'; }); return; }
+    const rec = data().songs || {}, lk = LEVELS[opt.lv].k;
+    K('box').innerHTML = `<h3>리듬앤브루스</h3><p class="lead">클래식 명곡을 원곡 그대로!<br>멜로디에 맞춰 내려오는 음표를 톡 눌러요.</p>
+      <div class="opts"><div class="seg" role="group" aria-label="난이도"><span>난이도</span>${LEVELS.map((l, i) => `<button data-lv="${i}" class="${opt.lv === i ? 'on' : ''}" aria-pressed="${opt.lv === i}">${l.n}</button>`).join('')}</div>
+      <div class="seg" role="group" aria-label="음표 속도"><span>음표 속도</span>${SPEEDS.map((l, i) => `<button data-sp="${i}" class="${opt.sp === i ? 'on' : ''}" aria-pressed="${opt.sp === i}">${l.n}</button>`).join('')}</div>
+      <div class="seg"><span>박자 맞춤</span><button data-off="-10" aria-label="음표를 더 일찍">◀ 일찍</button><b>${opt.off === 0 ? '기본' : (opt.off > 0 ? '+' : '') + opt.off}</b><button data-off="10" aria-label="음표를 더 늦게">늦게 ▶</button></div></div>
+      <div class="songs">${SONGS.map(s => { const r = (rec[s.id] && rec[s.id].lv && rec[s.id].lv[lk]) || null; return `<button class="song" data-s="${s.id}"><span class="cov" style="${cov(s.id)}">♬</span><span class="ti"><b>${s.title}</b><small>${s.by} · ${s.lead} · 음표 ${s.notes[opt.lv]}개</small></span><span class="best">${r ? `<b>${fmt(r.best)}</b>${stars(r.stars)}` : '처음'}</span></button>`; }).join('')}</div>`;
   }
-  K('box').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.s) return start(SONGS.find(s => s.id === b.dataset.s));
-    const a = b.dataset.a;
-    if (a === 'retry') start(cur.song);
-    else if (a === 'songs') { if (assetLoadPromise && !assetLoadError) menu(); else { assetLoadPromise = null; loadRhythmAssets(ac).then(menu).catch(() => {}); } }
-    else if (a === 'quit') api.exit();
-    else if (a === 'resume') resume();
-    else if (a === 'stop') { stopAudio(); menu(); }
-  });
+  function choose(id, lv) {
+    const s = SONGS.find(x => x.id === id); if (!s) return;
+    if (!audio()) { api.modal('소리를 낼 수 없어요', '이 브라우저에서는 소리를 쓸 수 없어서 리듬 게임을 할 수 없어요.', [{ label: '알겠어요', primary: true }]); return; }
+    state = 'load'; const m = K('menu'); m.hidden = false; m.className = 'menu dim';
+    K('box').innerHTML = `<div class="card"><h3>${s.title}</h3><p>${s.by} · ${s.sub}</p><div class="ld"><i data-k="ld"></i></div><p>음악을 준비하고 있어요…</p></div>`;
+    loadSong(s, p => { const e = K('ld'); if (e) e.style.width = Math.round(p * 100) + '%'; }).then(d => { if (dead || state !== 'load') return; start(s, d, lv); })
+      .catch(() => { if (dead) return; K('box').innerHTML = `<div class="card"><h3>음악을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p><button class="go" data-a="${vs ? 'again' : 'menu'}">${vs ? '다시 불러오기' : '곡 고르기로'}</button></div>`; });
+  }
 
   /* ---------- 연주 ---------- */
-  let state = 'menu', cur = null, raf = 0;
-  function start(song) {
-    if (!ac) { api.modal('소리를 낼 수 없어요', '이 브라우저에서는 소리를 쓸 수 없어서 리듬 게임을 할 수 없어요.', [{ label: '알겠어요', primary: true }]); return; }
-    if (song.asset && !assetAudio[song.id]) { api.modal('음원을 불러오는 중이에요', '잠시 후 다시 곡을 선택해 주세요.', [{ label: '확인', primary: true }]); return; }
-    if (api.round && !api.round('곡')) return;
-    if (ac.state === 'suspended') ac.resume();
-    audioInit();
-    const sd = songData(song);
-    const notes = sd.notes.map(n => ({ ...n, hit: false, judged: false }));
-    const t0 = ac.currentTime + .8, b = 60 / song.bpm;
-    const countIn = song.asset ? COUNT * b : 0;
-    notes.forEach(n => n.t = t0 + countIn + n.ts);
-    if (song.asset) {
-      const buffer = assetAudio[song.id];
-      if (!buffer) { api.modal('음원을 불러오는 중이에요', '잠시 후 다시 곡을 선택해 주세요.', [{ label: '확인', primary: true }]); return; }
-      const source = ac.createBufferSource(); source.buffer = buffer; source.connect(master); source.start(t0 + countIn);
-      cur = { song, sd, notes, t0, b, end: t0 + countIn + buffer.duration + 1.4, audioSource: source, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
-    } else {
-      scheduleSong(song, t0, sd);
-      cur = { song, sd, notes, t0, b, end: t0 + sd.len + 1.4, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0, 0], fx: [], judge: null, press: [0, 0, 0, 0] };
-    }
-    K('song').textContent = song.name; K('score').textContent = '0';
-    K('menu').hidden = true; hudEl.hidden = false; state = 'play';
+  function start(s, d, lv) {
+    if (api.round && !api.round('곡')) { if (!vs) menu(); return; }
+    audio(); if (ac.state === 'suspended') ac.resume();
+    stopAudio();
+    const L = LEVELS[lv], notes = d.chart.levels[L.k].map(a => ({ t: a[0], lane: a[1], hold: a[2] || 0, st: 0 })); // st 0 대기 1 맞음 2 놓침 3 누르는 중
+    const t0 = ac.currentTime + 2.6;
+    src = ac.createBufferSource(); src.buffer = d.buf; src.connect(master); src.start(t0);
+    for (let i = 0; i < 3; i++) tick(i === 2 ? 1320 : 880, .12, t0 - 1.8 + i * .6);
+    const total = notes.reduce((a, n) => a + 1 + (n.hold ? 1 : 0), 0);
+    cur = { s, lv, L, notes, t0, end: d.chart.dur, beat: 60 / d.chart.bpm, lead: d.chart.lead, ap: SPEEDS[opt.sp].t, win: L.win, score: 0, combo: 0, maxCombo: 0, cnt: [0, 0, 0, 0], accSum: 0, judged: 0, total, head: 0, fx: [], rings: [], beams: [0, 0, 0, 0], down: [0, 0, 0, 0], holdOf: [null, null, null, null], judge: null, comboAt: 0, gauge: .5, sent: 0, bot: 0 };
+    K('song').textContent = s.title; K('sub').textContent = `${s.by} · ${L.n}`; K('cov').style.cssText = cov(s.id); K('score').textContent = '0'; K('acc').textContent = '정확도 100%'; K('prog').style.width = '0';
+    K('menu').hidden = true; K('hud').hidden = false; state = 'play';
   }
-  const lat = () => (ac && (ac.outputLatency || ac.baseLatency)) || 0;
-  const now = () => ac.currentTime - lat();
-  function stopAudio() { if (master) { try { master.disconnect(); } catch (e) {} master = null; } }
-
-  function beatPhase(x) { const sd = cur.sd; let lo = 0, hi = sd.endBeat + 4; if (x <= 0) return 0; while (hi - lo > .02) { const m = (lo + hi) / 2; if (sd.tAt(m) <= x) lo = m; else hi = m; } return lo % 1; }
-  function geom() {
-    const lw = Math.min(W - 24, 520), left = (W - lw) / 2, laneW = lw / 4;
-    const btnH = Math.min(110, H * .16), hitY = H - btnH - 26, topY = 64;
-    return { lw, left, laneW, btnH, hitY, topY };
+  function addScore(ji, lane, isTail) {
+    const J = JUDGE[ji]; cur.cnt[ji]++; cur.judged++; cur.accSum += J.acc;
+    if (ji < 3) { cur.combo++; cur.maxCombo = Math.max(cur.maxCombo, cur.combo); cur.score += Math.round(J.pts * (isTail ? .5 : 1) * (1 + Math.min(cur.combo, 50) * .01)); cur.gauge = Math.min(1, cur.gauge + (ji === 0 ? .03 : .018)); cur.comboAt = performance.now(); }
+    else { cur.combo = 0; cur.gauge = Math.max(0, cur.gauge - .06); }
+    cur.judge = { ji, at: performance.now() };
+    K('score').textContent = fmt(cur.score); K('acc').textContent = '정확도 ' + (cur.judged ? Math.round(cur.accSum / cur.judged * 1000) / 10 : 100) + '%';
+    if (ji < 3 && lane != null) burst(lane, ji);
+    if (vs && !vs.bot && performance.now() - cur.sent > 300) { cur.sent = performance.now(); vs.send({ e: 's', v: cur.score }); }
+  }
+  function burst(lane, ji) {
+    const now = performance.now(); cur.rings.push({ lane, at: now, ji });
+    const n = ji === 0 ? 14 : 8; for (let i = 0; i < n; i++) { const a = -Math.PI * Math.random(), sp = 120 + Math.random() * 260; cur.fx.push({ lane, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, at: now, life: 380 + Math.random() * 220, w: i % 2 }); }
   }
   function press(lane) {
     if (state !== 'play' || !cur) return;
-    cur.press[lane] = performance.now();
-    if (cur.song.asset) playKeySample(cur.song, lane, ac, master);
-    const t = now(), f = cur.song.wf;
-    let best = null;
-    for (const n of cur.notes) { if (n.judged || n.lane !== lane) continue; const d = Math.abs(n.t - t); if (d <= JUDGE[3].w * f && (!best || d < Math.abs(best.t - t))) best = n; if (n.t - t > .3) break; }
-    if (!best) return;
-    const d = Math.abs(best.t - t);
-    const ji = JUDGE.findIndex(j => d <= j.w * f);
-    best.judged = true; best.hit = true;
-    const J = JUDGE[ji];
-    cur.combo++; cur.maxCombo = Math.max(cur.maxCombo, cur.combo); cur.counts[ji]++;
-    cur.score += Math.round(J.pts * (1 + Math.min(cur.combo, 40) * .025));
-    cur.judge = { j: J, at: performance.now(), early: best.t > t };
-    const g = geom();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI * Math.random(); cur.fx.push({ x: g.left + g.laneW * (lane + .5), y: g.hitY, vx: Math.cos(a) * 160, vy: Math.sin(a) * 220, at: performance.now(), c: LANES[lane] }); }
-    K('score').textContent = cur.score.toLocaleString('ko-KR');
-    if (vs && !vs.bot && performance.now() - (cur.sent || 0) > 300) { cur.sent = performance.now(); vs.send({ e: 's', v: cur.score }); }
-    if (ji === 0) sfx.tone([mtof(best.pitch + 12)], .05, 'sine', .05);
+    const now = performance.now(); cur.down[lane] = now; cur.beams[lane] = now;
+    const t = songT(), win = JUDGE[2].w * cur.win; let best = null, bd = 9;
+    for (let i = cur.head; i < cur.notes.length; i++) { const n = cur.notes[i]; if (n.t - t > win) break; if (n.st || n.lane !== lane) continue; const d = Math.abs(n.t - t); if (d <= win && d < bd) { bd = d; best = n; } }
+    if (!best) { tap(2); return; }
+    const ji = bd <= JUDGE[0].w * cur.win ? 0 : bd <= JUDGE[1].w * cur.win ? 1 : 2;
+    tap(ji);
+    if (best.hold) { best.st = 3; best.ji = ji; cur.holdOf[lane] = best; } else best.st = 1;
+    addScore(ji, lane);
   }
-  cv.addEventListener('pointerdown', e => {
-    if (state !== 'play') return; e.preventDefault();
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, g = geom();
-    const lane = Math.floor((x - g.left) / g.laneW);
-    if (lane >= 0 && lane < 4) press(lane);
-  });
-  const KEYS = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
-  const key = e => { if (state === 'play' && e.key in KEYS && !e.repeat) { e.preventDefault(); press(KEYS[e.key]); } else if (e.key === 'Escape' && state === 'play') pause(); };
-  window.addEventListener('keydown', key);
+  function release(lane) {
+    if (!cur) return; cur.down[lane] = 0;
+    const n = cur.holdOf[lane]; if (!n || state !== 'play') return;
+    cur.holdOf[lane] = null;
+    if (songT() >= n.t + n.hold - .2) { n.st = 1; addScore(n.ji, lane, true); tap(n.ji); } else { n.st = 2; addScore(3, null); }
+  }
+  // 터치: 손가락마다 레인을 기억 (길게 누르기)
+  const touches = new Map();
+  const laneAt = e => { const r = cv.getBoundingClientRect(), g = geom(), x = e.clientX - r.left; return clamp(Math.floor((x - (g.cx - g.botW / 2)) / (g.botW / 4)), 0, 3); };
+  cv.addEventListener('pointerdown', e => { if (state !== 'play') return; e.preventDefault(); audio(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} const l = laneAt(e); touches.set(e.pointerId, l); press(l); });
+  const up = e => { if (!touches.has(e.pointerId)) return; const l = touches.get(e.pointerId); touches.delete(e.pointerId); if (![...touches.values()].includes(l)) release(l); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const kd = new Set();
+  function key(e) { const l = KEYS[e.key]; if (l == null) { if (e.key === 'Escape' && state === 'play') pause(); return; } e.preventDefault(); if (kd.has(l)) return; kd.add(l); press(l); }
+  function keyUp(e) { const l = KEYS[e.key]; if (l == null) return; kd.delete(l); release(l); }
+  window.addEventListener('keydown', key); window.addEventListener('keyup', keyUp);
 
   function pause() {
-    if (state !== 'play' || vs) return; state = 'pause';
-    try { ac.suspend(); } catch (e) {}
-    K('box').innerHTML = `<div class="card"><h3>잠깐 멈춤</h3><p>${cur.song.name}</p><div class="acts"><button class="go" data-a="resume">계속하기</button><button class="ghost" data-a="stop">곡 고르기</button><button class="ghost" data-a="quit">그만하기</button></div></div>`;
-    K('menu').hidden = false;
+    if (state !== 'play' || vs) return; state = 'pause'; try { ac.suspend(); } catch (e) {}
+    for (let l = 0; l < 4; l++) { cur.down[l] = 0; } touches.clear(); kd.clear();
+    const m = K('menu'); m.hidden = false; m.className = 'menu dim';
+    K('box').innerHTML = '<div class="card"><h3>잠깐 멈춤</h3><p>준비되면 이어서 연주해요.</p><button class="go" data-a="resume">이어서 하기</button><button class="go sub" data-a="menu">곡 고르기</button><button class="go sub" data-a="exit">그만하기</button></div>';
   }
-  function resume() { K('menu').hidden = true; state = 'play'; try { ac.resume(); } catch (e) {} }
-  q('[data-a=pause]').addEventListener('click', pause);
-
+  function resume() { if (state !== 'pause') return; K('menu').hidden = true; state = 'play'; try { ac.resume(); } catch (e) {} for (let l = 0; l < 4; l++) { const n = cur.holdOf[l]; if (n) { cur.holdOf[l] = null; n.st = 2; addScore(3, null); } } }
   function finish() {
-    if (vs) { state = 'result'; vsFinish(); return; }
-    state = 'result'; hudEl.hidden = true;
-    const c = cur, n = c.notes.length;
-    const acc = c.counts.reduce((a, v, i) => a + v * [300, 200, 100, 50, 0][i], 0) / (n * 300);
-    const stars = acc >= .85 ? 3 : acc >= .65 ? 2 : 1;
-    const songs = { ...(data().songs || {}) }; const prev = songs[c.song.id] || { best: 0, stars: 0 };
-    songs[c.song.id] = { best: Math.max(prev.best, c.score), stars: Math.max(prev.stars, stars) };
-    const oldBest = data().best || 0;
-    const best = api.result('rhythm', c.score, { songs });
-    sfx.tone(stars === 3 ? [523, 659, 784, 1046] : [523, 659, 784], .12, 'triangle', .1);
-    K('box').innerHTML = `<div class="card"><h3>${c.score > oldBest && c.score > 0 ? '새 최고점!' : stars === 3 ? '완벽한 연주!' : stars === 2 ? '멋진 연주!' : '끝까지 연주했어요!'}</h3>
-      <div class="stars">${[1, 2, 3].map(k => starSvg(k <= stars)).join('')}</div>
-      <table>${[...JUDGE, BAD].map((j, i) => `<tr><td style="color:${j.c === '#ffd447' ? '#c99b12' : j.c}">${j.t}</td><td>${c.counts[i]}</td></tr>`).join('')}<tr><td>최대 연속</td><td>${c.maxCombo}</td></tr><tr><td><b>점수</b></td><td><b>${c.score.toLocaleString('ko-KR')}</b></td></tr><tr><td>이 곡 최고점</td><td>${songs[c.song.id].best.toLocaleString('ko-KR')}</td></tr></table>
-      <div class="acts"><button class="go" data-a="retry">다시 하기</button><button class="ghost" data-a="songs">다른 곡</button><button class="ghost" data-a="quit">그만하기</button></div></div>`;
-    K('menu').hidden = false;
+    state = 'result'; stopAudio();
+    if (vs) return vsFinish();
+    const acc = cur.judged ? cur.accSum / cur.judged : 0, st = acc >= .9 ? 3 : acc >= .7 ? 2 : acc >= .4 ? 1 : 0, lk = cur.L.k;
+    const d = data(), songs = Object.assign({}, d.songs || {}), rec = Object.assign({ best: 0, stars: 0, lv: {} }, songs[cur.s.id] || {}); rec.lv = Object.assign({}, rec.lv || {});
+    const old = rec.lv[lk] || { best: 0, stars: 0 }, isNew = cur.score > old.best;
+    rec.lv[lk] = { best: Math.max(old.best, cur.score), stars: Math.max(old.stars, st) }; rec.best = Math.max(rec.best || 0, cur.score); rec.stars = Math.max(rec.stars || 0, st); songs[cur.s.id] = rec;
+    api.result('rhythm', cur.score, { songs });
+    if (st >= 2) sfx.tone([523, 659, 784, 1047], .11, 'triangle', .1); else sfx.tone([440, 523], .14, 'sine', .09);
+    K('hud').hidden = true; const m = K('menu'); m.hidden = false; m.className = 'menu dim';
+    K('box').innerHTML = `<div class="card">${isNew && old.best ? '<span class="new">새 최고점!</span>' : ''}<h3>${st === 3 ? '최고의 연주!' : st === 2 ? '멋진 연주예요!' : st === 1 ? '잘했어요!' : '다시 도전해요!'}</h3><p>${cur.s.title} · ${cur.L.n}</p>
+      <div class="big">${'★'.repeat(st)}<i>${'★'.repeat(3 - st)}</i></div>
+      <div class="rows"><div><b>${cur.cnt[0]}</b>완벽해요</div><div><b>${cur.cnt[1]}</b>좋아요</div><div><b>${cur.cnt[2]}</b>괜찮아요</div><div><b>${cur.cnt[3]}</b>놓쳤어요</div><div><b>${cur.maxCombo}</b>최대 연속</div><div><b>${Math.round(acc * 1000) / 10}%</b>정확도</div></div>
+      <div class="rows two"><div><b>${fmt(cur.score)}</b>점수</div><div><b>${fmt(rec.lv[lk].best)}</b>이 곡 최고점</div></div>
+      <button class="go" data-a="retry">다시 하기</button><button class="go sub" data-a="menu">다른 곡</button><button class="go sub" data-a="exit">그만하기</button></div>`;
   }
+  root.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.lv != null) { opt.lv = +t.dataset.lv; saveOpt(); menu(); return; }
+    if (t.dataset.sp != null) { opt.sp = +t.dataset.sp; saveOpt(); menu(); return; }
+    if (t.dataset.off != null) { opt.off = clamp(opt.off + (+t.dataset.off), -200, 200); saveOpt(); menu(); return; }
+    if (t.dataset.s) { audio(); choose(t.dataset.s, opt.lv); return; }
+    const a = t.dataset.a;
+    if (a === 'pause') pause(); else if (a === 'resume') resume();
+    else if (a === 'retry') { const s = cur.s, lv = cur.lv; try { if (ac.state === 'suspended') ac.resume(); } catch (x) {} choose(s.id, lv); }
+    else if (a === 'menu') { try { if (ac && ac.state === 'suspended') ac.resume(); } catch (x) {} menu(); }
+    else if (a === 'again') vsStart();
+    else if (a === 'exit') api.exit();
+  });
 
   /* ---------- 그리기 ---------- */
+  function rr(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function frame() {
-    raf = requestAnimationFrame(frame);
-    if (!W) return;
-    const c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const playing = (state === 'play' || state === 'pause') && cur;
-    const t = playing ? now() : performance.now() / 1000;
-    const beatPh = playing ? beatPhase(t - cur.t0) : (t * 1.5) % 1;
-    const pulse = playing && t > cur.t0 ? Math.max(0, 1 - beatPh * 3) : 0;
-    const g0 = c.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#2a1458'); g0.addColorStop(1, '#130a2a');
-    c.fillStyle = g0; c.fillRect(0, 0, W, H);
-    // 조명
-    [[.15, '#ff4f9a'], [.85, '#5bb3ff']].forEach(([x, col], i) => {
-      const sw = Math.sin(performance.now() / 1400 + i * 2) * W * .12;
-      const gr = c.createLinearGradient(W * x, 0, W * x + sw, H);
-      gr.addColorStop(0, col + '55'); gr.addColorStop(1, col + '00');
-      c.fillStyle = gr; c.beginPath(); c.moveTo(W * x - 10, 0); c.lineTo(W * x + 10, 0); c.lineTo(W * x + sw + W * .18, H); c.lineTo(W * x + sw - W * .18, H); c.closePath(); c.fill();
-    });
-    const g = geom();
-    // 레인
-    for (let i = 0; i < 4; i++) {
-      const x = g.left + g.laneW * i;
-      c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.08)'; c.fillRect(x, g.topY - 30, g.laneW, g.hitY - g.topY + 30 + g.btnH + 16);
-      const pr = playing ? Math.max(0, 1 - (performance.now() - cur.press[i]) / 180) : 0;
-      if (pr) { const gl = c.createLinearGradient(0, g.hitY - 160, 0, g.hitY); gl.addColorStop(0, LANES[i] + '00'); gl.addColorStop(1, LANES[i] + 'aa'); c.globalAlpha = pr; c.fillStyle = gl; c.fillRect(x, g.hitY - 160, g.laneW, 160); c.globalAlpha = 1; }
-    }
-    // 판정 줄
-    c.fillStyle = '#ffd447'; c.globalAlpha = .75 + pulse * .25; c.fillRect(g.left, g.hitY - 3 - pulse * 2, g.lw, 6 + pulse * 4); c.globalAlpha = 1;
-    // 버튼
-    for (let i = 0; i < 4; i++) {
-      const x = g.left + g.laneW * i + 6, y = g.hitY + 16, w = g.laneW - 12, h = g.btnH - 6;
-      const pr = playing ? Math.max(0, 1 - (performance.now() - cur.press[i]) / 140) : 0;
-      c.fillStyle = 'rgba(0,0,0,.35)'; rr(c, x, y + 6, w, h, 18); c.fill();
-      c.fillStyle = LANES[i]; rr(c, x, y + pr * 5, w, h - 2, 18); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, x + 8, y + 6 + pr * 5, w - 16, h * .22, 10); c.fill();
-    }
-    if (playing) {
-      const span = g.hitY - g.topY, fall = cur.song.fall;
-      // 시작 전 카운트
-      if (t < cur.t0 + cur.sd.tAt(COUNT)) {
-        const k = Math.floor((t - cur.t0) / cur.b);
-        const label = k < 0 ? '준비!' : ['하나', '둘', '셋', '시작!'][k] || '';
-        c.font = `${Math.round(Math.min(W, H) * .1)}px Jua, sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(label, W / 2, H * .4);
+    raf = requestAnimationFrame(frame); if (!W || !H) return;
+    c.setTransform(1, 0, 0, 1, 0, 0); if (bg) c.drawImage(bg, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!cur || state === 'menu' || state === 'load') return;
+    const now = performance.now(), t = songT(), g = geom(), { hitY, topY, botW, topW, cx, padH } = g;
+    const yAt = f => topY + (hitY - topY) * f, wAt = f => topW + (botW - topW) * f, X = (lane, f) => cx - wAt(f) / 2 + wAt(f) * lane / 4;
+    const fEnd = 1 + (H - hitY) / (hitY - topY);
+    const beatPh = t > 0 ? ((t - cur.lead) / cur.beat % 1 + 1) % 1 : 0, pulse = Math.pow(1 - beatPh, 3);
+    // 무대 조명 (박자에 맞춰 숨 쉬기)
+    [[.16, '255,120,200'], [.5, '120,170,255'], [.84, '255,210,110']].forEach(([fx, col], i) => { const x = W * fx, a = .2 + .16 * pulse * (i === 1 ? 1 : .7); const gr = c.createLinearGradient(x, 0, x, H * .7); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`); c.fillStyle = gr; c.beginPath(); c.moveTo(x - 8, 0); c.lineTo(x + 8, 0); c.lineTo(x + W * .28, H * .7); c.lineTo(x - W * .28, H * .7); c.fill(); });
+    // 트랙
+    c.fillStyle = 'rgba(10,8,40,.8)'; c.beginPath(); c.moveTo(X(0, 0), topY); c.lineTo(X(4, 0), topY); c.lineTo(X(4, fEnd), H); c.lineTo(X(0, fEnd), H); c.fill();
+    for (let l = 0; l < 4; l++) { const gr = c.createLinearGradient(0, topY, 0, hitY); gr.addColorStop(0, `rgba(${LANE_RGB[l]},0)`); gr.addColorStop(1, `rgba(${LANE_RGB[l]},.2)`); c.fillStyle = gr; c.beginPath(); c.moveTo(X(l, 0), topY); c.lineTo(X(l + 1, 0), topY); c.lineTo(X(l + 1, 1), hitY); c.lineTo(X(l, 1), hitY); c.fill(); }
+    // 박자 선 (음악과 함께 다가와요)
+    c.lineWidth = 1; const b0 = Math.ceil((t - cur.lead) / cur.beat);
+    for (let b = b0; b < b0 + Math.ceil(cur.ap / cur.beat) + 1; b++) { const bt = cur.lead + b * cur.beat, p = 1 - (bt - t) / cur.ap; if (p < 0 || p > 1) continue; const f = proj(p), y = yAt(f); c.strokeStyle = `rgba(255,255,255,${(b % 4 === 0 ? .26 : .1) * Math.min(1, p * 4)})`; c.beginPath(); c.moveTo(X(0, f), y); c.lineTo(X(4, f), y); c.stroke(); }
+    c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1.2; for (let l = 1; l < 4; l++) { c.beginPath(); c.moveTo(X(l, 0), topY); c.lineTo(X(l, fEnd), H); c.stroke(); }
+    c.strokeStyle = '#b9a6ff'; c.lineWidth = 3; c.shadowColor = '#b9a6ff'; c.shadowBlur = 10 + 10 * pulse; c.beginPath(); c.moveTo(X(0, 0), topY); c.lineTo(X(0, fEnd), H); c.moveTo(X(4, 0), topY); c.lineTo(X(4, fEnd), H); c.stroke(); c.shadowBlur = 0;
+    // 누름 빛기둥
+    for (let l = 0; l < 4; l++) { const k = cur.down[l] ? 1 : Math.max(0, 1 - (now - cur.beams[l]) / 260); if (k <= 0) continue; const gr = c.createLinearGradient(0, topY, 0, hitY); gr.addColorStop(0, `rgba(${LANE_RGB[l]},0)`); gr.addColorStop(1, `rgba(${LANE_RGB[l]},${.5 * k})`); c.fillStyle = gr; c.beginPath(); c.moveTo(X(l, .25), yAt(.25)); c.lineTo(X(l + 1, .25), yAt(.25)); c.lineTo(X(l + 1, 1), hitY); c.lineTo(X(l, 1), hitY); c.fill(); }
+    // 놓친 음표 처리 + 음표 그리기
+    const missW = JUDGE[2].w * cur.win;
+    while (cur.head < cur.notes.length && cur.notes[cur.head].st && cur.notes[cur.head].st !== 3 && cur.notes[cur.head].t + cur.notes[cur.head].hold < t - .6) cur.head++;
+    for (let i = cur.head; i < cur.notes.length; i++) {
+      const n = cur.notes[i]; if (n.t - t > cur.ap) break;
+      if (state === 'play') {
+        if (!n.st && t - n.t > missW) { n.st = 2; addScore(3, null); if (n.hold) addScore(3, null); }
+        if (n.st === 3 && t >= n.t + n.hold) { n.st = 1; if (cur.holdOf[n.lane] === n) cur.holdOf[n.lane] = null; addScore(n.ji, n.lane, true); }
+        if (n.st === 3 && state === 'play' && Math.random() < .35) cur.fx.push({ lane: n.lane, vx: (Math.random() - .5) * 160, vy: -120 - Math.random() * 160, at: now, life: 300, w: 1 });
       }
-      for (const n of cur.notes) {
-        if (n.judged && n.hit) continue;
-        const dt = n.t - t;
-        if (dt > fall + .1) break;
-        if (!n.judged && dt < -JUDGE[3].w * cur.song.wf) { n.judged = true; cur.combo = 0; cur.counts[4]++; cur.judge = { j: BAD, at: performance.now() }; }
-        if (dt < -.4) continue;
-        const y = g.hitY - (dt / fall) * span;
-        const x = g.left + g.laneW * n.lane + 8, w = g.laneW - 16, h = Math.max(18, g.laneW * .28);
-        c.globalAlpha = n.judged ? .3 : 1;
-        c.fillStyle = 'rgba(0,0,0,.3)'; rr(c, x, y - h / 2 + 4, w, h, h / 2); c.fill();
-        c.fillStyle = LANES[n.lane]; rr(c, x, y - h / 2, w, h, h / 2); c.fill();
-        c.fillStyle = 'rgba(255,255,255,.45)'; rr(c, x + 8, y - h / 2 + 3, w - 16, h * .3, h * .15); c.fill();
-        c.globalAlpha = 1;
-      }
-      // 판정 글자
-      if (cur.judge) {
-        const k = (performance.now() - cur.judge.at) / 600;
-        if (k < 1) {
-          const s = k < .15 ? .7 + k * 2.6 : 1.09 - (k - .15) * .1;
-          c.save(); c.translate(W / 2, g.hitY - span * .38); c.scale(s, s); c.globalAlpha = 1 - Math.max(0, k - .6) * 2.5;
-          c.font = `${Math.round(Math.min(W, 520) * .11)}px Jua, sans-serif`; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = 'rgba(20,10,40,.85)';
-          c.strokeText(cur.judge.j.t, 0, 0); c.fillStyle = cur.judge.j.c; c.fillText(cur.judge.j.t, 0, 0);
-          if (cur.combo >= 3) { c.font = `${Math.round(Math.min(W, 520) * .055)}px Jua, sans-serif`; c.lineWidth = 6; c.strokeText(`${cur.combo} 연속!`, 0, 44); c.fillStyle = '#fff'; c.fillText(`${cur.combo} 연속!`, 0, 44); }
-          c.restore();
+      if (n.st === 1) continue;
+      const p = 1 - (n.t - t) / cur.ap, l = n.lane, dim = n.st === 2 ? .3 : 1;
+      if (n.hold) {
+        const pa = clamp(n.st === 3 ? 1 : p, 0, 1.25), pb = clamp(1 - (n.t + n.hold - t) / cur.ap, 0, 1.25); if (pb < pa) {
+          const fa = proj(pa), fb = proj(pb), ya = yAt(fa), yb = yAt(fb), ia = wAt(fa) / 4 * .2, ib = wAt(fb) / 4 * .2;
+          const gr = c.createLinearGradient(0, yb, 0, ya); gr.addColorStop(0, `rgba(${LANE_RGB[l]},${.35 * dim})`); gr.addColorStop(1, `rgba(${LANE_RGB[l]},${(n.st === 3 ? .95 : .75) * dim})`); c.fillStyle = gr;
+          c.beginPath(); c.moveTo(X(l, fa) + ia, ya); c.lineTo(X(l + 1, fa) - ia, ya); c.lineTo(X(l + 1, fb) - ib, yb); c.lineTo(X(l, fb) + ib, yb); c.fill();
+          c.fillStyle = `rgba(255,255,255,${.8 * dim})`; const hb = 3 + 5 * fb; rr(X(l, fb) + ib, yb - hb / 2, X(l + 1, fb) - X(l, fb) - ib * 2, hb, hb / 2); c.fill();
         }
       }
-      cur.fx = cur.fx.filter(p => performance.now() - p.at < 500);
-      cur.fx.forEach(p => { const k = (performance.now() - p.at) / 1000; c.globalAlpha = 1 - k * 2; c.fillStyle = p.c; c.fillRect(p.x + p.vx * k, p.y + p.vy * k + 400 * k * k, 6, 6); });
+      if (n.st === 3) continue;
+      if (p < 0 || p > 1.3) continue;
+      const f = proj(p), y = yAt(f), h = 7 + 17 * f, x0 = X(l, f) + 2 + 3 * f, x1 = X(l + 1, f) - 2 - 3 * f;
+      c.globalAlpha = dim * Math.min(1, p * 5);
+      c.shadowColor = LANE[l]; c.shadowBlur = n.st ? 0 : 14;
+      const gr = c.createLinearGradient(0, y - h / 2, 0, y + h / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, LANE[l]); gr.addColorStop(1, LANE[l]); c.fillStyle = gr; rr(x0, y - h / 2, x1 - x0, h, h / 2); c.fill(); c.shadowBlur = 0;
+      c.fillStyle = 'rgba(255,255,255,.75)'; rr(x0 + 6 * f + 2, y - h / 2 + 2, x1 - x0 - 12 * f - 4, h * .26, h * .13); c.fill();
       c.globalAlpha = 1;
-      if (vs && vs.bot && state === 'play') { for (const n of cur.notes) { if (n.t > t) break; if (n.bot) continue; n.bot = true; const r = Math.random(); const ji = r < .45 ? 0 : r < .7 ? 1 : r < .82 ? 2 : r < .9 ? 3 : 4; if (ji < 4) { V.botCombo++; V.opp += Math.round([300, 200, 100, 50][ji] * (1 + Math.min(V.botCombo, 40) * .025)); } else V.botCombo = 0; } oppUi(); }
-      if (state === 'play' && t > cur.end) finish();
+    }
+    // 판정선
+    c.shadowColor = '#fff'; c.shadowBlur = 14 + 8 * pulse; c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(X(0, 1), hitY); c.lineTo(X(4, 1), hitY); c.stroke(); c.shadowBlur = 0;
+    // 타격 고리
+    cur.rings = cur.rings.filter(r => now - r.at < 380);
+    for (const r of cur.rings) { const k = (now - r.at) / 380, x = (X(r.lane, 1) + X(r.lane + 1, 1)) / 2, lw = botW / 4, J = JUDGE[r.ji];
+      const gr = c.createRadialGradient(x, hitY, 2, x, hitY, lw * (.55 + k * .5)); gr.addColorStop(0, `rgba(255,255,255,${.9 * (1 - k)})`); gr.addColorStop(.35, `rgba(${LANE_RGB[r.lane]},${.6 * (1 - k)})`); gr.addColorStop(1, `rgba(${LANE_RGB[r.lane]},0)`); c.fillStyle = gr; c.beginPath(); c.arc(x, hitY, lw * (.55 + k * .5), 0, 7); c.fill();
+      c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 3 * (1 - k) + .5; c.beginPath(); c.ellipse(x, hitY, lw * (.35 + k * .55), lw * (.12 + k * .2), 0, 0, 7); c.stroke();
+      if (r.ji === 0) { c.strokeStyle = `rgba(${J.rgb},${.7 * (1 - k)})`; c.beginPath(); c.ellipse(x, hitY, lw * (.5 + k * .8), lw * (.17 + k * .28), 0, 0, 7); c.stroke(); } }
+    cur.fx = cur.fx.filter(p => now - p.at < p.life);
+    for (const p of cur.fx) { const k = (now - p.at) / 1000, a = 1 - (now - p.at) / p.life, x = (X(p.lane, 1) + X(p.lane + 1, 1)) / 2 + p.vx * k, y = hitY + p.vy * k + 520 * k * k; c.save(); c.translate(x, y); c.rotate(Math.atan2(p.vy + 1040 * k, p.vx)); c.fillStyle = p.w ? `rgba(255,255,255,${a})` : `rgba(${LANE_RGB[p.lane]},${a})`; c.fillRect(-5, -1.5, 10, 3); c.restore(); }
+    // 키 패드
+    for (let l = 0; l < 4; l++) { const x0 = X(l, 1) + 4, x1 = X(l + 1, 1) - 4, on = cur.down[l] || now - cur.beams[l] < 110, y = hitY + 12; c.fillStyle = on ? LANE[l] : 'rgba(255,255,255,.07)'; rr(x0, y + (on ? 2 : 0), x1 - x0, padH, 14); c.fill(); c.strokeStyle = LANE[l]; c.lineWidth = 2.5; c.stroke(); c.fillStyle = on ? '#0b1020' : LANE[l]; c.font = `400 ${Math.round(padH * .42)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('♪', (x0 + x1) / 2, y + padH / 2 + (on ? 2 : 0)); }
+    // 시작 카운트
+    if (t < 0) { const left = -t, n = Math.ceil(left / .6), k = 1 - (left / .6 % 1); if (n <= 3 && n >= 1) { c.globalAlpha = Math.min(1, (1 - k) * 2.2); c.font = `${Math.round(96 + 30 * (1 - k))}px ${fontFam}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 8; c.strokeStyle = 'rgba(20,10,60,.9)'; c.strokeText(String(n), cx, H * .42); c.fillStyle = '#fff'; c.fillText(String(n), cx, H * .42); c.globalAlpha = 1; } else { c.font = `20px ${fontFam}`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText('준비!', cx, H * .42); } }
+    const ff = fontFam;
+    // 연속 성공
+    if (cur.combo >= 3) { const k = Math.max(0, 1 - (now - cur.comboAt) / 160), s = 1 + .22 * k, y = topY + (hitY - topY) * .34; c.save(); c.translate(cx, y); c.scale(s, s); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `${Math.round(clamp(W * .16, 46, 70))}px ${ff}`; c.lineWidth = 8; c.strokeStyle = 'rgba(20,10,60,.9)'; c.strokeText(cur.combo, 0, 0); const gr = c.createLinearGradient(0, -52, 0, 4); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#ffd447'); c.fillStyle = gr; c.fillText(cur.combo, 0, 0); c.restore(); c.font = `15px ${ff}`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText('연속 성공', cx, y + 22); }
+    // 판정 글자
+    if (cur.judge && now - cur.judge.at < 520) { const k = (now - cur.judge.at) / 520, J = JUDGE[cur.judge.ji], s = k < .18 ? .7 + k / .18 * .45 : 1.15 - Math.min(1, (k - .18) / .2) * .15, y = topY + (hitY - topY) * .56 - k * 10; c.save(); c.translate(cx, y); c.scale(s, s); c.globalAlpha = k > .7 ? 1 - (k - .7) / .3 : 1; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${Math.round(clamp(W * .085, 26, 36))}px ${ff}`; c.shadowColor = J.c; c.shadowBlur = cur.judge.ji === 0 ? 18 : 6; c.lineWidth = 6; c.strokeStyle = '#0b1020'; c.strokeText(J.n, 0, 0); c.fillStyle = J.c; c.fillText(J.n, 0, 0); c.restore(); c.shadowBlur = 0; c.globalAlpha = 1; }
+    // 신나는 정도 막대
+    { const x = Math.min(W - 14, X(4, 1) + 8), y0 = topY + 10, hh = hitY - topY - 20; if (x + 8 <= W) { rr(x, y0, 8, hh, 4); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); const gh = hh * cur.gauge; const gr = c.createLinearGradient(0, y0 + hh, 0, y0); gr.addColorStop(0, '#4be3a4'); gr.addColorStop(1, '#ffd447'); c.fillStyle = gr; rr(x, y0 + hh - gh, 8, Math.max(8, gh), 4); c.fill(); } }
+    if (state === 'play') {
+      K('prog').style.width = clamp(t / cur.end * 100, 0, 100) + '%';
+      if (vs && vs.bot) { while (cur.bot < cur.notes.length && cur.notes[cur.bot].t <= t) { cur.bot++; const r = Math.random(), ji = r < .45 ? 0 : r < .72 ? 1 : r < .86 ? 2 : 3; if (ji < 3) { V.botCombo++; V.opp += Math.round(JUDGE[ji].pts * (1 + Math.min(V.botCombo, 50) * .01)); } else V.botCombo = 0; } oppUi(); }
+      if (t > cur.end) finish();
     }
   }
-  function rr(c, x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  let fontFam = 'sans-serif';
 
-  /* ---------- 1:1 대전 ---------- */
-  const V = { opp: 0, oppEnd: null, botCombo: 0, over: false, waitT: 0 };
-  function oppUi() { if (vs.multi) return; const o = K('opp'); o.hidden = false; o.textContent = `상대 ${V.opp.toLocaleString('ko-KR')}`; }
+  /* ---------- 1:1 · 다 같이 ---------- */
+  const V = { opp: 0, oppEnd: null, botCombo: 0, over: false, waitT: 0, decide: null };
+  function oppUi() { if (!vs || vs.multi) return; const o = K('opp'); o.hidden = false; o.textContent = `상대 ${fmt(V.opp)}`; }
   function vsFinish() {
-    const mine = cur.score;
-    vs.send({ e: 'end', v: mine });
-    K('box').innerHTML = `<div class="card"><h3>연주 끝!</h3><p>내 점수 ${mine.toLocaleString('ko-KR')}<br>${vs.multi ? '다른 친구들이 끝나기를 기다리고 있어요…' : '상대 점수를 기다리고 있어요…'}</p></div>`; K('menu').hidden = false; hudEl.hidden = true;
+    const mine = cur.score; vs.send({ e: 'end', v: mine });
+    K('hud').hidden = true; const m = K('menu'); m.hidden = false; m.className = 'menu dim';
+    K('box').innerHTML = `<div class="card"><h3>연주 끝!</h3><p>내 점수 ${fmt(mine)}<br>${vs.multi ? '다른 친구들이 끝나기를 기다리고 있어요…' : '상대 점수를 기다리고 있어요…'}</p></div>`;
     if (vs.multi) return;
-    const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp; const r = mine > o ? 'win' : mine < o ? 'lose' : 'draw'; stopAudio(); vs.end(r, `나 ${mine.toLocaleString('ko-KR')}점 : 상대 ${o.toLocaleString('ko-KR')}점`); };
+    const decide = () => { if (V.over) return; V.over = true; clearTimeout(V.waitT); const o = V.oppEnd ?? V.opp, r = mine > o ? 'win' : mine < o ? 'lose' : 'draw'; stopAudio(); vs.end(r, `나 ${fmt(mine)}점 : 상대 ${fmt(o)}점`); };
     if (vs.bot || V.oppEnd != null) setTimeout(decide, 600); else { V.decide = decide; V.waitT = setTimeout(decide, 8000); }
   }
+  function vsStart() {
+    loadList().then(() => { if (dead) return; const d = vs.multi ? (vs.dif ?? 1) : 1, lv = clamp(d, 0, 2), s = SONGS[(vs.seed >>> 0) % SONGS.length]; choose(s.id, lv); })
+      .catch(() => { K('box').innerHTML = '<div class="card"><h3>곡을 불러오지 못했어요</h3><p>인터넷 연결을 확인하고 다시 눌러 주세요.</p><button class="go" data-a="again">다시 불러오기</button></div>'; });
+  }
+
+  const ro = new ResizeObserver(size); ro.observe(root); size();
+  try { fontFam = getComputedStyle(root).fontFamily || 'sans-serif'; } catch (e) {}
   if (vs) {
-    q('[data-a=pause]').hidden = true;
     vs.on(m => {
       if (V.over) return;
       if (m.e === 'left') { V.over = true; stopAudio(); vs.end('win', '상대가 나갔어요.'); return; }
       if (m.e === 's') { V.opp = Math.max(0, m.v | 0); oppUi(); }
       if (m.e === 'end') { V.oppEnd = Math.max(0, m.v | 0); V.opp = V.oppEnd; oppUi(); if (V.decide) V.decide(); }
     });
-    oppUi();
-    if (vs.multi) { const d = vs.dif ?? 1, pick = d === 0 ? BUILTIN[0] : d === 1 ? BUILTIN[1 + vs.seed % 2] : BUILTIN[3]; start(d === 3 ? Object.assign({}, pick, { fall: pick.fall * .8, wf: .85 }) : pick); }
-    else start(BUILTIN[vs.seed % BUILTIN.length]);
-  } else {
-    K('box').innerHTML = '<h3>리듬앤브루스</h3><p class="lead">10곡의 클래식 사운드를 준비하고 있어요…</p>';
-    K('menu').hidden = false;
-    loadRhythmAssets(ac).then(() => { if (!vs && state === 'menu') menu(); }).catch(() => {
-      K('box').innerHTML = '<div class="card"><h3>에셋을 불러오지 못했어요</h3><p>네트워크 연결을 확인하고 다시 시도해 주세요.</p><button class="go" data-a="songs">다시 시도</button></div>';
-    });
-  }
+    oppUi(); K('menu').className = 'menu dim'; K('box').innerHTML = '<div class="card"><h3>리듬앤브루스</h3><p>곡을 준비하고 있어요…</p></div>'; vsStart();
+  } else menu();
   raf = requestAnimationFrame(frame);
   return {
     pause,
-    onMute(on) { if (master) master.gain.value = on ? .9 : 0; },
-    destroy() { V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); stopAudio(); try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} }
+    onMute(on) { if (master) master.gain.value = on ? .95 : 0; },
+    destroy() { dead = true; V.over = true; clearTimeout(V.waitT); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', key); window.removeEventListener('keyup', keyUp); stopAudio(); if (master) { try { master.disconnect(); } catch (e) {} master = null; } try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} },
+    _debug: () => ({ get cur() { return cur; }, get state() { return state; }, songT: () => (cur ? songT() : 0), press, release })
   };
 }
 window.ChoiGames = window.ChoiGames || {};
