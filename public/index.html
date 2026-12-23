@@ -483,6 +483,7 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/fly.js?v=20261212-r210"></script>
 <script src="games/mole.js?v=20261212-r210"></script>
 <script src="games/pool.js?v=20261223-p1"></script>
+<script src="games/sports-loader.js?v=20261223-s1"></script>
 <script src="games/kidkit.js?v=20261212-n3"></script>
 <script src="games/fishing.js?v=20261212-n4"></script>
 <!-- 준비 중: <script src="games/mart.js?v=20261212-n2"></script> -->
@@ -577,6 +578,8 @@ const Store={profiles:{},cur:null,
 
 /* ================= 게임 목록 ================= */
 const GAMES=[
+ {id:'soccer',name:'최씨네 축구',c:'#2F9440',d:'#1D6B2B',desc:'입체 선수들과 5 대 5 축구! 패스하고 슛해서 골을 넣어요. 가로 화면 게임!',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#0f1a36"/><path d="M0 70 H320 V200 H0Z" fill="#2f9440"/><path d="M0 70h40v130H0zM80 70h40v130H80zM160 70h40v130h-40zM240 70h40v130h-40z" fill="#37a34a"/><path d="M0 70 H320" stroke="#fff" stroke-width="3"/><circle cx="160" cy="150" r="34" fill="none" stroke="#fff" stroke-width="3"/><path d="M160 70 V200" stroke="#fff" stroke-width="3"/><rect x="0" y="34" width="320" height="36" fill="#1a2444"/><g fill="#ffd43b"><circle cx="30" cy="48" r="4"/><circle cx="70" cy="56" r="4"/><circle cx="118" cy="46" r="4"/><circle cx="204" cy="54" r="4"/><circle cx="250" cy="46" r="4"/><circle cx="296" cy="56" r="4"/></g><g fill="#e03131"><circle cx="50" cy="56" r="4"/><circle cx="96" cy="48" r="4"/><circle cx="226" cy="48" r="4"/><circle cx="274" cy="56" r="4"/></g><ellipse cx="118" cy="176" rx="20" ry="5" fill="rgba(0,0,0,.3)"/><rect x="106" y="112" width="24" height="34" rx="8" fill="#e03131"/><circle cx="118" cy="100" r="12" fill="#f1c9a0"/><path d="M106 98a12 12 0 0124 0" fill="#2a1d14"/><rect x="106" y="144" width="24" height="12" rx="4" fill="#fff"/><path d="M112 156v18M124 156l12 12" stroke="#f1c9a0" stroke-width="7" stroke-linecap="round"/><circle cx="152" cy="170" r="11" fill="#fff" stroke="#1b2030" stroke-width="2"/><path d="M152 164l5 4-2 6h-6l-2-6z" fill="#1b2030"/></svg>`},
  {id:'pool',name:'최씨네 당구장',c:'#1F8A5B',d:'#14613F',desc:'위에서 내려다보며 치는 당구! 포켓볼과 4구를 컴퓨터와 겨뤄요.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#1b2233"/><rect x="26" y="34" width="268" height="136" rx="18" fill="#6d3f1f"/><rect x="40" y="48" width="240" height="108" rx="6" fill="#1f8a5b"/><g fill="#0b0b0b"><circle cx="42" cy="50" r="9"/><circle cx="278" cy="50" r="9"/><circle cx="42" cy="154" r="9"/><circle cx="278" cy="154" r="9"/><circle cx="160" cy="46" r="8"/><circle cx="160" cy="158" r="8"/></g><path d="M20 150 L96 108" stroke="#e2b877" stroke-width="6" stroke-linecap="round"/><circle cx="106" cy="102" r="10" fill="#fff"/><circle cx="196" cy="102" r="10" fill="#f2b705"/><circle cx="214" cy="91" r="10" fill="#d9342b"/><circle cx="214" cy="113" r="10" fill="#1e56c8"/><circle cx="232" cy="102" r="10" fill="#18181b"/><circle cx="232" cy="102" r="4.5" fill="#fff"/></svg>`},
  {id:'memory',name:'메모리팡',c:'#8B78E8',d:'#5C4CB5',desc:'동물 그림 카드를 뒤집어 똑같은 짝을 찾아요. 혼자 또는 친구와 함께 즐겨요.',
@@ -874,7 +877,7 @@ const ROUND_BTN={
   spot:'[data-a2=retry],[data-a2=stage]',racer:'[data-a=start],[data-a=retry],[data-a=champ],[data-a=champ-next]',
   rhythm:'[data-a=retry]',chef:'[data-a=start],[data-a=retry]',memory:'[data-a=retry],[data-a=start-normal],[data-a=start-challenge]',
   baseball:'[data-a=retry],[data-a=next]',tetris:'',
-  fishing:'[data-a=start],[data-a=retry]',mart:'[data-a=start],[data-a=retry]',pet:'[data-a=play]',tower:'[data-a=solo],[data-a=duo],[data-a=retry]',pool:'[data-a=start],[data-a=retry]',maze:'[data-a=stage],[data-a=retry],[data-a=next]'
+  fishing:'[data-a=start],[data-a=retry]',mart:'[data-a=start],[data-a=retry]',pet:'[data-a=play]',tower:'[data-a=solo],[data-a=duo],[data-a=retry]',pool:'[data-a=start],[data-a=retry]',soccer:'[data-a=start],[data-a=retry]',basket:'[data-a=start],[data-a=retry]',maze:'[data-a=stage],[data-a=retry],[data-a=next]'
 };
 let costRaf=0;
 function markCost(){
