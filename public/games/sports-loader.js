@@ -1,6 +1,6 @@
 /* 축구·농구: 3D 엔진은 게임을 열 때만 불러와요 */
 (function () {
-  var V = '20261223-s1', loading = null;
+  var V = '20261223-s2', loading = null;
   function load() { if (window.ChoiSports && window.ChoiSports._ok) return Promise.resolve(); if (loading) return loading; loading = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = 'games/sports3d.js?v=' + V; s.onload = function () { window.ChoiSports._ok = true; res(); }; s.onerror = function () { loading = null; s.remove(); rej(new Error('load')); }; document.head.appendChild(s); }); return loading; }
   function make(id, title) {
     return { mount: function (el, api, vs) {

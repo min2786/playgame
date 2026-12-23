@@ -114,9 +114,9 @@ const CSS = `
 .sp3 .ban.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .sp3 .ban b{display:block;font-weight:400;font-size:min(13vw,74px);line-height:1;color:#ffd43b;-webkit-text-stroke:2px #10152a;text-shadow:0 5px 0 #10152a,0 0 28px rgba(255,212,59,.6)}
 .sp3 .ban small{display:inline-block;margin-top:8px;font-size:17px;background:rgba(10,14,28,.85);border-radius:99px;padding:4px 16px}
-.sp3 .tag{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font-size:12px;line-height:1;will-change:transform}
-.sp3 .tag span{display:inline-block;background:rgba(10,14,28,.82);border-radius:99px;padding:3px 8px}
-.sp3 .tag:after{content:'';display:block;margin:2px auto 0;width:0;border:6px solid transparent;border-top:8px solid #ffd43b;border-bottom:0}
+.sp3 .ptag{position:absolute;left:0;top:0;pointer-events:none;text-align:center;font-size:12px;line-height:1;will-change:transform}
+.sp3 .ptag span{display:inline-block;background:rgba(10,14,28,.82);border-radius:99px;padding:3px 8px}
+.sp3 .ptag:after{content:'';display:block;margin:2px auto 0;width:0;border:6px solid transparent;border-top:8px solid #ffd43b;border-bottom:0}
 .sp3 .joy{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:rgba(10,14,28,.3);border:2.5px solid rgba(255,255,255,.72);pointer-events:none;left:96px;bottom:40px;top:auto}
 .sp3 .joy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c8cdd7);box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .sp3 .bt{position:absolute;border-radius:50%;border:0;background:rgba(10,14,28,.66);color:#fff;font:inherit;display:grid;place-items:center;text-align:center;line-height:1.05;cursor:pointer;touch-action:none;box-shadow:inset 0 0 0 3.5px var(--c),inset 0 0 0 9px rgba(255,255,255,.07)}
@@ -146,7 +146,7 @@ export class Stage {
     el.innerHTML = `<div class="sp3" style="--go:${o.accent}"><canvas class="gl"></canvas><div class="vig"></div>
       <div class="top" data-k="top" hidden><div class="sb"><i style="background:${o.colA}"></i><span data-k="nA"></span><b data-k="score">0 - 0</b><span>컴퓨터</span><i style="background:${o.colB}"></i></div><div class="tm" data-k="time"></div><div class="tm" data-k="extra" hidden></div><span class="sp"></span><button class="pz" data-a="pause" aria-label="잠깐 멈춤">Ⅱ</button></div>
       <div class="ban" data-k="ban"><b data-k="banB"></b><small data-k="banS"></small></div>
-      <div class="tag" data-k="tag" hidden></div>
+      <div class="ptag" data-k="tag" hidden></div>
       <div data-k="pad" hidden><div class="joy" data-k="joy"><i data-k="knob"></i></div>
         <div class="pw" data-k="pw" hidden><i data-k="pwF"></i></div>
         <button class="bt bC" data-b="C" style="--c:#51cf66"><span data-k="lC">달리기</span></button><button class="bt bB" data-b="B" style="--c:#4dabf7"><span data-k="lB">패스</span></button><button class="bt bA" data-b="A" style="--c:${o.colBtn || '#ff5c5c'}"><span data-k="lA">슛</span></button></div>
