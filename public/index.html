@@ -748,7 +748,9 @@ const Pts={
   st(){const p=Store.me();if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}},
   link(k){return this.srv.links[k||Store.cur]||null},
   on(){const s=this.st();return !!(s&&s.mode)||!!this.link()},
-  cost(){return this.link()?(this.srv.rules.game_x2||0)/2:1},
+  big:{pool:1,soccer:1,basket:1,bubble:1},   // 새 게임: 한 판에 4포인트
+  gid(id){return id||(running&&running.id)||''},
+  cost(id){if(this.big[this.gid(id)])return 4;return this.link()?(this.srv.rules.game_x2||0)/2:1},
   fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1)},
   val(k){const l=this.link(k);if(l)return l.balance_x2/2;const s=stOf(k);return s?s.pts||0:0},
   n(){return this.val(Store.cur)},
@@ -759,18 +761,18 @@ const Pts={
   charge(why){if(!this.on())return true;const l=this.link();
     if(l&&l.lock){this.locked(l.lock);return false}
     if(l&&l.allow&&l.allow.left<=0){this.limited(l.allow);return false}
-    if(l){const c=this.srv.rules.game_x2||0;if(c<=0&&!l.allow)return true;if(l.balance_x2<c){this.sync();return false}
+    if(l){const gm=this.gid(),c=this.big[gm]?8:(this.srv.rules.game_x2||0);if(c<=0&&!l.allow)return true;if(l.balance_x2<c){this.sync();return false}
       l.balance_x2-=c;if(l.allow){l.allow.played++;l.allow.left--}this.draw();Sfx.tone([440,330],.08,'square',.06);
       const rid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid}).then(r=>{l.balance_x2=r.balance_x2;if(r.allow)l.allow=r.allow;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}else if(e.code==='course_first'){if(running)closeGame();this.locked((this.link()||{}).lock||{})}else if(e.code==='game_limit'){if(running)closeGame();this.limited((this.link()||{}).allow||{})}})});
+      Cloud.req('POST','/points/spend',{pid:Store.cur,why,rid,game:gm}).then(r=>{l.balance_x2=r.balance_x2;if(r.allow)l.allow=r.allow;this.draw()}).catch(e=>{this.sync().then(()=>{if(e.code==='not_enough'){if(running)closeGame();this.empty()}else if(e.code==='course_first'){if(running)closeGame();this.locked((this.link()||{}).lock||{})}else if(e.code==='game_limit'){if(running)closeGame();this.limited((this.link()||{}).allow||{})}})});
       return true}
-    if(this.n()<1)return false;this.add(-1,why);Sfx.tone([440,330],.08,'square',.06);return true},
+    const c1=this.cost();if(this.n()<c1)return false;this.add(-c1,why);Sfx.tone([440,330],.08,'square',.06);return true},
   draw(){document.querySelectorAll('.ptv').forEach(e=>e.textContent=this.fmt(this.n()));document.querySelectorAll('.ptv2').forEach(e=>e.textContent=this.fmt(this.n())+' P')},
   limited(a){const tips=[];if(!a.course_done)tips.push(`오늘의 코스를 다 하면 +${a.course_bonus_n||2}판`);if(a.next_study_min)tips.push(`공부를 ${a.next_study_min}분 더 하면 +1판`);
     modal('오늘 게임은 여기까지! 🌙',`오늘 ${a.allowed}판을 다 했어요.\n${tips.length?tips.join('\n')+'\n(하루 최대 '+(a.max||14)+'판)':'내일 또 만나요!'}`,[...(tips.length?[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}}]:[]),{label:'닫기',primary:!tips.length}])},
   locked(k){modal('공부 먼저 해요! 📚',k&&k.left?`오늘의 공부 코스가 ${k.left}칸 남았어요.\n코스를 다 마치면 게임을 할 수 있어요.`:'공부방에서 오늘의 공부 코스를 먼저 해요.\n코스를 다 마치면 게임을 할 수 있어요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'닫기'}])},
-  empty(){const l=this.link(),c=this.fmt(this.cost());
-    modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:'게임을 하려면 포인트가 1개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.',[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
+  empty(id){const l=this.link(),c=this.fmt(this.cost(id));
+    modal('포인트가 없어요',l?`게임을 하려면 포인트가 ${c}개 필요해요.\n우아한남매 공부방에서 단원을 마치면 포인트를 받아요.`:`게임을 하려면 포인트가 ${c}개 필요해요.\n공부방에서 문제를 풀어 포인트를 모아요.`,[{label:'공부방 가기 ↗',primary:true,onClick:()=>{if(running)closeGame();location.assign(WOOAH+'/study')}},{label:'게임장으로',onClick:()=>{if(running)closeGame()}}])}
 };
 const STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ff9f1c" stroke="#c96a00" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 const ptChipV=v=>`<em class="ptchip">${STAR_SVG}<strong>${Pts.fmt(v)}</strong>P</em>`;
@@ -908,7 +910,7 @@ function openGame(id,vs){
   const g=GAMES.find(x=>x.id===id);const mod=window.ChoiGames[id];
   if(!mod){modal('잠깐만요','게임을 불러오는 중이에요. 잠시 뒤에 다시 눌러 주세요.',[{label:'알겠어요',primary:true}]);return}
   const byRound=!vs&&id in ROUND_BTN;
-  if(byRound){if(Pts.on()&&Pts.cost()>0&&Pts.n()<Pts.cost()){Pts.sync();Pts.empty();return}}
+  if(byRound){if(Pts.on()&&Pts.cost(id)>0&&Pts.n()<Pts.cost(id)){Pts.sync();Pts.empty(id);return}}
   else if(!Pts.charge(g.name+' 시작')){try{vs&&vs.close&&vs.close()}catch(e){}Pts.empty();return}
   Sfx.ctx();
   $('playTitle').textContent=vs?(vs.multi?g.name+' 다같이':g.name+' 대전'):g.name;const p=Store.me();$('playMe').innerHTML=`${avSvg(p.av)}<span>${esc(p.name)}</span>`;drawMute();
