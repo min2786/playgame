@@ -68,7 +68,7 @@ export function mountBasket(el, api, base) {
     g.phase = 'tip'; g.pt = first ? 1.5 : .9; st.clearInput(); if (first) { st.banner('경기 시작!', '오른쪽 골대에 넣어요', 1200); snd.whistle(); }
   }
   const mates = p => g.P.filter(q => q.t === p.t && q !== p), foes = p => g.P.filter(q => q.t !== p.t), guardOf = p => g.P.find(q => q.t !== p.t && q.i === p.i);
-  function setMe() { const b = g.ball, o = b.owner || b.to; if (o && o.t === 0) { g.me = o; g.manual = false; } else if (!g.manual) { const h = b.owner || b.to; if (h) g.me = guardOf(h); else g.me = g.P.filter(p => p.t === 0).sort((a, c) => dist(a, b) - dist(c, b))[0]; } }
+  function setMe() { const b = g.ball, o = b.owner || b.to; if (o && o.t === 0) { g.me = o; g.manual = false; } else if (!g.manual) { const h = b.owner || b.to; if (h) g.me = guardOf(h); else { const c = g.P.filter(p => p.t === 0).sort((a, c2) => dist(a, b) - dist(c2, b))[0]; if (!g.me || g.me.t !== 0 || dist(c, b) + 1.5 < dist(g.me, b)) g.me = c; } } }
   function move(p, dx, dz, speed, dt, turn) {
     const l = Math.hypot(dx, dz); let tx = 0, tz = 0; if (l > .01) { tx = dx / l * speed; tz = dz / l * speed; } const k = Math.min(1, dt * 11); p.vx += (tx - p.vx) * k; p.vz += (tz - p.vz) * k; p.x = clamp(p.x + p.vx * dt, -HL + .4, HL - .4); p.z = clamp(p.z + p.vz * dt, -HW + .4, HW - .4);
     const sp = Math.hypot(p.vx, p.vz), want = turn != null ? turn : sp > .5 ? Math.atan2(p.vx, p.vz) : null; if (want != null) { const da = ((want - p.face + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; p.face += da * Math.min(1, dt * 13); }

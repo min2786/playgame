@@ -247,8 +247,8 @@ function mount(el,api){
   const w=el.clientWidth||el.parentElement?.clientWidth||window.innerWidth;
   const h=el.clientHeight||el.parentElement?.clientHeight||window.innerHeight;
   const portrait=window.matchMedia&&window.matchMedia("(orientation:portrait) and (max-width:700px)").matches;
-  if(portrait){canvas.style.position="absolute";canvas.style.left="50%";canvas.style.top="50%";canvas.style.width=h+"px";canvas.style.height=w+"px";canvas.style.transform="translate(-50%,-50%) rotate(90deg)"}
-  else{const ratio=16/9,fw=Math.min(w,h*ratio),fh=fw/ratio;canvas.style.position="relative";canvas.style.left="auto";canvas.style.top="auto";canvas.style.width=fw+"px";canvas.style.height=fh+"px";canvas.style.transform="none"}
+  if(portrait){canvas.style.position="absolute";canvas.style.left="50%";canvas.style.top="50%";canvas.style.width=h+"px";canvas.style.height=w+"px";canvas.style.maxWidth="none";canvas.style.maxHeight="none";canvas.style.aspectRatio="auto";canvas.style.transform="translate(-50%,-50%) rotate(90deg)"}
+  else{const ratio=16/9,fw=Math.min(w,h*ratio),fh=fw/ratio;canvas.style.position="relative";canvas.style.left="auto";canvas.style.top="auto";canvas.style.width=fw+"px";canvas.style.height=fh+"px";canvas.style.maxWidth="";canvas.style.maxHeight="";canvas.style.aspectRatio="";canvas.style.transform="none"}
  };
  fitCanvas();window.addEventListener("resize",fitCanvas);
  return {pause(){},resume(){fitCanvas()},destroy(){window.removeEventListener("resize",fitCanvas);root.removeEventListener("click",onClick);root.removeEventListener("pointerdown",onPointerDown);root.removeEventListener("pointermove",onPointerMove);root.removeEventListener("pointerup",onPointerUp);root.removeEventListener("pointercancel",onPointerUp);clearTimeout(toastTimer);}};

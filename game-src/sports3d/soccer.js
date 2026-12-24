@@ -70,7 +70,7 @@ export function mountSoccer(el, api, base) {
     kickoff(0, true);
   }
   function kickoff(team, first) {
-    const g = G_; g.kickTeam = team; g.P.forEach(p => { p.x = p.hx * (p.role === 'fw' ? (p.t === team ? .1 : 1.6) : 1); p.z = p.hz; if (p.role === 'fw' && p.t === team) { p.x = p.t ? .7 : -.7; p.z = 0; } p.vx = p.vz = 0; p.face = p.t ? -Math.PI / 2 : Math.PI / 2; p.act = null; p.stun = 0; p.cool = 0; p.dive = 0; });
+    const g = G_; g.kickTeam = team; g.P.forEach(p => { const own = p.t ? 1 : -1; p.x = p.role === 'fw' ? own * 7 : p.role === 'mf' ? own * 11 : p.hx; p.z = p.role === 'mf' ? (p.t === team ? 4 : 0) : p.hz; if (p.role === 'fw' && p.t === team) { p.x = own * .7; p.z = 0; } p.vx = p.vz = 0; p.face = p.t ? -Math.PI / 2 : Math.PI / 2; p.act = null; p.stun = 0; p.cool = 0; p.dive = 0; });
     const b = g.ball; Object.assign(b, { x: 0, y: BR, z: 0, vx: 0, vy: 0, vz: 0, owner: null, to: null, shot: 0 });
     const fw = g.P.find(p => p.t === team && p.role === 'fw'); b.owner = fw; if (team === 0) g.me = fw;
     g.phase = 'kick'; g.pt = first ? 1.5 : 1.2; g.charge = 0; st.clearInput(); st.banner(first ? '킥오프!' : g.half ? '후반전' : '킥오프!', first ? '오른쪽 골대에 넣어요' : '', 1100); snd.whistle();
@@ -89,7 +89,7 @@ export function mountSoccer(el, api, base) {
   function shoot(p, power, aimZ) {
     const g = G_, gx = goalX(p.t), d = Math.abs(gx - p.x), gk = g.P.find(q => q.t !== p.t && q.role === 'gk'), over = power > .93;
     let tz = aimZ != null ? aimZ : (gk.z > 0 ? -1 : 1) * rnd(1.5, 2.5); const err = (p.t === 0 ? .55 : D.err) * (.35 + d * .045) * (over ? 1.9 : 1); tz += gauss() * err;
-    const h = .5 + power * 1.45 + (over ? 1.1 : 0) + Math.abs(gauss()) * err * .35; kick(p, gx + (p.t ? -1 : 1) * .6, tz, 17 + 13 * power, h, true); if (p.t === 0) g.shots++; snd.ooh();
+    const h = .5 + power * 1.45 + (over ? 1.1 : 0) + Math.abs(gauss()) * err * .35; kick(p, gx + (p.t ? -1 : 1) * .6, tz, 17 + 13 * power, h, true); g.ball.shotD = d; if (p.t === 0) g.shots++; snd.ooh();
   }
   function steal(p, o, hard) { const b = G_.ball; b.owner = null; b.to = null; const a = p.face + rnd(-.5, .5), sp = hard ? 7 : 4; b.vx = Math.sin(a) * sp; b.vz = Math.cos(a) * sp; b.vy = hard ? 2 : .5; b.last = p; b.shot = 0; o.stun = hard ? .9 : .45; o.cool = hard ? 1 : .6; snd.kick(.4); }
   function move(p, dx, dz, speed, dt, turn) {
@@ -171,7 +171,7 @@ export function mountSoccer(el, api, base) {
     if (Math.abs(b.z) > HW + .4) { b.z = Math.sign(b.z) * (HW + .4); b.vz = -b.vz * .5; b.to = null; }
     // 공 잡기 · 막기
     for (const p of g.P) { if (p.stun > 0 || p.cool > 0) continue; const d = dist(p, b), gk = p.role === 'gk', sp = Math.hypot(b.vx, b.vz);
-      if (gk && b.shot > 0 && b.last && b.last.t !== p.t) { const reach = p.act === 'dive' ? 1.7 : 1.15; if (d < reach && b.y < 2.5) { const pr = p.t ? D.save : .72; b.shot = 0; if (Math.random() < pr) { if (sp < 25 && Math.random() < .6) { b.owner = p; p.hold = .9; } else { b.vx = -b.vx * .4; b.vz = gauss() * 5 + Math.sign(b.z || 1) * 3; b.vy = 3; b.last = p; } snd.kick(.5); snd.cheer(); st.banner(p.t ? '막혔어요!' : '선방!', '', 800); if (p.t === 0) g.saves++; } p.cool = .3; } continue; }
+      if (gk && b.shot > 0 && b.last && b.last.t !== p.t) { const reach = p.act === 'dive' ? 1.7 : 1.15; if (d < reach && b.y < 2.5) { const pr = Math.min(.97, (p.t ? D.save : .72) + clamp(((b.shotD || 0) - 13) * .04, 0, .6)); /* 먼 거리 슛일수록 잘 막는다 */ b.shot = 0; if (Math.random() < pr) { if (sp < 25 && Math.random() < .6) { b.owner = p; p.hold = .9; } else { b.vx = -b.vx * .4; b.vz = gauss() * 5 + Math.sign(b.z || 1) * 3; b.vy = 3; b.last = p; } snd.kick(.5); snd.cheer(); st.banner(p.t ? '막혔어요!' : '선방!', '', 800); if (p.t === 0) g.saves++; } p.cool = .3; } continue; }
       const r = b.to === p ? 1.35 : gk ? 1.15 : .9; if (d < r && b.y < (gk ? 2.2 : 1.1)) { if (sp < 17 || b.to === p || gk) { b.owner = p; b.to = null; b.last = p; if (gk) p.hold = .8; else if (p.t === 0) g.me = p; } else { b.vx *= -.35; b.vz = b.vz * .4 + gauss() * 2; b.vy = 2; b.shot = 0; b.last = p; p.cool = .3; snd.kick(.3); } break; } }
   }
   function goal(team) {
