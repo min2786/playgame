@@ -484,6 +484,11 @@ html[data-game=fly] .dlg .btn.pri{background:linear-gradient(#ffe066 0 48%,#ffad
 <script src="games/mole.js?v=20261212-r210"></script>
 <script src="games/pool.js?v=20261223-p1"></script>
 <script src="games/bubble.js?v=20261223-b1"></script>
+<script src="games/minikit.js?v=20261224-m1"></script>
+<script src="games/bowling.js?v=20261224-m1"></script>
+<script src="games/baduk.js?v=20261224-m1"></script>
+<script src="games/golf.js?v=20261224-m1"></script>
+<script src="games/runner.js?v=20261224-m1"></script>
 <script src="games/sports-loader.js?v=20261224-s3"></script>
 <script src="games/kidkit.js?v=20261212-n3"></script>
 <script src="games/fishing.js?v=20261212-n4"></script>
@@ -579,6 +584,14 @@ const Store={profiles:{},cur:null,
 
 /* ================= 게임 목록 ================= */
 const GAMES=[
+ {id:'bowling',name:'최씨네 볼링장',c:'#C2410C',d:'#7A2A06',desc:'공을 굴려 핀 10개를 와르르! 혼자서도, 컴퓨터나 친구와도 겨뤄요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#3a2a55"/><path d="M110 200L140 0h40l30 200z" fill="#e7b96c"/><path d="M98 200L132 0h8L110 200zM222 200L188 0h-8l30 200z" fill="#0d0a10"/><g stroke="#c9c2b4" stroke-width="2" fill="#fff"><circle cx="160" cy="62" r="9"/><circle cx="150" cy="44" r="8"/><circle cx="170" cy="44" r="8"/><circle cx="141" cy="27" r="7"/><circle cx="160" cy="27" r="7"/><circle cx="179" cy="27" r="7"/></g><g fill="none" stroke="#e03131" stroke-width="2.5"><circle cx="160" cy="62" r="4.5"/><circle cx="150" cy="44" r="4"/><circle cx="170" cy="44" r="4"/></g><circle cx="150" cy="150" r="30" fill="#1c4fd1"/><circle cx="141" cy="140" r="9" fill="#6ea8ff" opacity=".7"/><g fill="#0b2a80"><circle cx="152" cy="140" r="4"/><circle cx="164" cy="144" r="4"/><circle cx="155" cy="154" r="4"/></g><path d="M240 60l8 16 18 2-13 12 4 18-17-9-16 9 4-18-13-12 18-2z" fill="#ffd43b"/></svg>`},
+ {id:'baduk',name:'최씨네 바둑판 놀이',c:'#8A5A22',d:'#4A3212',desc:'바둑돌로 하는 알까기와 오목! 컴퓨터나 친구와 한 판 겨뤄요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#16382c"/><rect x="70" y="14" width="180" height="172" rx="8" fill="#e9bd6e"/><path d="M92 36h136M92 68h136M92 100h136M92 132h136M92 164h136M92 36v128M126 36v128M160 36v128M194 36v128M228 36v128" stroke="#4a3212" stroke-width="2"/><g stroke="#0c0d10" stroke-width="1"><circle cx="126" cy="132" r="14" fill="#2a2c33"/><circle cx="194" cy="132" r="14" fill="#2a2c33"/><circle cx="160" cy="100" r="14" fill="#2a2c33"/></g><g stroke="#bfb8a8" stroke-width="1"><circle cx="126" cy="68" r="14" fill="#fff"/><circle cx="194" cy="68" r="14" fill="#fff"/><circle cx="228" cy="100" r="14" fill="#fff"/></g><path d="M160 100L196 76" stroke="#ffd43b" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M204 70l-13 3 8 10z" fill="#ffd43b"/></svg>`},
+ {id:'golf',name:'최씨네 미니골프',c:'#2F9E55',d:'#1F5C33',desc:'뒤로 당겼다 놓으면 공이 데굴데굴! 아홉 개의 재미있는 길을 돌아요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#1f5c33"/><path d="M40 170V110h110V30h130v80H190v60z" fill="#5fc46a" stroke="#b5762f" stroke-width="10" stroke-linejoin="round"/><ellipse cx="120" cy="140" rx="22" ry="13" fill="#f0d596"/><ellipse cx="225" cy="88" rx="20" ry="12" fill="#3d8bd9"/><circle cx="250" cy="56" r="9" fill="#1c1208"/><path d="M250 56V18" stroke="#fff" stroke-width="3"/><path d="M251 18l24 8-24 9z" fill="#ff5a4d"/><circle cx="66" cy="148" r="8" fill="#fff"/><path d="M78 142l60-22" stroke="#fff" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><circle cx="170" cy="60" r="10" fill="#e03131"/><circle cx="167" cy="57" r="3" fill="#fff"/></svg>`},
+ {id:'runner',name:'달려라 멍멍',c:'#1C7ED6',d:'#0B4A8A',desc:'강아지와 함께 폴짝! 돌과 구덩이를 뛰어넘고 별을 모으며 달려요.',
+  art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#78c8ff"/><circle cx="262" cy="46" r="22" fill="#fff4b4"/><path d="M0 150q60-50 120-10t120-14 80 10v64H0z" fill="#5cb468"/><rect y="150" width="320" height="50" fill="#96643a"/><rect y="144" width="320" height="14" rx="6" fill="#70cc5c"/><path d="M196 150l5-20 12-10 14 8 5 22z" fill="#8d949e" stroke="#3a2a1a" stroke-width="2.5" stroke-linejoin="round"/><g stroke="#5a3415" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="104" cy="96" rx="24" ry="15" fill="#f3c47c"/><circle cx="130" cy="80" r="15" fill="#f3c47c"/><ellipse cx="140" cy="86" rx="9" ry="7" fill="#fff3dd"/><path d="M92 106l-12 14M116 106l12 14" stroke-width="7" stroke-linecap="round" stroke="#f3c47c"/><ellipse cx="122" cy="70" rx="6" ry="11" fill="#a86a2c" transform="rotate(-50 122 70)"/><ellipse cx="80" cy="88" rx="9" ry="4" fill="#f3c47c" transform="rotate(-40 80 88)"/></g><circle cx="135" cy="77" r="2.6" fill="#2a1608"/><circle cx="148" cy="83" r="3" fill="#3a2210"/><g fill="#ffd43b" stroke="#b07a00" stroke-width="2" stroke-linejoin="round"><path d="M180 60l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/><path d="M232 78l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z"/></g></svg>`},
  {id:'bubble',name:'최씨네 버블팡',c:'#E8590C',d:'#333781',desc:'강아지와 토끼가 방울을 쏴요! 같은 색 3개를 모아 팡 터뜨리는 오락실 방울 쏘기.',
   art:`<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" rx="18" fill="#333781"/><rect x="70" y="14" width="180" height="172" rx="6" fill="#d98f2b"/><rect x="78" y="22" width="164" height="156" fill="#14335c"/><path d="M78 60l20-20 20 20-20 20zM118 60l20-20 20 20-20 20zM158 60l20-20 20 20-20 20zM198 60l20-20 20 20-20 20zM98 100l20-20 20 20-20 20zM138 100l20-20 20 20-20 20zM178 100l20-20 20 20-20 20z" fill="#1d4479"/><g stroke="#0a1830" stroke-width="3"><circle cx="98" cy="42" r="17" fill="#ff4d4d"/><circle cx="138" cy="42" r="17" fill="#3d8bff"/><circle cx="178" cy="42" r="17" fill="#3ccf5a"/><circle cx="218" cy="42" r="17" fill="#ffd43b"/><circle cx="118" cy="74" r="17" fill="#ffd43b"/><circle cx="158" cy="74" r="17" fill="#b45cff"/><circle cx="198" cy="74" r="17" fill="#ff4d4d"/><circle cx="160" cy="160" r="15" fill="#3d8bff"/></g><g fill="#fff"><rect x="88" y="32" width="8" height="5"/><rect x="128" y="32" width="8" height="5"/><rect x="168" y="32" width="8" height="5"/><rect x="208" y="32" width="8" height="5"/><rect x="108" y="64" width="8" height="5"/><rect x="148" y="64" width="8" height="5"/><rect x="188" y="64" width="8" height="5"/></g><path d="M160 150 L186 104" stroke="#f6c453" stroke-width="6" stroke-linecap="round"/><path d="M190 96l-12 6 9 7z" fill="#f6c453"/><path d="M168 138l4-7M176 124l4-7" stroke="#fff" stroke-width="3" stroke-dasharray="3 6"/></svg>`},
  {id:'basket',name:'최씨네 농구',c:'#E8590C',d:'#A63D05',desc:'입체 선수들과 3 대 3 농구! 슛 타이밍을 맞추고 덩크도 해요. 가로 화면 게임!',
@@ -748,7 +761,7 @@ const Pts={
   st(){const p=Store.me();if(!p)return null;return p.study=p.study||{mode:null,pts:0,pin:null,log:[]}},
   link(k){return this.srv.links[k||Store.cur]||null},
   on(){const s=this.st();return !!(s&&s.mode)||!!this.link()},
-  big:{pool:1,soccer:1,basket:1,bubble:1},   // 새 게임: 한 판에 4포인트
+  big:{pool:1,soccer:1,basket:1,bubble:1,bowling:1,baduk:1,golf:1,runner:1},   // 새 게임: 한 판에 4포인트
   gid(id){return id||(running&&running.id)||''},
   cost(id){if(this.big[this.gid(id)])return 4;return this.link()?(this.srv.rules.game_x2||0)/2:1},
   fmt(v){return Number.isInteger(v)?String(v):v.toFixed(1)},
@@ -884,7 +897,7 @@ const ROUND_BTN={
   spot:'[data-a2=retry],[data-a2=stage]',racer:'[data-a=start],[data-a=retry],[data-a=champ],[data-a=champ-next]',
   rhythm:'[data-a=retry]',chef:'[data-a=start],[data-a=retry]',memory:'[data-a=retry],[data-a=start-normal],[data-a=start-challenge]',
   baseball:'[data-a=retry],[data-a=next]',tetris:'',
-  fishing:'[data-a=start],[data-a=retry]',mart:'[data-a=start],[data-a=retry]',pet:'[data-a=play]',tower:'[data-a=solo],[data-a=duo],[data-a=retry]',pool:'[data-a=start],[data-a=retry]',bubble:'[data-a=start],[data-a=retry]',soccer:'[data-a=start],[data-a=retry]',basket:'[data-a=start],[data-a=retry]',maze:'[data-a=stage],[data-a=retry],[data-a=next]'
+  fishing:'[data-a=start],[data-a=retry]',mart:'[data-a=start],[data-a=retry]',pet:'[data-a=play]',tower:'[data-a=solo],[data-a=duo],[data-a=retry]',pool:'[data-a=start],[data-a=retry]',bubble:'[data-a=start],[data-a=retry]',bowling:'[data-a=start],[data-a=retry]',baduk:'[data-a=start],[data-a=retry]',golf:'[data-a=start],[data-a=retry]',runner:'[data-a=start],[data-a=retry]',soccer:'[data-a=start],[data-a=retry]',basket:'[data-a=start],[data-a=retry]',maze:'[data-a=stage],[data-a=retry],[data-a=next]'
 };
 let costRaf=0;
 function markCost(){

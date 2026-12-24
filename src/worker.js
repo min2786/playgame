@@ -161,7 +161,7 @@ async function api(req, env, url) {
     const uid = await linkOf(b.pid);
     if (!uid) return err("not_linked", 404, "공부방과 연결되지 않은 회원이에요.");
     if (path === "/api/points/spend" && m === "POST") {
-      const r = await rules(), BIG = ["pool", "soccer", "basket", "bubble"], cost = BIG.includes(String(b.game || "")) ? 8 : r.game_x2, rid = String(b.rid || "");   // 새 게임은 한 판에 4포인트(8칸)
+      const r = await rules(), BIG = ["pool", "soccer", "basket", "bubble", "bowling", "baduk", "golf", "runner"], cost = BIG.includes(String(b.game || "")) ? 8 : r.game_x2, rid = String(b.rid || "");   // 새 게임은 한 판에 4포인트(8칸)
       if (!/^[a-z0-9_-]{8,40}$/i.test(rid)) return err("bad_request", 400, "요청 번호가 잘못됐어요.");
       const lock = await courseLock(uid);
       if (lock) return json({ ok: false, error: "course_first", code: "course_first", lock, ...(await balance(uid)) }, 403);
