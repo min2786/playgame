@@ -123,45 +123,33 @@ async function api(req, env, url) {
       const left = sl.filter(x => !x.done).length;
       return left ? { left, total: sl.length } : null;
     };
-    // 하루 게임 판수: 보호자가 켠 아이(game_limit_<아이>)만. 기본 판수(평일·주말) + 코스 완주 + 공부 시간 + 주간 완주 보너스(주말), 최대치까지
+    // 게임 판수: 보호자가 켠 아이(game_limit_<아이>)만. 첫 판을 시작한 때부터 game_win_h시간 동안 game_win_n판, 그 시간이 지나면 다시 채워짐
     const allowance = async uid => {
       const all = Object.fromEntries((await P.prepare("SELECT key, value FROM point_rules").all()).results.map(x => [x.key, x.value]));
       if (!all["game_limit_" + uid]) return null;
-      const g = (k, d) => all[k] ?? d;
-      const day = kstDay(), wd = new Date(day + "T00:00:00Z").getUTCDay(), weekend = wd === 0 || wd === 6;
-      const base = weekend ? g("game_we", 8) : g("game_wd", 5);
-      const course = await P.prepare("SELECT slots FROM course_days WHERE user_id = ? AND day = ?").bind(uid, day).first().catch(() => null);
-      const full = c => { try { const sl = JSON.parse(c.slots); return sl.length > 0 && sl.every(x => x.done); } catch { return false; } };
-      const courseBonus = course && full(course) ? g("game_course_bonus", 2) : 0;
-      const sec = (await P.prepare("SELECT seconds FROM study_days WHERE user_id = ? AND day = ?").bind(uid, day).first().catch(() => null))?.seconds || 0;
-      const per = Math.max(5, g("game_study_min", 15)), studyBonus = Math.min(g("game_study_max", 4), Math.floor(sec / 60 / per));
-      let weekBonus = 0;
-      if (weekend && g("game_week_bonus", 3) > 0) {          // 이번 주 월~금 코스를 모두 마쳤으면 주말 보너스
-        const back = wd === 6 ? 5 : 6, mon = new Date(Date.parse(day + "T00:00:00Z") - back * 864e5).toISOString().slice(0, 10);
-        const fri = new Date(Date.parse(mon + "T00:00:00Z") + 4 * 864e5).toISOString().slice(0, 10);
-        const { results } = await P.prepare("SELECT slots FROM course_days WHERE user_id = ? AND day BETWEEN ? AND ?").bind(uid, mon, fri).all().catch(() => ({ results: [] }));
-        if (results.length >= 5 && results.every(full)) weekBonus = g("game_week_bonus", 3);
-      }
-      const allowed = Math.min(g("game_max", 14), base + courseBonus + studyBonus + weekBonus);
-      const played = (await P.prepare("SELECT COUNT(*) AS n FROM points_ledger WHERE user_id = ? AND kind = 'game' AND created_at >= ?").bind(uid, kstMidnight()).first())?.n || 0;
-      const nextIn = studyBonus < g("game_study_max", 4) ? Math.max(1, per * (studyBonus + 1) - Math.floor(sec / 60)) : null;
-      return { base, course_bonus: courseBonus, course_done: courseBonus > 0, study_bonus: studyBonus, week_bonus: weekBonus, allowed, played, left: Math.max(0, allowed - played),
-        study_min: Math.floor(sec / 60), next_study_min: nextIn, per_min: per, course_bonus_n: g("game_course_bonus", 2), max: g("game_max", 14) };
+      const n = Math.max(1, all.game_win_n ?? 10), h = Math.max(1, all.game_win_h ?? 4), span = h * 3600, now = Math.floor(Date.now() / 1000);
+      const { results } = await P.prepare("SELECT created_at AS t FROM points_ledger WHERE user_id = ? AND kind = 'game' AND created_at >= ? ORDER BY created_at ASC LIMIT 500").bind(uid, now - Math.max(48 * 3600, span * 4)).all();
+      let start = null, count = 0;
+      for (const r of results) { if (start == null || r.t >= start + span) { start = r.t; count = 1; } else count++; }
+      const live = start != null && now < start + span, played = live ? count : 0;
+      return { allowed: n, played, left: Math.max(0, n - played), reset_at: live ? start + span : null, win_h: h, max: n };
     };
+    // 새 게임 한 판 값(0.5점 단위): 아이별 기준 big_game_x2_<아이>가 있으면 그 값, 없으면 4포인트(8칸)
+    const bigCost = async uid => (await P.prepare("SELECT value FROM point_rules WHERE key = ?").bind("big_game_x2_" + uid).first())?.value ?? 8;
     const balance = async uid => P.prepare(`SELECT (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1) AS balance_x2,
         (SELECT COALESCE(SUM(amount_x2),0) FROM points_ledger WHERE user_id = ?1 AND kind = 'study' AND created_at >= ?2) AS today_x2`).bind(uid, kstMidnight()).first();
 
     if (path === "/api/points" && m === "GET") {
       const { results } = await P.prepare("SELECT arcade_profile_id AS pid, user_id FROM point_links WHERE arcade_family_id = ?").bind(me.familyId).all();
       const links = {};
-      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)), lock: await courseLock(l.user_id), allow: await allowance(l.user_id) };
+      for (const l of results) links[l.pid] = { user: l.user_id, ...(await balance(l.user_id)), lock: await courseLock(l.user_id), allow: await allowance(l.user_id), big_x2: await bigCost(l.user_id) };
       return json({ links, rules: await rules() });
     }
     const b = await readBody(req).catch(() => ({})) || {};
     const uid = await linkOf(b.pid);
     if (!uid) return err("not_linked", 404, "공부방과 연결되지 않은 회원이에요.");
     if (path === "/api/points/spend" && m === "POST") {
-      const r = await rules(), BIG = ["pool", "soccer", "basket", "bubble", "bowling", "baduk", "golf", "runner", "merge", "hockey", "bricks", "archery", "curling", "match3", "color"], cost = BIG.includes(String(b.game || "")) ? 8 : r.game_x2, rid = String(b.rid || "");   // 새 게임은 한 판에 4포인트(8칸)
+      const r = await rules(), BIG = ["pool", "soccer", "basket", "bubble", "bowling", "baduk", "golf", "runner", "merge", "hockey", "bricks", "archery", "curling", "match3", "color"], cost = BIG.includes(String(b.game || "")) ? await bigCost(uid) : r.game_x2, rid = String(b.rid || "");   // 새 게임은 한 판에 4포인트(8칸)
       if (!/^[a-z0-9_-]{8,40}$/i.test(rid)) return err("bad_request", 400, "요청 번호가 잘못됐어요.");
       const lock = await courseLock(uid);
       if (lock) return json({ ok: false, error: "course_first", code: "course_first", lock, ...(await balance(uid)) }, 403);
